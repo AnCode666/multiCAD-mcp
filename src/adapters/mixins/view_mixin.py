@@ -179,6 +179,16 @@ class ViewMixin:
 
             logger.debug(f"Exporting view to {filepath_cad}")
 
+            # AutoCAD: PNGOUT is an Express Tools command and is usually NOT
+            # available, so plot through the COM pipeline instead.
+            if self.cad_type == "autocad":
+                try:
+                    self._export_view_via_com_plot(filepath)
+                except Exception as e:
+                    logger.warning(
+                        f"COM plot export failed, falling back to PNGOUT: {e}"
+                    )
+
             # Find the CAD window for focusing (with error handling for headless mode)
             try:
                 hwnd = self._find_cad_window()
@@ -235,6 +245,118 @@ class ViewMixin:
         except Exception as e:
             logger.error(f"Export view failed: {e}")
             raise Exception(f"Failed to export view: {e}")
+
+    def _export_view_via_com_plot(self, filepath: str) -> None:
+        """Export the current view on AutoCAD by plotting to a PNG device.
+
+        PNGOUT is an Express Tools command that is often unavailable in
+        AutoCAD, so this drives the COM plot pipeline directly:
+
+        1. Switch the active layout plotter to a PNG device
+           (e.g. "PublishToWeb PNG.pc3", shipped with AutoCAD).
+        2. Pick the largest raster media size available.
+        3. Plot the current display; apply monochrome.ctb so white model
+           lines stay visible on the white plot background.
+        4. Force BACKGROUNDPLOT off - with background plotting enabled
+           PlotToFile fails with E_FAIL (-2147467259).
+
+        Page setup is restored afterwards so the user's plotter selection
+        is not silently changed.
+
+        Args:
+            filepath: Absolute destination path (should end with .png).
+
+        Raises:
+            Exception: If no PNG plot device exists or plotting fails.
+        """
+        document = self._get_document("_export_view_via_com_plot")
+        layout = document.ActiveLayout
+
+        devices = list(layout.GetPlotDeviceNames())
+        png_device = next((d for d in devices if "PNG" in d.upper()), None)
+        if not png_device:
+            raise Exception(
+                "No PNG plot device found (expected 'PublishToWeb PNG.pc3')"
+            )
+
+        original = {
+            "device": layout.ConfigName,
+            "media": layout.CanonicalMediaName,
+            "plot_type": layout.PlotType,
+            "style": layout.StyleSheet,
+        }
+
+        def _pixel_area(name):
+            m = re.search(r"(\d+\.?\d*)\s*x\s*(\d+\.?\d*)", str(name), re.I)
+            return float(m.group(1)) * float(m.group(2)) if m else 0.0
+
+        try:
+            layout.ConfigName = png_device
+            time.sleep(0.3)
+
+            raster = [m for m in layout.GetCanonicalMediaNames() if _pixel_area(m) > 0]
+            if raster:
+                layout.CanonicalMediaName = max(raster, key=_pixel_area)
+                time.sleep(0.2)
+
+            layout.PlotType = 0  # acDisplay: export what is currently shown
+            layout.CenterPlot = True
+            layout.PlotWithPlotStyles = True
+            layout.PlotWithLineweights = False
+
+            try:
+                if "monochrome.ctb" in list(layout.GetPlotStyleTableNames()):
+                    layout.StyleSheet = "monochrome.ctb"
+            except Exception as e:
+                logger.debug(f"Could not set monochrome.ctb: {e}")
+
+            background_plot = None
+            try:
+                background_plot = document.GetVariable("BACKGROUNDPLOT")
+                if background_plot:
+                    document.SetVariable("BACKGROUNDPLOT", 0)
+            except Exception as e:
+                logger.debug(f"Could not force foreground plotting: {e}")
+
+            if os.path.exists(filepath):
+                os.remove(filepath)
+
+            try:
+                document.Plot.QuietErrorMode = True
+            except Exception as e:
+                logger.debug(f"QuietErrorMode unavailable: {e}")
+
+            ok = document.Plot.PlotToFile(filepath)
+
+            # Give the plot engine a moment to flush the file
+            for _ in range(10):
+                if os.path.exists(filepath):
+                    break
+                time.sleep(0.3)
+
+            if not os.path.exists(filepath):
+                raise Exception(
+                    f"PlotToFile returned {ok} but no PNG was created"
+                )
+        finally:
+            try:
+                if background_plot:
+                    document.SetVariable("BACKGROUNDPLOT", background_plot)
+            except Exception:
+                pass
+            try:
+                layout.PlotType = original["plot_type"]
+                layout.ConfigName = original["device"]
+                try:
+                    layout.CanonicalMediaName = original["media"]
+                except Exception:
+                    pass
+                try:
+                    layout.StyleSheet = original["style"]
+                except Exception:
+                    pass
+            except Exception as e:
+                logger.debug(f"Could not restore plot settings: {e}")
 
     def zoom_extents(self) -> bool:
         """Zoom the active viewport to fit all drawing entities via COM.
