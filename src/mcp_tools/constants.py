@@ -40,6 +40,7 @@ AUTOCAD_WINDOW_CLASSES = [
     "AutoCAD Main Window",
     "ACAD:Main",
     "AutoCADMainFrame",
+    "AfxMDIFrame",  # AutoCAD 2023/2027 MFC 主窗口类 (如 AfxMDIFrame140u)
 ]
 
 # ========== Selection Set Modes ==========
