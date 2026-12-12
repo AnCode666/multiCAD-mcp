@@ -5,6 +5,7 @@ Handles connection, disconnection, and validation methods.
 """
 
 import logging
+import os
 import sys
 from typing import TYPE_CHECKING, Any
 
@@ -53,6 +54,21 @@ class ConnectionMixin:
         Raises:
             CADConnectionError: If COM initialization fails or the ProgID is invalid.
         """
+        # MULTICAD_NO_LAUNCH=1 -> never launch CAD implicitly, attach only.
+        # Guards against a second, invisible instance being started while
+        # another MCP client is already driving the running one.
+        if os.environ.get("MULTICAD_NO_LAUNCH", "").strip().lower() in (
+            "1",
+            "true",
+            "yes",
+            "on",
+        ):
+            if not only_if_running:
+                logger.info(
+                    "MULTICAD_NO_LAUNCH is set: attaching to a running instance only."
+                )
+            only_if_running = True
+
         try:
             logger.info(f"Connecting to {self.cad_type}...")
 
