@@ -6,7 +6,7 @@ Handles data extraction and Excel export operations.
 
 import logging
 import math
-from typing import List, Dict, Any, Optional, TYPE_CHECKING
+from typing import List, Dict, Any, Optional, Callable, TYPE_CHECKING
 from contextlib import contextmanager
 
 from mcp_tools.constants import COLOR_MAP
@@ -561,6 +561,7 @@ class ExportMixin:
         limit: int = 500,
         offset: int = 0,
         entity_type: Optional[str] = None,
+        progress_callback: Optional[Callable[[int, int], None]] = None,
     ) -> list[dict]:
         """Extract drawing data (entities) with their properties.
 
@@ -694,14 +695,19 @@ class ExportMixin:
             for entity in items_iterator:
                 entity_count += 1
 
-                # Progress logging for large datasets
-                if entity_count % progress_interval == 0:
+                # Progress logging and callback for large datasets
+                if entity_count % progress_interval == 0 or (total_available and entity_count == total_available):
                     elapsed = time.perf_counter() - perf_start_iteration
                     rate = entity_count / elapsed if elapsed > 0 else 0
                     logger.info(
                         f"[PERF] Progress: {entity_count} entities extracted "
                         f"- {rate:.1f} entities/s"
                     )
+                    if progress_callback:
+                        try:
+                            progress_callback(entity_count, total_available or entity_count)
+                        except Exception:
+                            pass
 
                 try:
                     # Sample timing on a subset of entities
@@ -774,7 +780,11 @@ class ExportMixin:
             logger.error(f"Failed to extract drawing data: {e}")
             return []
 
-    def export_to_excel(self, filepath: str = "drawing_data.xlsx") -> bool:
+    def export_to_excel(
+        self,
+        filepath: str = "drawing_data.xlsx",
+        progress_callback: Optional[Callable[[int, int], None]] = None,
+    ) -> bool:
         """Export drawing data to Excel file.
 
         Uses the configured output directory from config.json for security,
@@ -784,6 +794,7 @@ class ExportMixin:
             filepath: Path to output Excel file (default: "drawing_data.xlsx")
                      - If filename only, saved to config output directory
                      - If path provided, must be within output directory
+            progress_callback: Optional callback(current, total) for progress reporting
 
         Returns:
             True if successful, False otherwise
@@ -821,7 +832,7 @@ class ExportMixin:
 
             # Extract data
             perf_start_extract = time.perf_counter()
-            data = self.extract_drawing_data(limit=0)
+            data = self.extract_drawing_data(limit=0, progress_callback=progress_callback)
             perf_extract_time = time.perf_counter() - perf_start_extract
             logger.info(f"[PERF] Data extraction took {perf_extract_time:.3f}s")
 

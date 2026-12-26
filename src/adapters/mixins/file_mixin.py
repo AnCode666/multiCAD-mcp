@@ -6,7 +6,7 @@ Handles file operations (save, open, close, new, switch).
 
 import logging
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Optional
 
 from core import get_config
 
@@ -28,7 +28,7 @@ class FileMixin:
 
     def save_drawing(
         self, filepath: str = "", filename: str = "", format: str = "dwg"
-    ) -> bool:
+    ) -> Optional[str]:
         """Save drawing to file.
 
         Args:
@@ -38,7 +38,7 @@ class FileMixin:
             format: File format (dwg, dxf, etc.). Default: dwg
 
         Returns:
-            bool: True if successful, False otherwise
+            Path of the file written, or None if the save failed
 
         Note:
             - If both filepath and filename provided, filepath takes precedence
@@ -86,10 +86,10 @@ class FileMixin:
             # Save the drawing
             document.SaveAs(str(final_path))
             logger.info(f"Saved drawing to {final_path}")
-            return True
+            return str(final_path)
         except Exception as e:
             logger.error(f"Failed to save drawing: {e}")
-            return False
+            return None
 
     def open_drawing(self, filepath: str) -> bool:
         """Open a drawing file in the CAD application via COM.

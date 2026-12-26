@@ -29,17 +29,16 @@ classifiers = [
 ]
 
 dependencies = [
-    "fastmcp>=3.1.0",
-    "mcp>=1.24.0",
+    "fastmcp[tasks]>=4.0.5",
+    "mcp>=2.2.0",
     "pywin32>=300",
     "openpyxl>=3.1.0",
-    "pillow>=10.0.0",
-    "fastapi>=0.100.0",
-    "uvicorn>=0.20.0",
-    "pydantic>=2.0.0",
-    "pydantic-settings>=2.0.0",
-    "typing-extensions>=4.5.0",
-    "ezdxf>=1.1.0",
+    "pillow>=12.0.0",
+    "fastapi>=0.135.0",
+    "uvicorn>=0.30.0",
+    "pydantic>=2.12.0",
+    "pydantic-settings>=2.13.0",
+    "typing-extensions>=4.15.0",
 ]
 
 [project.optional-dependencies]
@@ -61,10 +60,6 @@ Homepage = "https://github.com/ancode666/multiCAD-mcp"
 Documentation = "https://github.com/ancode666/multiCAD-mcp/blob/main/README.md"
 Repository = "https://github.com/ancode666/multiCAD-mcp.git"
 "Bug Tracker" = "https://github.com/ancode666/multiCAD-mcp/issues"
-
-[project.scripts]
-multicad-mcp = "server:main"
-
 
 
 [tool.mypy]

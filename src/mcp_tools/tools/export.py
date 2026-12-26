@@ -13,9 +13,11 @@ Two dimensions:
 import json
 import logging
 from pathlib import Path
+from typing import Optional
 
-
+from fastmcp import Context
 from mcp_tools.decorators import cad_tool, get_current_adapter
+from mcp_tools.progress import progress_reporter
 
 logger = logging.getLogger(__name__)
 
@@ -161,9 +163,10 @@ def register_export_tools(mcp):
         scope: str = "all",
         format: str = "json",
         filename: str = "drawing_data.xlsx",
+        ctx: Optional[Context] = None,
     ) -> str:
         """
-        Extract or export drawing data.
+        Extract or export drawing data. Supports background task execution and real-time progress.
 
         Args:
             scope: What to export.
@@ -192,6 +195,8 @@ def register_export_tools(mcp):
         adapter = get_current_adapter()
         scope_lower = scope.lower()
         format_lower = format.lower()
+
+        on_progress = progress_reporter(ctx, "Exported")
 
         # Validate parameters
         if scope_lower not in ("all", "selected"):
@@ -249,7 +254,7 @@ def register_export_tools(mcp):
 
             if format_lower == "excel" and scope_lower == "all":
                 # Use adapter's built-in export for full drawing
-                success = adapter.export_to_excel(filename)
+                success = adapter.export_to_excel(filename, progress_callback=on_progress)
                 return json.dumps(
                     {
                         "success": success,
@@ -261,7 +266,9 @@ def register_export_tools(mcp):
                 )
 
             # Extract data (for json output or selected excel)
-            data = adapter.extract_drawing_data(only_selected=only_selected, limit=0)
+            data = adapter.extract_drawing_data(
+                only_selected=only_selected, limit=0, progress_callback=on_progress
+            )
 
             if not data:
                 return json.dumps(

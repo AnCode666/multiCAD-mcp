@@ -358,7 +358,7 @@ class CADInterface(ABC):
         Args:
             points: List of control points (minimum 2)
             closed: Whether the spline should be closed
-            degree: Degree of the spline (1-3, default 3 = cubic)
+            degree: Degree of the spline (only 3 = cubic)
             layer: Layer name
             color: Color name or index
             lineweight: Line weight value
@@ -719,7 +719,7 @@ class CADInterface(ABC):
     @abstractmethod
     def save_drawing(
         self, filepath: str = "", filename: str = "", format: str = "dwg"
-    ) -> bool:
+    ) -> Optional[str]:
         """
         Save the current drawing to a file.
 
@@ -729,7 +729,7 @@ class CADInterface(ABC):
             format: File format (dwg, dxf, etc.). Default: dwg
 
         Returns:
-            bool: True if successful
+            Path of the file written, or None if the save failed
 
         Note:
             - If both filepath and filename provided, filepath takes precedence

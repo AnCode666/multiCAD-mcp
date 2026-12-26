@@ -37,6 +37,7 @@ import logging
 from typing import Optional, Dict, Any, Callable, List, Tuple
 
 
+from fastmcp import Context
 from pydantic import ValidationError
 
 from core.models import (
@@ -51,6 +52,7 @@ from core.models import (
     DrawTableRequest,
 )
 from mcp_tools.decorators import cad_tool, get_current_adapter
+from mcp_tools.progress import progress_reporter
 from mcp_tools.helpers import parse_coordinate
 from mcp_tools.shorthand import parse_drawing_input
 
@@ -502,6 +504,7 @@ def register_drawing_tools(mcp):
     @cad_tool(mcp, "draw_entities")
     def draw_entities(
         entities: str,
+        ctx: Optional[Context] = None,
     ) -> str:
         """
         Draw multiple entities of any type in a single operation.
@@ -575,6 +578,7 @@ def register_drawing_tools(mcp):
             )
 
         adapter = get_current_adapter()
+        report_progress = progress_reporter(ctx, "Drawn")
         results = []
 
         for i, spec in enumerate(entities_data):
@@ -655,6 +659,10 @@ def register_drawing_tools(mcp):
                         "error": str(e),
                     }
                 )
+
+            # Report progress for batch drawing
+            if len(entities_data) > 1:
+                report_progress(i + 1, len(entities_data))
 
         # Single refresh after all entities drawn
         if any(r["success"] for r in results):
