@@ -358,7 +358,7 @@ class CADInterface(ABC):
         Args:
             points: List of control points (minimum 2)
             closed: Whether the spline should be closed
-            degree: Degree of the spline (1-3, default 3 = cubic)
+            degree: Degree of the spline (only 3 = cubic)
             layer: Layer name
             color: Color name or index
             lineweight: Line weight value
