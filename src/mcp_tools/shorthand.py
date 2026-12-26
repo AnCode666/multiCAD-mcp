@@ -722,3 +722,98 @@ def parse_file_ops_input(input_str: str) -> List[Dict[str, Any]]:
 
     entries = _split_entries(input_str)
     return [parse_file_op_shorthand(entry) for entry in entries]
+
+
+# ========== Session Operations Parser ==========
+
+SESSION_OP_FIELDS: Dict[str, FieldList] = {
+    "connect": [],
+    "disconnect": [],
+    "status": [],
+    "list_supported": [],
+    "check_running": [],
+    "zoom_extents": [],
+    "zoom_window": [
+        ("corner1", True, None),
+        ("corner2", True, None),
+    ],
+    "zoom_center": [
+        ("center", True, None),
+        ("height", False, None),
+    ],
+    "set_view_preset": [
+        ("preset", True, None),
+    ],
+    "set_visual_style": [
+        ("style", True, None),
+    ],
+    "undo": [
+        ("count", False, 1),
+    ],
+    "redo": [
+        ("count", False, 1),
+    ],
+    "screenshot": [],
+    "export_view": [],
+    "open_dashboard": [
+        ("host", False, None),
+        ("port", False, None),
+    ],
+}
+
+SESSION_ALIASES = {
+    "ze": "zoom_extents",
+    "zw": "zoom_window",
+    "zc": "zoom_center",
+    "preset": "set_view_preset",
+    "view": "set_view_preset",
+    "style": "set_visual_style",
+}
+
+
+def parse_session_op_shorthand(line: str) -> Dict[str, Any]:
+    """
+    Parse a session or view operation shorthand line.
+
+    Args:
+        line: Shorthand like "zw|0,0|100,50", "view|top" or "undo|2"
+
+    Returns:
+        Dictionary with action and fields
+    """
+    name, *values = [p.strip() for p in line.split("|")]
+    action = SESSION_ALIASES.get(name.lower(), name.lower())
+
+    if action not in SESSION_OP_FIELDS:
+        return {"action": action, "error": f"Unknown action: {action}"}
+
+    spec: Dict[str, Any] = {"action": action}
+    for i, (field_name, _required, default) in enumerate(SESSION_OP_FIELDS[action]):
+        value = values[i] if i < len(values) else ""
+        if value:
+            is_number = field_name in ("count", "height", "port")
+            spec[field_name] = _try_number(value) if is_number else value
+        elif default is not None:
+            spec[field_name] = default
+
+    return spec
+
+
+def parse_session_input(input_str: str) -> List[Dict[str, Any]]:
+    """
+    Parse session and view operations from shorthand or JSON.
+
+    Args:
+        input_str: Shorthand or JSON input
+
+    Returns:
+        List of operation specifications
+
+    Raises:
+        json.JSONDecodeError: If the input looks like JSON but is not valid
+    """
+    input_str = input_str.strip()
+    if input_str.startswith(("[", "{")):
+        data = json.loads(input_str)
+        return data if isinstance(data, list) else [data]
+    return [parse_session_op_shorthand(entry) for entry in _split_entries(input_str)]
