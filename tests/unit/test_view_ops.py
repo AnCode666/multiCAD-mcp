@@ -147,7 +147,9 @@ def test_view_preset_errors(adapter, application, document):
 
 def test_visual_style_always_ends_the_command(adapter, document):
     adapter.set_visual_style("X-Ray")
-    document.SendCommand.assert_called_once_with("_.VSCURRENT _X-ray\n\x1b\x1b")
+    document.SendCommand.assert_called_once_with(
+        '(progn (command "_.VSCURRENT" "_X-ray") (command) (princ))\n'
+    )
 
 
 def test_visual_style_errors(adapter, document):

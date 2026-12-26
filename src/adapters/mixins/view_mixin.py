@@ -373,8 +373,11 @@ class ViewMixin:
             raise CADOperationError(
                 "set_visual_style", "another command is running in the CAD"
             )
-        # The final ESC ESC keeps an unrecognized option from blocking the CAD
-        document.SendCommand(f"_.VSCURRENT {option}\n\x1b\x1b")
+        # The empty (command) cancels VSCURRENT if the CAD does not know the option.
+        # An ESC character would do the same, but AutoCAD rejects it in SendCommand.
+        document.SendCommand(
+            f'(progn (command "_.VSCURRENT" "{option}") (command) (princ))\n'
+        )
 
     def _view_point(self, point: Coordinate) -> Any:
         """Convert a 2D or 3D point to a COM array."""
