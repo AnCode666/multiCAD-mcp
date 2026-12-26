@@ -6,10 +6,11 @@ Provides decorators for standardizing adapter access and error handling:
 - @cad_tool_with_ui: CAD tool decorator with MCP Apps UI support
 """
 
+import inspect
 from functools import wraps
-from typing import Callable, TypeVar, Optional, Any, Dict
+from typing import Callable, TypeVar, Optional, Any
 
-from mcp.server.fastmcp import FastMCP
+from fastmcp import FastMCP
 
 from core import CADOperationError
 
@@ -79,9 +80,13 @@ def set_current_adapter(adapter: Any) -> None:
     _context.set_current_adapter(adapter)
 
 
-def cad_tool(mcp: FastMCP, operation_name: str):
+def cad_tool(mcp: FastMCP, operation_name: str, **tool_kwargs: Any):
     """
     Decorator for standardizing adapter access and error handling.
+
+    Supports both synchronous and asynchronous tool functions. CAD (COM) calls
+    block, so tools that make them should be synchronous: FastMCP runs those in a
+    worker thread, while async ones would stall the whole server.
 
     Automatically:
     1. Resolves the active or default CAD adapter automatically
@@ -93,28 +98,40 @@ def cad_tool(mcp: FastMCP, operation_name: str):
     Args:
         mcp: FastMCP instance
         operation_name: Name of operation for error reporting
-
-    Usage:
-        @cad_tool(mcp, "draw_line")
-        def draw_line(ctx, start, end, ...):
-            adapter = get_current_adapter()
-            return adapter.draw_line(...)
+        **tool_kwargs: Additional arguments passed to mcp.tool (e.g., task=True)
     """
 
     def decorator(func: Callable[..., T]) -> Callable[..., T]:
-        @wraps(func)
-        def wrapper(*args, **kwargs) -> T:
-            from adapters.adapter_manager import get_adapter
+        if inspect.iscoroutinefunction(func):
 
-            try:
-                set_current_adapter(get_adapter(None))
-                return func(*args, **kwargs)
-            except CADOperationError:
-                raise
-            except Exception as e:
-                raise CADOperationError(operation_name, str(e))
+            @wraps(func)
+            async def async_wrapper(*args, **kwargs) -> T:
+                from adapters.adapter_manager import get_adapter
 
-        return mcp.tool()(wrapper)
+                try:
+                    set_current_adapter(get_adapter(None))
+                    return await func(*args, **kwargs)
+                except CADOperationError:
+                    raise
+                except Exception as e:
+                    raise CADOperationError(operation_name, str(e))
+
+            return mcp.tool(**tool_kwargs)(async_wrapper)
+        else:
+
+            @wraps(func)
+            def sync_wrapper(*args, **kwargs) -> T:
+                from adapters.adapter_manager import get_adapter
+
+                try:
+                    set_current_adapter(get_adapter(None))
+                    return func(*args, **kwargs)
+                except CADOperationError:
+                    raise
+                except Exception as e:
+                    raise CADOperationError(operation_name, str(e))
+
+            return mcp.tool(**tool_kwargs)(sync_wrapper)
 
     return decorator
 
@@ -123,62 +140,53 @@ def cad_tool_with_ui(
     mcp: FastMCP,
     operation_name: str,
     ui_resource: Optional[str] = None,
+    **tool_kwargs: Any,
 ):
     """
     Decorator for CAD tools with MCP Apps UI support.
 
     Extends the standard cad_tool decorator with UI resource metadata
-    for enhanced visualization in MCP Apps-compatible hosts (Claude Desktop, VS Code).
-
-    Automatically:
-    1. Resolves the active or default CAD adapter automatically
-    2. Sets current adapter in context for the decorated function
-    3. Wraps with try/except for consistent error handling
-    4. Raises CADOperationError on failure
-    5. Registers with FastMCP with optional UI metadata
-    6. Injects _meta.ui.resourceUri for UI-enabled responses
-
-    Args:
-        mcp: FastMCP instance
-        operation_name: Name of operation for error reporting
-        ui_resource: Optional UI resource name (e.g., "drawing_viewer")
-                    If provided, adds ui://multicad/{ui_resource} to tool metadata
-
-    Usage:
-        @cad_tool_with_ui(mcp, "extract_drawing_data", ui_resource="drawing_viewer")
-        def extract_drawing_data(...):
-            adapter = get_current_adapter()
-            return adapter.extract_drawing_data(...)
-
-    Note:
-        - Hosts without MCP Apps support will ignore the UI metadata
-        - The tool response remains JSON-compatible for backward compatibility
+    for enhanced visualization in MCP Apps-compatible hosts.
+    Supports both synchronous and asynchronous functions.
     """
 
     def decorator(func: Callable[..., T]) -> Callable[..., T]:
-        @wraps(func)
-        def wrapper(*args, **kwargs) -> T:
-            from adapters.adapter_manager import get_adapter
-
-            try:
-                set_current_adapter(get_adapter())
-                return func(*args, **kwargs)
-            except CADOperationError:
-                raise
-            except Exception as e:
-                raise CADOperationError(operation_name, str(e))
-
-        # Build tool metadata with optional UI resource
-        tool_kwargs: Dict[str, Any] = {}
-
+        merged_kwargs = dict(tool_kwargs)
         if ui_resource:
-            # MCP Apps UI metadata
-            tool_kwargs["annotations"] = {
-                "ui": {
-                    "resourceUri": f"ui://multicad/{ui_resource}",
-                }
+            merged_kwargs["annotations"] = {
+                **merged_kwargs.get("annotations", {}),
+                "ui": {"resourceUri": f"ui://multicad/{ui_resource}"},
             }
 
-        return mcp.tool(**tool_kwargs)(wrapper)
+        if inspect.iscoroutinefunction(func):
+
+            @wraps(func)
+            async def async_wrapper(*args, **kwargs) -> T:
+                from adapters.adapter_manager import get_adapter
+
+                try:
+                    set_current_adapter(get_adapter())
+                    return await func(*args, **kwargs)
+                except CADOperationError:
+                    raise
+                except Exception as e:
+                    raise CADOperationError(operation_name, str(e))
+
+            return mcp.tool(**merged_kwargs)(async_wrapper)
+        else:
+
+            @wraps(func)
+            def sync_wrapper(*args, **kwargs) -> T:
+                from adapters.adapter_manager import get_adapter
+
+                try:
+                    set_current_adapter(get_adapter())
+                    return func(*args, **kwargs)
+                except CADOperationError:
+                    raise
+                except Exception as e:
+                    raise CADOperationError(operation_name, str(e))
+
+            return mcp.tool(**merged_kwargs)(sync_wrapper)
 
     return decorator

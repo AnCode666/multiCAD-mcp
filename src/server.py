@@ -26,13 +26,20 @@ from mcp_tools.tools import (
 )
 from web.api import api_app, log_handler
 
+from fastmcp_tasks import TasksExtension
+
 # Setup at module load
 setup_utf8_encoding()
 logger = setup_logging()
 logging.getLogger().addHandler(log_handler)
 
-# Initialize FastMCP server
-mcp = FastMCP(name=__title__)
+# Initialize FastMCP server with caching and background tasks
+mcp = FastMCP(
+    name=__title__,
+    cache_ttl=60,
+    cache_scope="public",
+)
+mcp.add_extension(TasksExtension())
 
 
 def register_all_tools():
@@ -76,6 +83,14 @@ def register_all_tools():
 # Register tools at module load
 register_all_tools()
 
+
+def build_http_app():
+    """Build the ASGI app serving MCP at /mcp and the dashboard at /."""
+    app = mcp.http_app(path="/mcp", host_origin_protection=True)
+    app.mount("/", api_app)
+    return app
+
+
 # CAD connection is lazy-loaded on first tool use
 logger.info(f"Starting multiCAD-MCP server v{__version__}...")
 logger.info(f"Supported CAD types: {', '.join(get_supported_cads())}")
@@ -98,8 +113,13 @@ if __name__ == "__main__":
 
     def run_dashboard():
         """Helper to run uvicorn in a thread."""
-        logger.info(f"Starting dashboard on http://{host}:{port}")
-        uvicorn.run(api_app, host=host, port=port, log_level="warning")
+        try:
+            logger.info(f"Starting dashboard on http://{host}:{port}")
+            uvicorn.run(api_app, host=host, port=port, log_level="warning")
+        except OSError as e:
+            logger.warning(f"Could not start dashboard on http://{host}:{port}: {e}")
+        except Exception as e:
+            logger.warning(f"Dashboard error: {e}")
 
     try:
         if use_stdio:
@@ -114,10 +134,7 @@ if __name__ == "__main__":
         else:
             logger.info("Starting multiCAD-MCP server in HTTP mode...")
 
-            # Mount dashboard on the same app
-            # Note: FastMCP.http_app allows mounting additional FastAPI apps
-            app = mcp.http_app()
-            app.mount("/", api_app)
+            app = build_http_app()
 
             logger.info(f"Access dashboard at http://{host}:{port}/")
             logger.info(f"MCP endpoint at http://{host}:{port}/mcp")

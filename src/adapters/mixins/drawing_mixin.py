@@ -511,12 +511,12 @@ class DrawingMixin:
         lineweight: int = 0,
         _skip_refresh: bool = False,
     ) -> str:
-        """Draw a NURBS spline curve through the given control points via COM AddSpline().
+        """Draw a cubic spline through the given fit points via COM AddSpline().
 
         Args:
-            points: Ordered list of at least 2 control-point coordinates.
-            closed: When True, close the spline back to the first point.
-            degree: Polynomial degree of the spline (1, 2, or 3). Default: 3.
+            points: Ordered list of at least 2 fit points (3 distinct if closed).
+            closed: When True, end smoothly at the first point.
+            degree: Must be 3, the only degree AddSpline() creates.
             layer: Layer name for the entity (default: ``"0"``).
             color: Color name or ACI index (default: ``"white"``).
             lineweight: Line weight in hundredths of mm; 0 uses default.
@@ -526,27 +526,37 @@ class DrawingMixin:
             Handle string of the created spline entity.
 
         Raises:
-            InvalidParameterError: If fewer than 2 points are provided or degree is outside 1–3.
+            InvalidParameterError: If there are too few points or degree is not 3.
         """
         document = self._get_document("draw_spline")
 
         if len(points) < 2:
             raise InvalidParameterError("points", points, "at least 2 points")
 
-        if not (1 <= degree <= 3):
-            raise InvalidParameterError("degree", degree, "value between 1 and 3")
+        if degree != 3:
+            raise InvalidParameterError("degree", degree, "3 (cubic)")
 
-        # Convert to 3D points and flatten to variant array
-        normalized_points = [CADInterface.normalize_coordinate(p) for p in points]
-        variant_points = self._points_to_variant_array(normalized_points)
-
-        # Create spline
-        # AutoCAD expects: points array, start tangent, end tangent, degree
-        # For a natural spline, we can pass empty tangents
-        spline = document.ModelSpace.AddSpline(variant_points, None, None, degree)
+        fit_points = [CADInterface.normalize_coordinate(p) for p in points]
+        tangent: Point = (0.0, 0.0, 0.0)  # Zero vector: natural end
 
         if closed:
-            spline.Closed = True
+            # Closed is read-only in COM, so end at the first point and use the
+            # same tangent on both sides of the seam to keep it smooth
+            if fit_points[0] == fit_points[-1]:
+                fit_points = fit_points[:-1]
+            if len(fit_points) < 3:
+                raise InvalidParameterError(
+                    "points", points, "at least 3 distinct points to close a spline"
+                )
+            (x1, y1, z1), (x2, y2, z2) = fit_points[-1], fit_points[1]
+            tangent = (x2 - x1, y2 - y1, z2 - z1)
+            fit_points = [*fit_points, fit_points[0]]
+
+        spline = document.ModelSpace.AddSpline(
+            self._points_to_variant_array(fit_points),
+            self._to_variant_array(tangent),
+            self._to_variant_array(tangent),
+        )
 
         return self._finalize_entity(
             spline,

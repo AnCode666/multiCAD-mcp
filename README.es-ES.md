@@ -122,7 +122,7 @@ Edita `src/config.json` para personalizar:
   },
   "output": {
     "directory": "~/Documents/multiCAD Exports",
-    "allow_arbitrary_paths": true
+    "allow_arbitrary_paths": false
   }
 }
 ```
@@ -135,7 +135,7 @@ Edita `src/config.json` para personalizar:
 - **`dashboard.port`**: Puerto del panel web (predeterminado: 8888)
 - **`open_dashboard`**: [host, port] — abre el panel web en el navegador (predeterminado desde config.json: 8888)
 - **`output.directory`**: Directorio predeterminado para dibujos guardados y exportaciones
-- **`output.allow_arbitrary_paths`**: Establece `true` para permitir guardar archivos en cualquier ruta absoluta del sistema, omitiendo las comprobaciones de prevención de travesía de rutas.
+- **`output.allow_arbitrary_paths`**: Establece `true` para permitir guardar archivos en cualquier ruta absoluta del sistema, omitiendo las comprobaciones de prevención de travesía de rutas (por defecto: `false`).
 
 ## Solución de Problemas
 
@@ -208,7 +208,7 @@ El panel ofrece una vista en tiempo real del estado del CAD. Puedes actualizar m
 - [**Arquitectura**](docs/02-ARCHITECTURE.md) - diseño del sistema y guía de extensión.
 - [**Solución de Problemas**](docs/04-TROUBLESHOOTING.md) - soluciones para problemas comunes.
 - [**Referencia**](docs/05-REFERENCE.md) - referencia completa de herramientas MCP.
-- [**Registro de Cambios**](docs/07-CHANGELOG.md) - historial de versiones.
+- [**Registro de Cambios**](docs/03-CHANGELOG.md) - historial de versiones.
 
 ## Aplicaciones CAD Compatibles
 

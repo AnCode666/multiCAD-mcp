@@ -5,7 +5,7 @@ Control your CAD applications with your AI assistant through the Model Context P
 [![Documentation](https://img.shields.io/badge/docs-mkdocs--material-blue?logo=readthedocs)](https://AnCode666.github.io/multiCAD-mcp/)
 [![License](https://img.shields.io/github/license/AnCode666/multiCAD-mcp)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
-[![MCP](https://img.shields.io/badge/MCP-FastMCP%202.0-green)](https://github.com/jlowin/fastmcp)
+[![MCP](https://img.shields.io/badge/MCP-FastMCP%204.0-green)](https://github.com/PrefectHQ/fastmcp)
 
 **Documentation**: https://AnCode666.github.io/multiCAD-mcp/
 
@@ -120,7 +120,7 @@ Edit `src/config.json` to customize:
   },
   "output": {
     "directory": "~/Documents/multiCAD Exports",
-    "allow_arbitrary_paths": true
+    "allow_arbitrary_paths": false
   }
 }
 ```
@@ -133,7 +133,7 @@ Edit `src/config.json` to customize:
 - **`dashboard.port`**: Web dashboard port (default: 8888)
 - **`open_dashboard`**: [host, port] — open web dashboard in browser (default from config.json: 8888)
 - **`output.directory`**: Default directory for saved drawings and exports
-- **`output.allow_arbitrary_paths`**: Set to `true` to allow saving files to any absolute path on the system, bypassing path-traversal prevention checks.
+- **`output.allow_arbitrary_paths`**: Set to `true` to allow saving files to any absolute path on the system, bypassing path-traversal prevention checks (default: `false`).
 
 ## Troubleshooting
 
@@ -206,7 +206,7 @@ The dashboard provides a real-time view of the CAD state. You can manually refre
 - [**Architecture**](docs/02-ARCHITECTURE.md) - system design and extension guide.
 - [**Troubleshooting**](docs/04-TROUBLESHOOTING.md) - solutions for common issues.
 - [**Reference**](docs/05-REFERENCE.md) - complete MCP tool reference.
-- [**Changelog**](docs/07-CHANGELOG.md) - version history.
+- [**Changelog**](docs/03-CHANGELOG.md) - version history.
 
 ## Supported CAD Applications
 
