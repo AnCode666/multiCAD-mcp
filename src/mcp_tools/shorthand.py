@@ -116,12 +116,22 @@ ENTITY_FIELDS: Dict[str, FieldList] = {
         ("color", False, "white"),
         ("layer", False, "0"),
     ],
+    "hatch": [
+        ("points", True, None),  # semicolon-separated, or an entity handle
+        ("pattern", False, "SOLID"),
+        ("scale", False, 1.0),
+        ("angle", False, 0.0),
+        ("color", False, "white"),
+        ("layer", False, "0"),
+    ],
 }
 
-# Type aliases for rectangle
+# Type aliases
 ENTITY_ALIASES = {
     "rect": "rectangle",
     "tab": "table",
+    "sombreado": "hatch",
+    "rayado": "hatch",
 }
 
 

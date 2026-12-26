@@ -292,19 +292,20 @@ class CADInterface(ABC):
     @abstractmethod
     def draw_hatch(
         self,
-        boundary_points: List[Coordinate],
+        boundary: List[Coordinate] | str,
         pattern: str = "SOLID",
         scale: float = 1.0,
         angle: float = 0.0,
         color: str | int = "white",
         layer: str = "0",
+        _skip_refresh: bool = False,
     ) -> str:
         """
         Create a hatch (filled area) with pattern.
 
         Args:
-            boundary_points: Points defining the boundary
-            pattern: Hatch pattern name (SOLID, ANGLE, CROSS, etc.)
+            boundary: Points of the polygon to fill, or handle of a closed entity
+            pattern: Hatch pattern name (SOLID, ANSI31, etc.)
             scale: Pattern scale
             angle: Pattern angle in degrees
             color: Fill color
