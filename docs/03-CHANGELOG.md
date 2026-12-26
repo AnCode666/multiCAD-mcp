@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Progress reporting** for batch drawing and data export.
 - **Continuous integration**: Unit tests and type checking on Windows for every pull request.
 
+### Fixed
+
+- **Save location**: `save` now returns the path of the file actually written, and says so when it differs from the requested location.
+
 ---
 
 ## [0.2.1] - 2026-06-27

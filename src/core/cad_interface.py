@@ -719,7 +719,7 @@ class CADInterface(ABC):
     @abstractmethod
     def save_drawing(
         self, filepath: str = "", filename: str = "", format: str = "dwg"
-    ) -> bool:
+    ) -> Optional[str]:
         """
         Save the current drawing to a file.
 
@@ -729,7 +729,7 @@ class CADInterface(ABC):
             format: File format (dwg, dxf, etc.). Default: dwg
 
         Returns:
-            bool: True if successful
+            Path of the file written, or None if the save failed
 
         Note:
             - If both filepath and filename provided, filepath takes precedence

@@ -10,7 +10,6 @@ Two dimensions:
   format: "json" or "excel"
 """
 
-import asyncio
 import json
 import logging
 from pathlib import Path
@@ -18,6 +17,7 @@ from typing import Optional
 
 from fastmcp import Context
 from mcp_tools.decorators import cad_tool, get_current_adapter
+from mcp_tools.progress import progress_reporter
 
 logger = logging.getLogger(__name__)
 
@@ -159,7 +159,7 @@ def register_export_tools(mcp):
     """Register unified export tool with FastMCP."""
 
     @cad_tool(mcp, "export_data")
-    async def export_data(
+    def export_data(
         scope: str = "all",
         format: str = "json",
         filename: str = "drawing_data.xlsx",
@@ -196,20 +196,7 @@ def register_export_tools(mcp):
         scope_lower = scope.lower()
         format_lower = format.lower()
 
-        loop = asyncio.get_running_loop() if ctx else None
-
-        def on_progress(current: int, total: int):
-            if ctx and loop:
-                try:
-                    loop.create_task(
-                        ctx.report_progress(
-                            progress=float(current),
-                            total=float(total),
-                            message=f"Exporting: {current}/{total} entities",
-                        )
-                    )
-                except Exception:
-                    pass
+        on_progress = progress_reporter(ctx, "Exported")
 
         # Validate parameters
         if scope_lower not in ("all", "selected"):

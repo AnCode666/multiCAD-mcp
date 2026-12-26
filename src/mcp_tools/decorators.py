@@ -84,7 +84,9 @@ def cad_tool(mcp: FastMCP, operation_name: str, **tool_kwargs: Any):
     """
     Decorator for standardizing adapter access and error handling.
 
-    Supports both synchronous and asynchronous tool functions.
+    Supports both synchronous and asynchronous tool functions. CAD (COM) calls
+    block, so tools that make them should be synchronous: FastMCP runs those in a
+    worker thread, while async ones would stall the whole server.
 
     Automatically:
     1. Resolves the active or default CAD adapter automatically
