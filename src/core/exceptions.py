@@ -30,6 +30,17 @@ class CADOperationError(MultiCADError):
         super().__init__(f"CAD operation '{operation}' failed: {reason}")
 
 
+class CADBusyError(CADOperationError):
+    """Raised when the CAD application stays busy and data could not be read."""
+
+    def __init__(self, operation: str):
+        super().__init__(
+            operation,
+            "the CAD application is busy. Finish the running command or close any "
+            "open dialog, then try again",
+        )
+
+
 class InvalidParameterError(MultiCADError):
     """Raised when invalid parameters are provided."""
 
