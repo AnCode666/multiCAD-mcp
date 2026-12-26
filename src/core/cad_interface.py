@@ -810,6 +810,26 @@ class CADInterface(ABC):
         pass
 
     @abstractmethod
+    def zoom_window(self, corner1: Coordinate, corner2: Coordinate) -> None:
+        """Zoom to the rectangle between two corners. Raises on failure."""
+        pass
+
+    @abstractmethod
+    def zoom_center(self, center: Coordinate, height: Optional[float] = None) -> None:
+        """Center the view on a point, with an optional view height. Raises on failure."""
+        pass
+
+    @abstractmethod
+    def set_view_preset(self, preset: str) -> None:
+        """Look at the model from a standard direction. Raises on failure."""
+        pass
+
+    @abstractmethod
+    def set_visual_style(self, style: str) -> None:
+        """Request a visual style. Raises if it cannot be sent."""
+        pass
+
+    @abstractmethod
     def refresh_view(self) -> bool:
         """
         Refresh/redraw the current view.

@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Progress reporting** for batch drawing and data export.
 - **Command line**: `multicad-mcp` with `--transport`, `--host`, `--port` and `--no-dashboard`. Contributed by Jose Manuel Caamaño (#5).
 - **Native lists and objects**: Tools accept real JSON arrays and objects as well as text. Contributed by Jose Manuel Caamaño (#5).
+- **View control** in `manage_session`: `zoom_window`, `zoom_center`, `set_view_preset` and `set_visual_style`. Contributed by Jose Manuel Caamaño (#9).
+- **Shorthand in `manage_session`**: `zw|0,0|100,50`, `view|top`, `undo|3`. Contributed by Jose Manuel Caamaño (#9).
 - **Continuous integration**: Unit tests and type checking on Windows for every pull request.
 
 ### Fixed
