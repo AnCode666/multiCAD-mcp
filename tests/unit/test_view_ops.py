@@ -145,11 +145,18 @@ def test_view_preset_errors(adapter, application, document):
         adapter.set_view_preset("top")
 
 
-def test_visual_style_always_ends_the_command(adapter, document):
+def test_visual_style_sends_the_plain_command(adapter, document):
     adapter.set_visual_style("X-Ray")
-    document.SendCommand.assert_called_once_with(
-        '(progn (command "_.VSCURRENT" "_X-ray") (command) (princ))\n'
-    )
+    document.SendCommand.assert_called_once_with("_.VSCURRENT\n_X-ray\n")
+
+
+def test_visual_style_reports_a_command_left_waiting(adapter, document):
+    def keep_waiting(_command):
+        document.variables["CMDACTIVE"] = 1
+
+    document.SendCommand.side_effect = keep_waiting
+    with pytest.raises(CADOperationError, match="press Esc"):
+        adapter.set_visual_style("xray")
 
 
 def test_visual_style_errors(adapter, document):

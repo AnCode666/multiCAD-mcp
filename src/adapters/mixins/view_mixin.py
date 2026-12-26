@@ -362,7 +362,8 @@ class ViewMixin:
 
         Raises:
             InvalidParameterError: If the style is unknown
-            CADOperationError: If another command is running
+            CADOperationError: If another command is running, or the CAD does not
+                accept the option
         """
         option = VISUAL_STYLES.get(style.lower().strip().replace("-", ""))
         if option is None:
@@ -373,11 +374,14 @@ class ViewMixin:
             raise CADOperationError(
                 "set_visual_style", "another command is running in the CAD"
             )
-        # The empty (command) cancels VSCURRENT if the CAD does not know the option.
-        # An ESC character would do the same, but AutoCAD rejects it in SendCommand.
-        document.SendCommand(
-            f'(progn (command "_.VSCURRENT" "{option}") (command) (princ))\n'
-        )
+        # Do not add a cancel at the end: AutoCAD rejects the ESC character here, and
+        # an empty AutoLISP (command) leaves it refusing every later COM call.
+        document.SendCommand(f"_.VSCURRENT\n{option}\n")
+        if document.GetVariable("CMDACTIVE"):
+            raise CADOperationError(
+                "set_visual_style",
+                f"the CAD did not accept the style '{style}'; press Esc in the CAD",
+            )
 
     def _view_point(self, point: Coordinate) -> Any:
         """Convert a 2D or 3D point to a COM array."""
