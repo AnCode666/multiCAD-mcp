@@ -51,6 +51,7 @@ from core.models import (
     DrawMLeaderRequest,
     DrawTableRequest,
 )
+from mcp_tools.inputs import OperationsInput
 from mcp_tools.decorators import cad_tool, get_current_adapter
 from mcp_tools.progress import progress_reporter
 from mcp_tools.helpers import parse_coordinate
@@ -503,7 +504,7 @@ def register_drawing_tools(mcp):
 
     @cad_tool(mcp, "draw_entities")
     def draw_entities(
-        entities: str,
+        entities: OperationsInput,
         ctx: Optional[Context] = None,
     ) -> str:
         """
