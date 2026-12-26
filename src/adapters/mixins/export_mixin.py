@@ -9,6 +9,8 @@ import math
 from typing import List, Dict, Any, Optional, Callable, TYPE_CHECKING
 from contextlib import contextmanager
 
+from adapters.com_busy import busy_timeouts
+from core import CADBusyError
 from mcp_tools.constants import COLOR_MAP
 
 logger = logging.getLogger(__name__)
@@ -586,10 +588,14 @@ class ExportMixin:
             - Radius: Radius (for circles and arcs)
             - Circumference: Circumference (2πr for circles, arc length for arcs)
             - Name: Name (for blocks, layers, etc.)
+
+        Raises:
+            CADBusyError: If the CAD stayed busy, rather than return wrong values.
         """
         import time
 
         perf_start_total = time.perf_counter()
+        timeouts_before = busy_timeouts()
 
         try:
             self._validate_connection()
@@ -650,6 +656,9 @@ class ExportMixin:
                 )
 
             perf_selection_time = time.perf_counter() - perf_start_selection
+
+            if busy_timeouts() != timeouts_before:
+                raise CADBusyError("extract_drawing_data")
 
             if not items_iterator:
                 logger.info("No entities to process - returning empty data")
@@ -728,7 +737,9 @@ class ExportMixin:
                         f"Failed to extract entity data (entity #{entity_count}): {e}"
                     )
                     error_count += 1
-                    continue
+
+                if busy_timeouts() != timeouts_before:
+                    raise CADBusyError("extract_drawing_data")
 
             perf_iteration_time = time.perf_counter() - perf_start_iteration
             perf_total_time = time.perf_counter() - perf_start_total
@@ -776,6 +787,8 @@ class ExportMixin:
             logger.info(f"[PERF] Total extraction time: {perf_total_time:.3f}s")
             return entities_data
 
+        except CADBusyError:
+            raise
         except Exception as e:
             logger.error(f"Failed to extract drawing data: {e}")
             return []
@@ -967,6 +980,8 @@ class ExportMixin:
         except ImportError:
             logger.error("openpyxl not installed. Install with: pip install openpyxl")
             return False
+        except CADBusyError:
+            raise
         except Exception as e:
             logger.error(f"Failed to export to Excel: {e}")
             return False

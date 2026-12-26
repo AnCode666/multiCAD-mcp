@@ -16,6 +16,7 @@ if sys.platform == "win32":
 else:
     raise ImportError("AutoCAD adapter requires Windows OS with COM support")
 
+from adapters.com_busy import retry_while_busy
 from core import CADConnectionError
 
 if TYPE_CHECKING:
@@ -80,6 +81,7 @@ class ConnectionMixin:
                 logger.debug(
                     f"CoInitialize: {e} (may already be initialized for thread)"
                 )
+            retry_while_busy()
 
             # Try to get existing instance
             max_retries = 3
