@@ -37,6 +37,7 @@ import logging
 from typing import Optional, Dict, Any, Callable, List, Tuple
 
 
+from fastmcp import Context
 from pydantic import ValidationError
 
 from core.models import (
@@ -500,8 +501,9 @@ def register_drawing_tools(mcp):
     """Register the unified draw_entities tool with FastMCP."""
 
     @cad_tool(mcp, "draw_entities")
-    def draw_entities(
+    async def draw_entities(
         entities: str,
+        ctx: Optional[Context] = None,
     ) -> str:
         """
         Draw multiple entities of any type in a single operation.
@@ -655,6 +657,17 @@ def register_drawing_tools(mcp):
                         "error": str(e),
                     }
                 )
+
+            # Report progress for batch drawing
+            if ctx and len(entities_data) > 1:
+                try:
+                    await ctx.report_progress(
+                        progress=float(i + 1),
+                        total=float(len(entities_data)),
+                        message=f"Drawn {i + 1}/{len(entities_data)} entities",
+                    )
+                except Exception:
+                    pass
 
         # Single refresh after all entities drawn
         if any(r["success"] for r in results):
