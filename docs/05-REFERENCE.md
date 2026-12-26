@@ -2,11 +2,11 @@
 
 ## Summary
 
-**7 unified MCP tools** providing access to **56 CAD commands** via a shorthand dispatch format:
+**7 unified MCP tools** providing access to **60 CAD commands** via a shorthand dispatch format:
 
 | Unified Tool | Actions | Category |
 |--------------|---------|----------|
-| `manage_session` | connect, disconnect, status, zoom_extents, undo, redo, screenshot, export_view, check_running, open_dashboard, list_supported | Connection & Control |
+| `manage_session` | connect, disconnect, status, zoom_extents, zoom_window, zoom_center, set_view_preset, set_visual_style, undo, redo, screenshot, export_view, check_running, open_dashboard, list_supported | Connection & Control |
 | `draw_entities` | line, circle, arc, rect, polyline, spline, text, dimension, leader, mleader, table | Drawing |
 | `manage_blocks` | list, info, insert, create, get_attrs, set_attrs | Blocks |
 | `manage_layers` | create, delete, rename, on, off, set_color, is_on, list, info | Layers |
@@ -49,9 +49,13 @@ disconnect                       # release COM connection
 status                           # current connection status
 check_running                    # detect CAD without launching
 list_supported                   # list available CAD types
-zoom_extents                     # fit view to all entities
+zoom_extents                     # fit view to all entities (short: ze)
+zoom_window|0,0|100,50           # zoom to a rectangle (short: zw)
+zoom_center|50,25|30             # center on a point; 30 = view height in units (short: zc)
+set_view_preset|sw_iso           # top, bottom, front, back, left, right, sw_iso, se_iso, ne_iso, nw_iso (short: view)
+set_visual_style|conceptual      # 2d, wireframe, hidden, realistic, conceptual, shaded, xray (short: style)
 undo                             # undo 1 action
-undo|{"count": 3}                # undo 3 actions (JSON format)
+undo|3                           # undo 3 actions
 redo                             # redo 1 action
 screenshot                       # capture window (includes UI chrome)
 export_view                      # render drawing internally (works obscured)

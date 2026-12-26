@@ -27,6 +27,7 @@ from core.models import (
     RotateEntityRequest,
     ScaleEntityRequest,
 )
+from mcp_tools.inputs import OperationsInput
 from mcp_tools.decorators import cad_tool, get_current_adapter
 from mcp_tools.helpers import parse_handles
 from mcp_tools.shorthand import parse_entity_ops_input
@@ -342,7 +343,7 @@ def register_entity_tools(mcp):
 
     @cad_tool(mcp, "manage_entities")
     def manage_entities(
-        operations: str,
+        operations: OperationsInput,
     ) -> str:
         """
         Manage entities: select, transform, restyle, copy/paste.

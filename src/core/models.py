@@ -327,7 +327,7 @@ class DrawSplineRequest(BaseModel):
 
     points: List[Tuple[float, float] | Tuple[float, float, float]] = Field(min_length=2)
     closed: bool = False
-    degree: int = Field(default=3, ge=1, le=3, description="Spline degree (1-3)")
+    degree: int = Field(default=3, ge=3, le=3, description="Spline degree (cubic)")
     layer: str = "0"
     color: Union[str, int] = "white"
     lineweight: int = 25
