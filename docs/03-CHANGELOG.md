@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Progress reporting** for batch drawing and data export.
+- **Command line**: `multicad-mcp` with `--transport`, `--host`, `--port` and `--no-dashboard`. Contributed by Jose Manuel Caamaño (#5).
+- **Native lists and objects**: Tools accept real JSON arrays and objects as well as text. Contributed by Jose Manuel Caamaño (#5).
 - **Continuous integration**: Unit tests and type checking on Windows for every pull request.
 
 ### Fixed

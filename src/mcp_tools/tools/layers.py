@@ -23,6 +23,7 @@ from typing import Optional, Dict, Any, Callable, List, Tuple
 from pydantic import ValidationError
 
 from core.models import CreateLayerRequest
+from mcp_tools.inputs import OperationsInput
 from mcp_tools.decorators import cad_tool, get_current_adapter
 from mcp_tools.shorthand import parse_layer_ops_input
 
@@ -269,7 +270,7 @@ def register_layer_tools(mcp):
 
     @cad_tool(mcp, "manage_layers")
     def manage_layers(
-        operations: str,
+        operations: OperationsInput,
     ) -> str:
         """
         Manage layers: create, modify, query, or change visibility.

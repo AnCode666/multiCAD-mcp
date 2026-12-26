@@ -39,6 +39,18 @@ uv run python src/server.py
 Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 ```
 
+## Command Line Options
+
+`uv run multicad-mcp` starts the server, like `uv run python src/server.py`. Both accept:
+
+| Option | Effect |
+|--------|--------|
+| `--transport auto\|stdio\|http` | `auto` (default) uses HTTP in an interactive terminal and stdio otherwise |
+| `--host`, `--port` | Address for the dashboard and HTTP mode (default: `src/config.json`) |
+| `--no-dashboard` | Do not start the web dashboard in stdio mode |
+
+**Warning**: The server has no authentication. Keep the host on `127.0.0.1` unless you trust everyone on the network.
+
 ## Claude Desktop Integration
 
 Add to `%APPDATA%\Claude\claude_desktop_config.json`:

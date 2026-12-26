@@ -14,6 +14,7 @@ import webbrowser
 from typing import Optional, Dict, Any, Callable, List, Tuple
 
 
+from mcp_tools.inputs import OperationsInput
 from core import get_supported_cads, CADConnectionError, get_config
 from adapters.adapter_manager import (
     get_cad_instances,
@@ -264,7 +265,7 @@ def register_session_tools(mcp):
 
     @mcp.tool()
     def manage_session(
-        operations: str,
+        operations: OperationsInput,
     ) -> str:
         """
         Manage CAD session: connection, view, and history operations.

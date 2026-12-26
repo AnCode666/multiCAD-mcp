@@ -18,6 +18,7 @@ import logging
 from typing import Optional, Dict, Any, Callable, List, Tuple
 
 
+from mcp_tools.inputs import OperationsInput
 from mcp_tools.decorators import cad_tool, get_current_adapter
 from mcp_tools.helpers import parse_coordinate
 from mcp_tools.shorthand import parse_block_ops_input
@@ -264,7 +265,7 @@ def register_block_tools(mcp) -> None:
 
     @cad_tool(mcp, "manage_blocks")
     def manage_blocks(
-        operations: str,
+        operations: OperationsInput,
     ) -> str:
         """
         Manage blocks: create, insert, list, query, and manage attributes.

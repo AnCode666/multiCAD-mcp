@@ -136,3 +136,21 @@ def test_failed_save_has_no_path(output_dir):
 
     assert result["success"] is False
     assert "path" not in result
+
+
+@pytest.mark.parametrize(
+    "entities",
+    [
+        "circle|0,0|2",
+        ["circle|0,0|2"],
+        {"type": "circle", "center": "0,0", "radius": 2},
+        [{"type": "circle", "center": "0,0", "radius": 2}],
+    ],
+)
+def test_tools_accept_text_lists_and_objects(entities):
+    adapter = MagicMock()
+    adapter.draw_circle.return_value = "A1"
+
+    result = _call("draw_entities", adapter, {"entities": entities})
+
+    assert result["created"] == 1, result

@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Optional, Dict, Any, Callable, List, Tuple
 
 
+from mcp_tools.inputs import OperationsInput
 from mcp_tools.decorators import cad_tool, get_current_adapter
 from mcp_tools.shorthand import parse_file_ops_input
 
@@ -184,7 +185,7 @@ def register_file_tools(mcp):
 
     @cad_tool(mcp, "manage_files")
     def manage_files(
-        operations: str,
+        operations: OperationsInput,
     ) -> str:
         """
         Manage drawing files with one or more operations in a single call.

@@ -61,6 +61,9 @@ Documentation = "https://github.com/ancode666/multiCAD-mcp/blob/main/README.md"
 Repository = "https://github.com/ancode666/multiCAD-mcp.git"
 "Bug Tracker" = "https://github.com/ancode666/multiCAD-mcp/issues"
 
+[project.scripts]
+multicad-mcp = "server:main"
+
 
 [tool.mypy]
 python_version = "3.10"
