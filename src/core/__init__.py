@@ -16,6 +16,7 @@ from .exceptions import (
     MultiCADError,
     CADConnectionError,
     CADOperationError,
+    CADBusyError,
     InvalidParameterError,
     CoordinateError,
     ColorError,
@@ -41,6 +42,7 @@ __all__ = [
     "get_cad_config",
     "get_supported_cads",
     # Exceptions
+    "CADBusyError",
     "MultiCADError",
     "CADConnectionError",
     "CADOperationError",

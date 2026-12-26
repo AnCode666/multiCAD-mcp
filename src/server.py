@@ -7,9 +7,13 @@ Uses FastMCP framework for clean, decorator-based tool definition.
 Supports AutoCAD, ZWCAD, GstarCAD, and other COM-compatible CAD software.
 """
 
-import sys
+import argparse
 import logging
+import sys
+import threading
+from collections.abc import Sequence
 
+import uvicorn
 from fastmcp import FastMCP
 
 from __version__ import __version__, __title__
@@ -26,13 +30,20 @@ from mcp_tools.tools import (
 )
 from web.api import api_app, log_handler
 
+from fastmcp_tasks import TasksExtension
+
 # Setup at module load
 setup_utf8_encoding()
 logger = setup_logging()
 logging.getLogger().addHandler(log_handler)
 
-# Initialize FastMCP server
-mcp = FastMCP(name=__title__)
+# Initialize FastMCP server with caching and background tasks
+mcp = FastMCP(
+    name=__title__,
+    cache_ttl=60,
+    cache_scope="public",
+)
+mcp.add_extension(TasksExtension())
 
 
 def register_all_tools():
@@ -76,56 +87,99 @@ def register_all_tools():
 # Register tools at module load
 register_all_tools()
 
+
+def build_http_app():
+    """Build the ASGI app serving MCP at /mcp and the dashboard at /."""
+    app = mcp.http_app(path="/mcp", host_origin_protection=True)
+    app.mount("/", api_app)
+    return app
+
+
 # CAD connection is lazy-loaded on first tool use
 logger.info(f"Starting multiCAD-MCP server v{__version__}...")
 logger.info(f"Supported CAD types: {', '.join(get_supported_cads())}")
 logger.info("CAD applications will be connected on first tool use (lazy loading)")
 
 
-if __name__ == "__main__":
-    import threading
-    import uvicorn
+def _parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
+    """Parse the command line options."""
+    parser = argparse.ArgumentParser(prog="multicad-mcp", description=__title__)
+    parser.add_argument(
+        "--transport",
+        choices=["auto", "stdio", "http"],
+        default="auto",
+        help="auto uses http in an interactive terminal and stdio otherwise",
+    )
+    parser.add_argument("--host", help="dashboard and HTTP host (default: config.json)")
+    parser.add_argument(
+        "--port", type=int, help="dashboard and HTTP port (default: config.json)"
+    )
+    parser.add_argument(
+        "--no-dashboard",
+        action="store_true",
+        help="do not start the web dashboard in stdio mode",
+    )
+    return parser.parse_args(argv)
 
-    # Configuration from config.json
-    config = get_config()
-    host = config.dashboard.host
-    port = config.dashboard.port
 
-    # Autodetect transport mode:
-    # - If stdin is a TTY (interactive terminal) → HTTP with dashboard
-    # - If stdin is a pipe (Claude Desktop, etc.) → stdio
-    use_stdio = not sys.stdin.isatty()
-
-    def run_dashboard():
-        """Helper to run uvicorn in a thread."""
+def _run_dashboard(host: str, port: int) -> None:
+    """Serve the dashboard alone (stdio mode, background thread)."""
+    try:
         logger.info(f"Starting dashboard on http://{host}:{port}")
         uvicorn.run(api_app, host=host, port=port, log_level="warning")
+    except OSError as e:
+        logger.warning(f"Could not start dashboard on http://{host}:{port}: {e}")
+    except Exception as e:
+        logger.warning(f"Dashboard error: {e}")
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    """Run the server from the command line."""
+    args = _parse_args(argv)
+
+    # Stored in the shared config so open_dashboard uses the same address
+    dashboard = get_config().dashboard
+    if args.host is not None:
+        dashboard.host = args.host
+    if args.port is not None:
+        dashboard.port = args.port
+    host, port = dashboard.host, dashboard.port
+
+    if args.transport == "auto":
+        use_stdio = not sys.stdin.isatty()
+    else:
+        use_stdio = args.transport == "stdio"
+
+    serves_http = not (use_stdio and args.no_dashboard)
+    if serves_http and host not in ("127.0.0.1", "localhost", "::1"):
+        logger.warning(
+            f"Listening on {host} without authentication: other devices on the "
+            "network may be able to control the CAD application"
+        )
 
     try:
         if use_stdio:
             logger.info("Starting multiCAD-MCP server in stdio mode...")
 
-            # Start dashboard in background
-            web_thread = threading.Thread(target=run_dashboard, daemon=True)
-            web_thread.start()
+            if not args.no_dashboard:
+                threading.Thread(
+                    target=_run_dashboard, args=(host, port), daemon=True
+                ).start()
 
-            # Run MCP stdio
             mcp.run(transport="stdio")
         else:
             logger.info("Starting multiCAD-MCP server in HTTP mode...")
-
-            # Mount dashboard on the same app
-            # Note: FastMCP.http_app allows mounting additional FastAPI apps
-            app = mcp.http_app()
-            app.mount("/", api_app)
-
             logger.info(f"Access dashboard at http://{host}:{port}/")
             logger.info(f"MCP endpoint at http://{host}:{port}/mcp")
 
-            uvicorn.run(app, host=host, port=port)
+            uvicorn.run(build_http_app(), host=host, port=port)
 
     except KeyboardInterrupt:
         logger.info("Server stopped by user")
     except Exception as e:
         logger.error(f"Server error: {e}", exc_info=True)
         sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

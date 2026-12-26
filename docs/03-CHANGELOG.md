@@ -5,6 +5,28 @@ All notable changes to multiCAD-mcp will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **FastMCP 4 / MCP SDK 2**: Raised the minimum dependency versions and moved to the `fastmcp` import path.
+- **Safer default**: `output.allow_arbitrary_paths` now ships as `false`. Set it to `true` in `src/config.json` to save outside the output directory.
+
+### Added
+
+- **Progress reporting** for batch drawing and data export.
+- **Command line**: `multicad-mcp` with `--transport`, `--host`, `--port` and `--no-dashboard`. Contributed by Jose Manuel Caamaño (#5).
+- **Native lists and objects**: Tools accept real JSON arrays and objects as well as text. Contributed by Jose Manuel Caamaño (#5).
+- **Continuous integration**: Unit tests and type checking on Windows for every pull request.
+
+### Fixed
+
+- **Splines**: `spline` entities failed with a COM argument error. They are now drawn, open or closed. Only cubic splines are supported.
+- **Busy CAD**: Calls that the CAD application rejects while it is busy are now retried for up to 10 seconds. Before, exports could silently contain `Unknown` entities. If the CAD stays busy, the export fails with a clear message.
+- **Save location**: `save` now returns the path of the file actually written, and says so when it differs from the requested location.
+
+---
+
 ## [0.2.1] - 2026-06-27
 
 ### Added

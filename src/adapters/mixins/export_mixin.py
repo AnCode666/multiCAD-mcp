@@ -6,9 +6,11 @@ Handles data extraction and Excel export operations.
 
 import logging
 import math
-from typing import List, Dict, Any, Optional, TYPE_CHECKING
+from typing import List, Dict, Any, Optional, Callable, TYPE_CHECKING
 from contextlib import contextmanager
 
+from adapters.com_busy import busy_timeouts
+from core import CADBusyError
 from mcp_tools.constants import COLOR_MAP
 
 logger = logging.getLogger(__name__)
@@ -561,6 +563,7 @@ class ExportMixin:
         limit: int = 500,
         offset: int = 0,
         entity_type: Optional[str] = None,
+        progress_callback: Optional[Callable[[int, int], None]] = None,
     ) -> list[dict]:
         """Extract drawing data (entities) with their properties.
 
@@ -585,10 +588,14 @@ class ExportMixin:
             - Radius: Radius (for circles and arcs)
             - Circumference: Circumference (2πr for circles, arc length for arcs)
             - Name: Name (for blocks, layers, etc.)
+
+        Raises:
+            CADBusyError: If the CAD stayed busy, rather than return wrong values.
         """
         import time
 
         perf_start_total = time.perf_counter()
+        timeouts_before = busy_timeouts()
 
         try:
             self._validate_connection()
@@ -650,6 +657,9 @@ class ExportMixin:
 
             perf_selection_time = time.perf_counter() - perf_start_selection
 
+            if busy_timeouts() != timeouts_before:
+                raise CADBusyError("extract_drawing_data")
+
             if not items_iterator:
                 logger.info("No entities to process - returning empty data")
                 return []
@@ -694,14 +704,19 @@ class ExportMixin:
             for entity in items_iterator:
                 entity_count += 1
 
-                # Progress logging for large datasets
-                if entity_count % progress_interval == 0:
+                # Progress logging and callback for large datasets
+                if entity_count % progress_interval == 0 or (total_available and entity_count == total_available):
                     elapsed = time.perf_counter() - perf_start_iteration
                     rate = entity_count / elapsed if elapsed > 0 else 0
                     logger.info(
                         f"[PERF] Progress: {entity_count} entities extracted "
                         f"- {rate:.1f} entities/s"
                     )
+                    if progress_callback:
+                        try:
+                            progress_callback(entity_count, total_available or entity_count)
+                        except Exception:
+                            pass
 
                 try:
                     # Sample timing on a subset of entities
@@ -722,7 +737,9 @@ class ExportMixin:
                         f"Failed to extract entity data (entity #{entity_count}): {e}"
                     )
                     error_count += 1
-                    continue
+
+                if busy_timeouts() != timeouts_before:
+                    raise CADBusyError("extract_drawing_data")
 
             perf_iteration_time = time.perf_counter() - perf_start_iteration
             perf_total_time = time.perf_counter() - perf_start_total
@@ -770,11 +787,17 @@ class ExportMixin:
             logger.info(f"[PERF] Total extraction time: {perf_total_time:.3f}s")
             return entities_data
 
+        except CADBusyError:
+            raise
         except Exception as e:
             logger.error(f"Failed to extract drawing data: {e}")
             return []
 
-    def export_to_excel(self, filepath: str = "drawing_data.xlsx") -> bool:
+    def export_to_excel(
+        self,
+        filepath: str = "drawing_data.xlsx",
+        progress_callback: Optional[Callable[[int, int], None]] = None,
+    ) -> bool:
         """Export drawing data to Excel file.
 
         Uses the configured output directory from config.json for security,
@@ -784,6 +807,7 @@ class ExportMixin:
             filepath: Path to output Excel file (default: "drawing_data.xlsx")
                      - If filename only, saved to config output directory
                      - If path provided, must be within output directory
+            progress_callback: Optional callback(current, total) for progress reporting
 
         Returns:
             True if successful, False otherwise
@@ -821,7 +845,7 @@ class ExportMixin:
 
             # Extract data
             perf_start_extract = time.perf_counter()
-            data = self.extract_drawing_data(limit=0)
+            data = self.extract_drawing_data(limit=0, progress_callback=progress_callback)
             perf_extract_time = time.perf_counter() - perf_start_extract
             logger.info(f"[PERF] Data extraction took {perf_extract_time:.3f}s")
 
@@ -956,6 +980,8 @@ class ExportMixin:
         except ImportError:
             logger.error("openpyxl not installed. Install with: pip install openpyxl")
             return False
+        except CADBusyError:
+            raise
         except Exception as e:
             logger.error(f"Failed to export to Excel: {e}")
             return False
