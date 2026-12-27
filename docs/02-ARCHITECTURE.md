@@ -53,7 +53,7 @@ Entry point that registers **7 unified MCP tools** via FastMCP. These tools act 
 | blocks.py | `manage_blocks` | 6 | Block management & attributes |
 | layers.py | `manage_layers` | 9 | Layer management & queries |
 | files.py | `manage_files` | 5 | File operations |
-| entities.py | `manage_entities` | 10 | Select, move, rotate, scale, color |
+| entities.py | `manage_entities` | 12 | Select, move, rotate, scale, color, find and replace text |
 | export.py | `export_data` | 4 | Data extraction & Excel |
 
 ### 3. Adapter (`adapters/`)

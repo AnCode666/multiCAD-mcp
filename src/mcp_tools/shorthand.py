@@ -273,6 +273,19 @@ ENTITY_OP_FIELDS: Dict[str, FieldList] = {
     "delete": [
         ("handles", True, None),
     ],
+    "find_text": [
+        ("find", True, None),
+        ("layer", False, None),
+        ("case_sensitive", False, False),
+        ("regex", False, False),
+    ],
+    "replace_text": [
+        ("find", True, None),
+        ("replace", True, None),
+        ("layer", False, None),
+        ("case_sensitive", False, False),
+        ("regex", False, False),
+    ],
 }
 
 
@@ -318,6 +331,8 @@ def parse_entity_op_shorthand(line: str) -> Dict[str, Any]:
                 spec[field_name] = value
         elif default is not None:
             spec[field_name] = default
+        elif field_name == "replace" and value_index < len(parts):
+            spec[field_name] = ""  # "replace_text|old|" deletes the text
 
     return autocorrect_spec(spec, "entity_op")
 

@@ -435,6 +435,29 @@ class EntityHandleValidator(BaseModel):
         return v
 
 
+class FindTextRequest(BaseModel):
+    """Request model for finding text."""
+
+    find: str = Field(min_length=1)
+    layer: Optional[str] = None
+    case_sensitive: bool = False
+    regex: bool = False
+    handles: List[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_handles(self) -> "FindTextRequest":
+        """Validate the handles."""
+        for handle in self.handles:
+            EntityHandleValidator(handle=handle)
+        return self
+
+
+class ReplaceTextRequest(FindTextRequest):
+    """Request model for replacing text. An empty ``replace`` deletes it."""
+
+    replace: str
+
+
 class MoveEntityRequest(BaseModel):
     """Request model for moving entities."""
 

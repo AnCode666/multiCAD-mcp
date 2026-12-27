@@ -894,6 +894,56 @@ class CADInterface(ABC):
         """
         pass
 
+    @abstractmethod
+    def find_text_entities(
+        self,
+        search_pattern: str,
+        layer: Optional[str] = None,
+        case_sensitive: bool = False,
+        use_regex: bool = False,
+        handles: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        """
+        Find text in TEXT, MTEXT and block attributes.
+
+        Args:
+            search_pattern: Text or regular expression to look for
+            layer: Only entities on this layer
+            case_sensitive: Whether upper and lower case must match
+            use_regex: Whether search_pattern is a regular expression
+            handles: Only these entities
+
+        Returns:
+            Dict: "matches" and "skipped" texts
+        """
+        pass
+
+    @abstractmethod
+    def replace_text_entities(
+        self,
+        search_pattern: str,
+        replacement: str,
+        layer: Optional[str] = None,
+        case_sensitive: bool = False,
+        use_regex: bool = False,
+        handles: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        """
+        Replace text in TEXT, MTEXT and block attributes.
+
+        Args:
+            search_pattern: Text or regular expression to look for
+            replacement: New text
+            layer: Only entities on this layer
+            case_sensitive: Whether upper and lower case must match
+            use_regex: Whether search_pattern is a regular expression
+            handles: Only these entities
+
+        Returns:
+            Dict: "matches" (changed) and "skipped" texts
+        """
+        pass
+
     # ========== Entity Selection ==========
 
     @abstractmethod
