@@ -11,7 +11,7 @@
 | `manage_blocks` | list, info, insert, create, get_attrs, set_attrs | Blocks |
 | `manage_layers` | create, delete, rename, on, off, set_color, is_on, list, info | Layers |
 | `manage_files` | save, new, close, list, switch | Files |
-| `manage_entities` | select, move, rotate, scale, set_color, set_layer, set_color_bylayer, copy, paste, delete | Entities |
+| `manage_entities` | select, move, rotate, scale, set_color, set_layer, set_color_bylayer, copy, paste, delete, find_text, replace_text | Entities |
 | `export_data` | scope=all/selected, format=json/excel | Export |
 
 ---
@@ -139,10 +139,20 @@ set_color_bylayer|handles    → set_color_bylayer|A1,B2
 copy|handles                 → copy|A1,B2
 paste|base_point             → paste|100,200
 delete|handles               → delete|A1,B2
+find_text|find|layer|case_sensitive|regex            → find_text|Hall|A-TEXT
+replace_text|find|replace|layer|case_sensitive|regex → replace_text|Hall|Lobby
 ```
 
 **`by`:** `color` | `layer` | `type`
 **`handles`:** comma-separated entity handles (e.g. `A1B2,C3D4`)
+
+**`find_text` / `replace_text`:** cover TEXT, MTEXT and block attributes in model space and all layouts. Case is ignored by default.
+
+- MTEXT formatting is kept: only the visible text is searched.
+- `replace_text|Hall|` deletes the text. Leaving out the second `|` is an error.
+- Use JSON for texts with `|`, line breaks or outer spaces, or to limit it to some `handles`.
+- `skipped` lists the texts left as they were, with the reason: a locked layer, a field, a match with mixed formatting, or an error from the CAD.
+- Texts inside block definitions, dimensions, leaders and tables are not searched.
 
 ---
 
