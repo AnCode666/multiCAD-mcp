@@ -73,7 +73,7 @@ Replace `C:\path\to\multiCAD-mcp` with your actual installation path.
 
 multiCAD-mcp provides **7 unified MCP tools** that provide access to **56 different CAD commands**. This architecture is designed for high efficiency, allowing multiple operations to be dispatched in single calls, reducing API overhead by up to 70%.
 
-- **Drawing & Shapes**: Lines, circles, arcs, rectangles, polylines, splines, and tables.
+- **Drawing & Shapes**: Lines, circles, arcs, rectangles, polylines, splines, hatches, and tables.
 - **Block Management**: Create blocks (from entities or selection), insert (batch/single), list, and audit.
 - **Layer Management**: Create, list, rename/delete (batch), and toggle visibility.
 - **Entity Manipulation**: Move, rotate, scale, copy/paste, and selection (by type/layer/color).

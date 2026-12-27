@@ -18,6 +18,35 @@ from core import (
 
 logger = logging.getLogger(__name__)
 
+HATCH_PREDEFINED = 1  # acHatchPatternTypePreDefined
+
+# Names to try when the CAD does not know the pattern: materials in English and
+# Spanish, and AutoCAD patterns that BricsCAD calls differently.
+HATCH_EQUIVALENTS = {
+    "AR-CONC": ("CONCRETE1",),
+    "AR-SAND": ("SAND",),
+    "GRAVEL": ("GRAVEL1",),
+    "EARTH": ("EARTH1",),
+    "HONEY": ("HONEYCOMB",),
+    "DOTS": ("DOTS1",),
+    "CROSS": ("CROSSES",),
+    "CONCRETE": ("AR-CONC", "CONCRETE1"),
+    "HORMIGON": ("AR-CONC", "CONCRETE1"),
+    "HORMIGÓN": ("AR-CONC", "CONCRETE1"),
+    "SAND": ("AR-SAND",),
+    "ARENA": ("AR-SAND", "SAND"),
+    "GRAVA": ("GRAVEL", "GRAVEL1"),
+    "TIERRA": ("EARTH", "EARTH1"),
+    "TERRENO": ("EARTH", "EARTH1"),
+    "BRICK": ("ANSI31",),
+    "LADRILLO": ("ANSI31",),
+    "RAYADO": ("ANSI31",),
+    "STEEL": ("ANSI32",),
+    "ACERO": ("ANSI32",),
+    "SOLIDO": ("SOLID",),
+    "SÓLIDO": ("SOLID",),
+}
+
 
 class DrawingMixin:
     """Mixin for drawing operations."""
@@ -33,6 +62,8 @@ class DrawingMixin:
         def _to_radians(self, degrees: float) -> float: ...
 
         def _points_to_variant_array(self, points: List[Point]) -> Any: ...
+
+        def _objects_to_variant_array(self, objects: List[Any]) -> Any: ...
 
         def _apply_properties(
             self, entity: Any, layer: str, color: str | int, lineweight: int = 0
@@ -380,42 +411,62 @@ class DrawingMixin:
 
     def draw_hatch(
         self,
-        boundary_points: List[Coordinate],
+        boundary: List[Coordinate] | str,
         pattern: str = "SOLID",
         scale: float = 1.0,
         angle: float = 0.0,
         color: str | int = "white",
         layer: str = "0",
+        _skip_refresh: bool = False,
     ) -> str:
-        """Create a hatch (filled area) bounded by a closed polyline via COM AddHatch().
+        """Fill a closed area with a hatch pattern via COM AddHatch().
 
         Args:
-            boundary_points: Ordered list of coordinates defining the boundary polygon.
-            pattern: Hatch pattern name (e.g. ``"SOLID"``, ``"ANSI31"``). Default: ``"SOLID"``.
-            scale: Hatch pattern scale factor (default: 1.0).
-            angle: Hatch pattern angle in degrees (default: 0.0).
+            boundary: Points of the polygon to fill, or the handle of a closed entity.
+                With a handle, the hatch follows the entity when it is edited in the
+                CAD. BricsCAD does not update it right after a change made via COM.
+            pattern: Pattern name (e.g. ``"ANSI31"``) or one of ``HATCH_EQUIVALENTS``.
+            scale: Pattern scale factor. Must be positive.
+            angle: Pattern angle in degrees.
             color: Color name or ACI index (default: ``"white"``).
             layer: Layer name for the entity (default: ``"0"``).
+            _skip_refresh: Internal flag to skip view refresh (used for batch operations).
 
         Returns:
             Handle string of the created hatch entity.
+
+        Raises:
+            InvalidParameterError: If the scale or the number of points is not valid.
+            CADOperationError: If the CAD does not have the pattern, or the boundary
+                does not enclose an area.
         """
+        if scale <= 0:
+            raise InvalidParameterError("scale", scale, "positive number")
+        if not isinstance(boundary, str) and len(boundary) < 3:
+            raise InvalidParameterError("boundary", boundary, "at least 3 points")
+
         document = self._get_document("draw_hatch")
-
-        # Create boundary polyline (invisible)
-        boundary_polyline = document.ModelSpace.AddPolyline(
-            self._points_to_variant_array(
-                [CADInterface.normalize_coordinate(p) for p in boundary_points]
+        if isinstance(boundary, str):
+            try:
+                entity = document.HandleToObject(boundary)
+            except Exception as e:
+                raise CADOperationError(
+                    "draw_hatch", f"there is no entity with handle '{boundary}'"
+                ) from e
+            hatch = self._hatch_entity(document, entity, pattern, scale, angle, True)
+        else:
+            outline = document.ModelSpace.AddPolyline(
+                self._points_to_variant_array(
+                    [CADInterface.normalize_coordinate(p) for p in boundary]
+                )
             )
-        )
-        boundary_polyline.Closed = True
-
-        # Create hatch
-        hatch = document.ModelSpace.AddHatch(
-            0, pattern, True
-        )  # 0 = Normal, True = Associative
-        hatch.AppendOuterLoop([boundary_polyline])
-        hatch.Evaluate()
+            try:
+                outline.Closed = True
+                hatch = self._hatch_entity(
+                    document, outline, pattern, scale, angle, False
+                )
+            finally:
+                outline.Delete()
 
         return self._finalize_entity(
             hatch,
@@ -423,9 +474,49 @@ class DrawingMixin:
             color,
             0,
             "hatch",
-            False,  # hatch always refreshed in original
+            _skip_refresh,
             f"Created hatch with pattern {pattern}",
         )
+
+    def _hatch_entity(
+        self,
+        document: Any,
+        outline: Any,
+        pattern: str,
+        scale: float,
+        angle: float,
+        associative: bool,
+    ) -> Any:
+        """Create a hatch inside a closed entity, or leave nothing behind."""
+        hatch = self._add_hatch(document, pattern, associative)
+        try:
+            hatch.PatternScale = scale
+            hatch.PatternAngle = self._to_radians(angle)
+            hatch.AppendOuterLoop(self._objects_to_variant_array([outline]))
+            hatch.Evaluate()
+            if hatch.Area <= 0:
+                raise ValueError("the area is zero")
+        except Exception as e:
+            hatch.Delete()
+            raise CADOperationError(
+                "draw_hatch", f"the boundary must be a closed entity or polygon ({e})"
+            ) from e
+        return hatch
+
+    def _add_hatch(self, document: Any, pattern: str, associative: bool) -> Any:
+        """Add an empty hatch with the first name of the pattern that the CAD knows."""
+        name = pattern.strip().upper()
+        error: Optional[Exception] = None
+        for candidate in (name, *HATCH_EQUIVALENTS.get(name, ())):
+            try:
+                return document.ModelSpace.AddHatch(
+                    HATCH_PREDEFINED, candidate, associative
+                )
+            except Exception as e:
+                error = e
+        raise CADOperationError(
+            "draw_hatch", f"the CAD does not accept the pattern '{name}' ({error})"
+        ) from error
 
     def add_dimension(
         self,

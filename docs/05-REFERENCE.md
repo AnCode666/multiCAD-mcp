@@ -7,7 +7,7 @@
 | Unified Tool | Actions | Category |
 |--------------|---------|----------|
 | `manage_session` | connect, disconnect, status, zoom_extents, zoom_window, zoom_center, set_view_preset, set_visual_style, undo, redo, screenshot, export_view, check_running, open_dashboard, list_supported | Connection & Control |
-| `draw_entities` | line, circle, arc, rect, polyline, spline, text, dimension, leader, mleader, table | Drawing |
+| `draw_entities` | line, circle, arc, rect, polyline, spline, text, dimension, leader, mleader, table, hatch | Drawing |
 | `manage_blocks` | list, info, insert, create, get_attrs, set_attrs | Blocks |
 | `manage_layers` | create, delete, rename, on, off, set_color, is_on, list, info | Layers |
 | `manage_files` | save, new, close, list, switch | Files |
@@ -75,6 +75,7 @@ arc|center|radius|start_angle|end_angle       → arc|0,0|5|0|90
 rect|corner1|corner2|color                    → rect|0,0|20,15
 polyline|pts(;sep)|closed|color               → polyline|0,0;10,10;20,0|closed
 spline|pts(;sep)|closed|color                 → spline|0,0;5,10;10,0
+hatch|pts(;sep) or handle|pattern|scale|angle|color|layer → hatch|0,0;10,0;10,10|ANSI31|2|45
 text|pos|text|height|color                    → text|5,5|Hello World|2.5
 dimension|start|end|color                     → dimension|0,0|10,0
 leader|pts(;sep)|text|height|color|layer      → leader|0,0;10,10|My note|2.5|red
@@ -83,6 +84,8 @@ table|ins|rows|cols|row_h|col_w|title|headers|data → table|0,0|4|3|3|15|Precio
 ```
 
 **DEFAULTS:** `color=white`, `layer=0`
+
+**Hatches (aliases `sombreado`, `rayado`):** Give the points of the area, or the handle of an existing closed entity (`hatch|2F1|concrete`). With a handle, the hatch is linked to the entity and follows it when you edit it in the CAD. The pattern is `SOLID` by default, any name the CAD has (`ANSI31`, `AR-CONC`...), or a material in English or Spanish: concrete, brick, steel, sand, gravel, earth.
 
 **Leaders:** first point = arrowhead, last point = text attach. Use `~~` for multi-arrow.
 

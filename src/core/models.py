@@ -345,6 +345,32 @@ class DrawSplineRequest(BaseModel):
         return self
 
 
+class DrawHatchRequest(BaseModel):
+    """Request model for filling an area with a hatch pattern."""
+
+    boundary: Union[List[Tuple[float, float] | Tuple[float, float, float]], str]
+    pattern: str = Field(min_length=1, default="SOLID")
+    scale: float = Field(gt=0, default=1.0)
+    angle: float = 0.0
+    layer: str = "0"
+    color: Union[str, int] = "white"
+
+    @model_validator(mode="after")
+    def validate_all(self) -> "DrawHatchRequest":
+        """Validate all fields."""
+        if isinstance(self.boundary, str):
+            EntityHandleValidator(handle=self.boundary)
+        else:
+            if len(self.boundary) < 3:
+                raise ValueError("A hatch needs at least 3 points")
+            for point in self.boundary:
+                CoordinateModel.from_tuple(point)
+
+        ColorValidator(color=self.color)
+        LayerValidator(layer=self.layer)
+        return self
+
+
 # ========== Layer Request Models ==========
 
 
