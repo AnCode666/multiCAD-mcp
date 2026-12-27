@@ -2,7 +2,7 @@
 
 ## Summary
 
-**7 unified MCP tools** providing access to **60 CAD commands** via a shorthand dispatch format:
+**8 unified MCP tools** providing access to **60 CAD commands** via a shorthand dispatch format:
 
 | Unified Tool | Actions | Category |
 |--------------|---------|----------|
@@ -13,6 +13,7 @@
 | `manage_files` | save, new, close, list, switch | Files |
 | `manage_entities` | select, move, rotate, scale, set_color, set_layer, set_color_bylayer, copy, paste, delete, find_text, replace_text | Entities |
 | `export_data` | scope=all/selected, format=json/excel | Export |
+| `prompt_user` | point, entity, distance, string | Ask the user |
 
 ---
 
@@ -183,6 +184,23 @@ scope=selected, format=excel, filename=selection.xlsx
 ```
 
 **Excel columns:** `Handle`, `ObjectType`, `Layer`, `Color`, `Length`, `Area`, `Radius`, `Circumference`, `Name`
+
+---
+
+## prompt_user
+
+Asks the person at the CAD and waits for the answer. One request per call.
+
+```
+point|message|base_point     → point|Where does the door go?|0,0
+entity|message               → entity|Click the wall to edit
+distance|message|base_point  → distance|Room width
+string|message               → string|Room name
+```
+
+**`timeout`:** seconds to wait, from 15 to 600 (default 60). After that the request is cancelled in the CAD.
+
+Without an answer, `success` is `false` and the result has `cancelled` (Esc), `empty` (Enter without a value) or `timed_out`.
 
 ---
 

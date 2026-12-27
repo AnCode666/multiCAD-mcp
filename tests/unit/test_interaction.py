@@ -1,0 +1,197 @@
+"""prompt_user: COM arguments, answers, cancellation, time limit and shorthand."""
+
+import json
+import threading
+from unittest.mock import MagicMock, patch
+
+import pythoncom
+import pytest
+from fastmcp import Client, FastMCP
+from fastmcp.exceptions import ToolError
+
+from adapters import AutoCADAdapter
+from core import CADBusyError, CADOperationError
+from mcp_tools.tools.interaction import _parse_request, register_interaction_tools
+
+MIXIN = "adapters.mixins.interaction_mixin"
+
+
+def com_error(code):
+    return pythoncom.com_error(
+        -2147352567, "Exception", (0, None, None, None, 0, code), None
+    )
+
+
+@pytest.fixture
+def cad():
+    """An adapter and the CAD's Utility object. Esc is recorded, not sent."""
+    adapter = AutoCADAdapter("autocad")
+    utility = MagicMock(name="utility")
+    document = MagicMock(Utility=utility)
+    document.GetVariable.return_value = 0
+    adapter._get_document = MagicMock(return_value=document)
+    adapter._get_application = MagicMock(return_value=MagicMock(HWND=1))
+    with (
+        patch("win32com.client.dynamic.Dispatch", side_effect=lambda item: item),
+        patch(f"{MIXIN}.win32gui.FlashWindow"),
+        patch(f"{MIXIN}._press_escape") as escape,
+    ):
+        utility.escape = escape
+        yield adapter, utility
+
+
+def test_point_message_is_the_second_argument(cad):
+    """The first one is the base point. A message there makes the CAD fail."""
+    adapter, utility = cad
+    utility.GetPoint.return_value = (1, 2, 0)
+    assert adapter.prompt_point("Door: ") == {"success": True, "point": [1.0, 2.0, 0.0]}
+    utility.GetPoint.assert_called_once_with(pythoncom.Missing, "Door: ")
+
+
+@pytest.mark.parametrize("method", ["GetPoint", "GetDistance"])
+def test_base_point_is_sent_in_3d(cad, method):
+    adapter, utility = cad
+    utility.GetPoint.return_value, utility.GetDistance.return_value = (0, 0, 0), 7.5
+    ask = adapter.prompt_point if method == "GetPoint" else adapter.prompt_distance
+    assert ask("x: ", (1, 2))["success"]
+    base, _prompt = getattr(utility, method).call_args.args
+    assert list(base.value) == [1.0, 2.0, 0.0]
+
+
+def test_string_and_distance(cad):
+    adapter, utility = cad
+    utility.GetString.return_value = "Main hall"
+    utility.GetDistance.return_value = 7.5
+    assert adapter.prompt_string("Name: ")["string"] == "Main hall"
+    assert adapter.prompt_distance("Width: ")["distance"] == 7.5
+    utility.GetString.assert_called_once_with(1, "Name: ")
+
+
+def test_entity_comes_from_the_output_parameters(cad):
+    adapter, utility = cad
+    entity = MagicMock(Handle="A6", ObjectName="AcDbCircle", Layer="0")
+    utility._oleobj_.InvokeTypes.return_value = (entity, (5, 0, 0))
+    assert adapter.prompt_entity("Pick: ") == {
+        "success": True,
+        "handle": "A6",
+        "type": "AcDbCircle",
+        "layer": "0",
+        "picked_point": [5.0, 0.0, 0.0],
+    }
+
+
+@pytest.mark.parametrize(
+    "code, reason",
+    [(-2147467259, "cancelled"), (-2145320928, "cancelled"), (-2145320927, "empty")],
+)
+def test_no_answer(cad, code, reason):
+    adapter, utility = cad
+    utility.GetPoint.side_effect = com_error(code)
+    result = adapter.prompt_point("Door: ")
+    assert result["success"] is False
+    assert result[reason] is True
+    utility.escape.assert_not_called()
+
+
+def test_other_errors_are_not_a_cancellation(cad):
+    adapter, utility = cad
+    utility.GetPoint.side_effect = com_error(-2147024809)
+    with pytest.raises(CADOperationError):
+        adapter.prompt_point("Door: ")
+
+
+def test_busy_cad(cad):
+    adapter, utility = cad
+    utility.GetPoint.side_effect = AttributeError("GetPoint")
+    with patch(f"{MIXIN}.busy_timeouts", side_effect=[0, 1]):
+        with pytest.raises(CADBusyError):
+            adapter.prompt_point("Door: ")
+
+
+def test_does_not_interrupt_a_running_command(cad):
+    adapter, utility = cad
+    adapter._get_document().GetVariable.return_value = 1
+    with pytest.raises(CADBusyError):
+        adapter.prompt_point("Door: ")
+    utility.GetPoint.assert_not_called()
+
+
+def test_time_limit_presses_escape(cad):
+    adapter, utility = cad
+    escaped = threading.Event()
+    utility.escape.side_effect = lambda _hwnd: escaped.set()
+
+    def wait_for_escape(*_args):
+        assert escaped.wait(5)
+        raise com_error(-2147467259)
+
+    utility.GetPoint.side_effect = wait_for_escape
+    result = adapter.prompt_point("Door: ", timeout=0.05)
+    assert result["timed_out"] is True
+    assert "cancelled" not in result
+
+
+@pytest.mark.parametrize(
+    "text, action, prompt, base_point",
+    [
+        ("point|Where?|1,2", "point", "Where?: ", (1.0, 2.0)),
+        ("pick_entity|Wall:", "entity", "Wall: ", None),
+        ("string", "string", ": ", None),
+        ('{"action": "distance", "base_point": [0, 0]}', "distance", ": ", (0.0, 0.0)),
+        ('[{"action": "point", "prompt": "a\\nb"}]', "point", "a b: ", None),
+    ],
+)
+def test_parse_request(text, action, prompt, base_point):
+    request = _parse_request(text)
+    assert (request.action, request.prompt, request.base_point) == (
+        action,
+        prompt,
+        base_point,
+    )
+
+
+@pytest.mark.parametrize(
+    "request_text",
+    [
+        "circle|x",
+        "point|x|abc",
+        "entity|x|0,0",
+        "point|a\npoint|b",
+        '[{"a":1},{"a":2}]',
+    ],
+)
+@pytest.mark.asyncio
+async def test_invalid_requests_do_not_reach_the_cad(request_text):
+    adapter = MagicMock()
+    result = await call_tool(adapter, {"input": request_text})
+    assert result["success"] is False
+    assert result["error"]
+    assert adapter.mock_calls == []
+
+
+async def call_tool(adapter, arguments):
+    mcp = FastMCP("test")
+    register_interaction_tools(mcp)
+    with patch("adapters.adapter_manager.get_adapter", return_value=adapter):
+        async with Client(mcp) as client:
+            response = await client.call_tool("prompt_user", arguments)
+    return json.loads(response.content[0].text)
+
+
+@pytest.mark.asyncio
+async def test_tool():
+    adapter = MagicMock()
+    adapter.prompt_point.return_value = {"success": True, "point": [1.0, 2.0, 0.0]}
+    result = await call_tool(adapter, {"input": "point|Door", "timeout": 30})
+    assert result == {"action": "point", "success": True, "point": [1.0, 2.0, 0.0]}
+    adapter.prompt_point.assert_called_once_with("Door: ", None, 30)
+
+    with pytest.raises(ToolError):
+        await call_tool(adapter, {"input": "point|Door", "timeout": 5})
+
+
+@pytest.mark.asyncio
+async def test_server_offers_the_tool():
+    from server import mcp
+
+    assert "prompt_user" in [tool.name for tool in await mcp.list_tools()]

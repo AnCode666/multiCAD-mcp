@@ -4,7 +4,7 @@ Pydantic models for data validation in multiCAD-MCP.
 Provides runtime validation for coordinates, colors, layers, and drawing requests.
 """
 
-from typing import Tuple, Optional, Union, List
+from typing import Literal, Tuple, Optional, Union, List
 from pydantic import BaseModel, Field, field_validator, model_validator
 from mcp_tools.constants import COLOR_MAP
 
@@ -368,6 +368,32 @@ class DrawHatchRequest(BaseModel):
 
         ColorValidator(color=self.color)
         LayerValidator(layer=self.layer)
+        return self
+
+
+# ========== Interaction Request Models ==========
+
+
+class PromptUserRequest(BaseModel):
+    """Request model for asking the person at the CAD."""
+
+    action: Literal["point", "entity", "distance", "string"]
+    prompt: str = ""
+    base_point: Optional[Tuple[float, float] | Tuple[float, float, float]] = None
+
+    @field_validator("prompt")
+    @classmethod
+    def format_prompt(cls, prompt: str) -> str:
+        """Leave the message in one line that ends like the CAD's own prompts."""
+        return " ".join(prompt.split()).rstrip(":") + ": "
+
+    @model_validator(mode="after")
+    def validate_base_point(self) -> "PromptUserRequest":
+        """Validate that the base point is used where it makes sense."""
+        if self.base_point is not None:
+            if self.action not in ("point", "distance"):
+                raise ValueError("base_point is only for point and distance")
+            CoordinateModel.from_tuple(self.base_point)
         return self
 
 
