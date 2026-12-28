@@ -8,7 +8,7 @@ import ctypes
 import logging
 import threading
 from ctypes import wintypes
-from typing import Any, Callable, Dict, Optional, TYPE_CHECKING
+from typing import Any, Callable, Dict, List, Optional, TYPE_CHECKING
 
 import pythoncom
 import win32com.client.dynamic
@@ -25,6 +25,7 @@ _CANCELLED = (-2147467259, -2147352567)  # Esc: BricsCAD, AutoCAD. No descriptio
 _EMPTY = (-2145320927, -2145320928)  # Enter: BricsCAD, AutoCAD
 _ERRNO_MISSED = 7  # Value of ERRNO after a click that hits no entity
 _ESCAPE_INTERVAL = 1.0
+_WINDOW_TIMEOUT_MS = 1000
 
 
 class _GuiThreadInfo(ctypes.Structure):
@@ -41,12 +42,36 @@ class _GuiThreadInfo(ctypes.Structure):
     ]
 
 
+def _drawing_view(hwnd: int) -> int:
+    """Return the window that shows the active drawing, or the main one if not found."""
+    client = win32gui.FindWindowEx(hwnd, 0, "MDIClient", None)
+    if not client:
+        return hwnd
+    _, drawing = win32gui.SendMessageTimeout(
+        client,
+        win32con.WM_MDIGETACTIVE,
+        0,
+        0,
+        win32con.SMTO_ABORTIFHUNG,
+        _WINDOW_TIMEOUT_MS,
+    )
+    children: List[int] = []
+    if drawing:
+        win32gui.EnumChildWindows(
+            drawing, lambda child, found: found.append(child) or True, children
+        )
+    return next((child for child in children if win32gui.IsWindowVisible(child)), hwnd)
+
+
 def _press_escape(hwnd: int) -> None:
-    """Send Esc to the control of the CAD window that has the keyboard focus."""
+    """Send Esc to the control with the keyboard focus, or to the active drawing.
+
+    No control has the focus while the CAD is in the background or minimized.
+    """
     info = _GuiThreadInfo(cbSize=ctypes.sizeof(_GuiThreadInfo))
     thread_id, _ = win32process.GetWindowThreadProcessId(hwnd)
     ctypes.windll.user32.GetGUIThreadInfo(thread_id, ctypes.byref(info))
-    target = info.hwndFocus or hwnd
+    target = info.hwndFocus or _drawing_view(hwnd)
     win32gui.PostMessage(target, win32con.WM_KEYDOWN, win32con.VK_ESCAPE, 0x00010001)
     win32gui.PostMessage(target, win32con.WM_KEYUP, win32con.VK_ESCAPE, 0xC0010001)
 

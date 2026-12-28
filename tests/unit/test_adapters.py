@@ -351,6 +351,12 @@ class TestRefreshViewUndoRedo:
 class TestDataExport:
     """Test suite for drawing data extraction and export."""
 
+    @pytest.fixture(autouse=True)
+    def without_cad(self):
+        """Do not wait for a CAD: these tests give the data themselves."""
+        with patch.object(AutoCADAdapter, "connect", return_value=False):
+            yield
+
     def test_extract_drawing_data_returns_list(self):
         """Test that extract_drawing_data returns a list of dictionaries."""
         from src.adapters.autocad_adapter import AutoCADAdapter

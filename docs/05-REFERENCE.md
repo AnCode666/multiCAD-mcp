@@ -45,7 +45,7 @@ JSON arrays are also accepted for backwards compatibility.
 Connection lifecycle, view control, and history.
 
 ```
-connect                          # auto-detect and connect
+connect                          # connect to the running CAD, or launch one
 disconnect                       # release COM connection
 status                           # current connection status
 check_running                    # detect CAD without launching
