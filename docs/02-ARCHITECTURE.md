@@ -23,7 +23,7 @@
 │  ├── ConnectionMixin               │
 │  ├── DrawingMixin                  │
 │  ├── LayerMixin                    │
-│  ├── ... (11 mixins total)         │
+│  ├── ... (12 mixins total)         │
 │  └── CADInterface (ABC)            │
 └────────────────┬───────────────────┘
                  │
@@ -42,23 +42,24 @@
 
 ### 1. Server (`server.py`)
 
-Entry point that registers **7 unified MCP tools** via FastMCP. These tools act as dispatchers for **55 specific CAD commands**.
+Entry point that registers **8 unified MCP tools** via FastMCP. These tools act as dispatchers for **60 specific CAD commands**.
 
 ### 2. Tools (`mcp_tools/tools/`)
 
 7 modules, each providing one unified tool that dispatches multiple CAD commands:
 
-| session.py | `manage_session` | 11 | Connection, view, history, dashboard |
+| session.py | `manage_session` | 15 | Connection, view, history, dashboard |
 | drawing.py | `draw_entities` | 10 | Unified entity creation |
 | blocks.py | `manage_blocks` | 6 | Block management & attributes |
 | layers.py | `manage_layers` | 9 | Layer management & queries |
 | files.py | `manage_files` | 5 | File operations |
-| entities.py | `manage_entities` | 10 | Select, move, rotate, scale, color |
+| entities.py | `manage_entities` | 12 | Select, move, rotate, scale, color, find and replace text |
 | export.py | `export_data` | 4 | Data extraction & Excel |
+| interaction.py | `prompt_user` | 4 | Ask the person at the CAD |
 
 ### 3. Adapter (`adapters/`)
 
-**Mixin-based architecture** - The adapter was refactored from a 3,198-line monolithic file to a composite class using 11 specialized mixins:
+**Mixin-based architecture** - The adapter was refactored from a 3,198-line monolithic file to a composite class using 12 specialized mixins:
 
 ```python
 class AutoCADAdapter(
@@ -73,6 +74,7 @@ class AutoCADAdapter(
     ManipulationMixin,  # Move, rotate, scale, copy
     BlockMixin,         # Block operations
     ExportMixin,        # Excel export
+    InteractionMixin,   # Ask the person at the CAD
     CADInterface,       # Abstract base class
 ):
     pass  # All functionality via mixins

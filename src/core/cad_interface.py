@@ -292,19 +292,20 @@ class CADInterface(ABC):
     @abstractmethod
     def draw_hatch(
         self,
-        boundary_points: List[Coordinate],
+        boundary: List[Coordinate] | str,
         pattern: str = "SOLID",
         scale: float = 1.0,
         angle: float = 0.0,
         color: str | int = "white",
         layer: str = "0",
+        _skip_refresh: bool = False,
     ) -> str:
         """
         Create a hatch (filled area) with pattern.
 
         Args:
-            boundary_points: Points defining the boundary
-            pattern: Hatch pattern name (SOLID, ANGLE, CROSS, etc.)
+            boundary: Points of the polygon to fill, or handle of a closed entity
+            pattern: Hatch pattern name (SOLID, ANSI31, etc.)
             scale: Pattern scale
             angle: Pattern angle in degrees
             color: Fill color
@@ -358,7 +359,7 @@ class CADInterface(ABC):
         Args:
             points: List of control points (minimum 2)
             closed: Whether the spline should be closed
-            degree: Degree of the spline (1-3, default 3 = cubic)
+            degree: Degree of the spline (only 3 = cubic)
             layer: Layer name
             color: Color name or index
             lineweight: Line weight value
@@ -719,7 +720,7 @@ class CADInterface(ABC):
     @abstractmethod
     def save_drawing(
         self, filepath: str = "", filename: str = "", format: str = "dwg"
-    ) -> bool:
+    ) -> Optional[str]:
         """
         Save the current drawing to a file.
 
@@ -729,7 +730,7 @@ class CADInterface(ABC):
             format: File format (dwg, dxf, etc.). Default: dwg
 
         Returns:
-            bool: True if successful
+            Path of the file written, or None if the save failed
 
         Note:
             - If both filepath and filename provided, filepath takes precedence
@@ -810,6 +811,26 @@ class CADInterface(ABC):
         pass
 
     @abstractmethod
+    def zoom_window(self, corner1: Coordinate, corner2: Coordinate) -> None:
+        """Zoom to the rectangle between two corners. Raises on failure."""
+        pass
+
+    @abstractmethod
+    def zoom_center(self, center: Coordinate, height: Optional[float] = None) -> None:
+        """Center the view on a point, with an optional view height. Raises on failure."""
+        pass
+
+    @abstractmethod
+    def set_view_preset(self, preset: str) -> None:
+        """Look at the model from a standard direction. Raises on failure."""
+        pass
+
+    @abstractmethod
+    def set_visual_style(self, style: str) -> None:
+        """Request a visual style. Raises if it cannot be sent."""
+        pass
+
+    @abstractmethod
     def refresh_view(self) -> bool:
         """
         Refresh/redraw the current view.
@@ -870,6 +891,124 @@ class CADInterface(ABC):
 
         Returns:
             bool: True if successful
+        """
+        pass
+
+    @abstractmethod
+    def find_text_entities(
+        self,
+        search_pattern: str,
+        layer: Optional[str] = None,
+        case_sensitive: bool = False,
+        use_regex: bool = False,
+        handles: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        """
+        Find text in TEXT, MTEXT and block attributes.
+
+        Args:
+            search_pattern: Text or regular expression to look for
+            layer: Only entities on this layer
+            case_sensitive: Whether upper and lower case must match
+            use_regex: Whether search_pattern is a regular expression
+            handles: Only these entities
+
+        Returns:
+            Dict: "matches" and "skipped" texts
+        """
+        pass
+
+    @abstractmethod
+    def replace_text_entities(
+        self,
+        search_pattern: str,
+        replacement: str,
+        layer: Optional[str] = None,
+        case_sensitive: bool = False,
+        use_regex: bool = False,
+        handles: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        """
+        Replace text in TEXT, MTEXT and block attributes.
+
+        Args:
+            search_pattern: Text or regular expression to look for
+            replacement: New text
+            layer: Only entities on this layer
+            case_sensitive: Whether upper and lower case must match
+            use_regex: Whether search_pattern is a regular expression
+            handles: Only these entities
+
+        Returns:
+            Dict: "matches" (changed) and "skipped" texts
+        """
+        pass
+
+    # ========== User Interaction ==========
+
+    @abstractmethod
+    def prompt_point(
+        self, prompt: str, base_point: Optional[Coordinate] = None, timeout: float = 60
+    ) -> Dict[str, Any]:
+        """
+        Ask the person at the CAD for a point.
+
+        Args:
+            prompt: Message shown in the CAD
+            base_point: Point to draw a rubber band line from
+            timeout: Seconds to wait before cancelling the request
+
+        Returns:
+            Dict: The answer, or why there is none
+        """
+        pass
+
+    @abstractmethod
+    def prompt_distance(
+        self, prompt: str, base_point: Optional[Coordinate] = None, timeout: float = 60
+    ) -> Dict[str, Any]:
+        """
+        Ask the person at the CAD for a distance.
+
+        Args:
+            prompt: Message shown in the CAD
+            base_point: Point to draw a rubber band line from
+            timeout: Seconds to wait before cancelling the request
+
+        Returns:
+            Dict: The answer, or why there is none
+        """
+        pass
+
+    @abstractmethod
+    def prompt_string(
+        self, prompt: str, timeout: float = 60
+    ) -> Dict[str, Any]:
+        """
+        Ask the person at the CAD for a text.
+
+        Args:
+            prompt: Message shown in the CAD
+            timeout: Seconds to wait before cancelling the request
+
+        Returns:
+            Dict: The answer, or why there is none
+        """
+        pass
+
+    @abstractmethod
+    def prompt_entity(
+        self, prompt: str, timeout: float = 60
+    ) -> Dict[str, Any]:
+        """
+        Ask the person at the CAD for an entity.
+
+        Args:
+            prompt: Message shown in the CAD
+            timeout: Seconds to wait before cancelling the request
+
+        Returns:
+            Dict: The answer, or why there is none
         """
         pass
 
