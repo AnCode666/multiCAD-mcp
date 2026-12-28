@@ -146,6 +146,9 @@ delete|handles               → delete|A1,B2
 find_text|find|layer|case_sensitive|regex            → find_text|Hall|A-TEXT
 replace_text|find|replace|layer|case_sensitive|regex → replace_text|Hall|Lobby
 audit                                                # look for common mistakes
+area|handles                 → area|A1,B2 (or area|layer|ROOMS)
+set_metadata|handles|key|value → set_metadata|A1|fire|EI60
+get_metadata|handles         → get_metadata|A1
 ```
 
 **`by`:** `color` | `layer` | `type`
@@ -165,6 +168,20 @@ audit                                                # look for common mistakes
 - `duplicates`: groups with the same type, layer and geometry. Lines, circles, arcs, polylines, points, texts and blocks are compared.
 - `layer_0`: entities on layer `0`.
 - `unreadable`: entities that the CAD could not read.
+
+**`area`:** area and perimeter of closed polylines, circles, ellipses, splines, regions and hatches, with the totals.
+
+- Values are in drawing units. `area_m2` is added if the drawing has units (`INSUNITS`). Check them: a drawing made in metres can be marked as millimetres.
+- A polyline that ends at its first point counts as closed. Open entities, and those without area, are listed in `skipped` and not added up.
+- `area|layer|ROOMS` measures model space and leaves out the hatches, which usually fill an outline that is already measured. Give their handles to measure them.
+- The CAD does not give the perimeter of ellipses, splines and hatches.
+- Up to 200 entities are listed. The totals include all of them.
+
+**`set_metadata` / `get_metadata`:** custom data saved inside the entity (XDATA of the application `MULTICAD_BIM`), up to about 15,000 characters.
+
+- `set_metadata` keeps the other keys. `set_metadata|A1|fire|` deletes one.
+- Use JSON for several keys, numbers or texts with `|`: `[{"action": "set_metadata", "handles": "A1,B2", "metadata": {"fire": "EI60", "u_value": 0.28}}]`.
+- A copy of the entity has the same metadata.
 
 ---
 

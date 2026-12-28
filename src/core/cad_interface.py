@@ -929,6 +929,51 @@ class CADInterface(ABC):
         pass
 
     @abstractmethod
+    def measure_areas(
+        self, handles: Optional[List[str]] = None, layer: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """
+        Measure closed entities, given by handle or by their layer.
+
+        Args:
+            handles: Entities to measure
+            layer: Layer to measure instead
+
+        Returns:
+            Dict: units, metres (length of a unit), items and skipped
+        """
+        pass
+
+    @abstractmethod
+    def set_entity_metadata(
+        self, handles: List[str], values: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """
+        Add custom data to entities, saved in the drawing.
+
+        Args:
+            handles: Entities to change
+            values: Data to add. None or "" deletes a key
+
+        Returns:
+            Dict: metadata (handle -> data) and skipped (reason -> handles)
+        """
+        pass
+
+    @abstractmethod
+    def get_entity_metadata(self, handles: List[str]) -> Dict[str, Any]:
+        """
+        Return the custom data of some entities.
+
+        Args:
+            handles: Entities to read
+
+        Returns:
+            Dict: metadata (handle -> data) and skipped (reason -> handles)
+        """
+        pass
+
+    @abstractmethod
     def find_text_entities(
         self,
         search_pattern: str,

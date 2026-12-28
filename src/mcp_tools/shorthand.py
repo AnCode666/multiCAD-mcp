@@ -287,6 +287,18 @@ ENTITY_OP_FIELDS: Dict[str, FieldList] = {
         ("regex", False, False),
     ],
     "audit": [],
+    "area": [  # area|A1,B2 or area|layer|ROOMS
+        ("handles", True, None),
+        ("layer", False, None),
+    ],
+    "set_metadata": [
+        ("handles", True, None),
+        ("key", True, None),
+        ("value", True, None),
+    ],
+    "get_metadata": [
+        ("handles", True, None),
+    ],
 }
 
 
@@ -334,6 +346,9 @@ def parse_entity_op_shorthand(line: str) -> Dict[str, Any]:
             spec[field_name] = default
         elif field_name == "replace" and value_index < len(parts):
             spec[field_name] = ""  # "replace_text|old|" deletes the text
+        elif (action, field_name) == ("set_metadata", "value"):
+            if value_index < len(parts):
+                spec[field_name] = ""  # "set_metadata|A1|key|" deletes the key
 
     return autocorrect_spec(spec, "entity_op")
 

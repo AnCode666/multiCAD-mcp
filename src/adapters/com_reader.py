@@ -30,12 +30,16 @@ class EntityReader:
         return self._get(self._ids[key])
 
 
-def iter_entities(block: Any, ids: Dict[Tuple[str, str], int]) -> Iterator[Any]:
-    """Yield a reader for each entity of a block or layout.
+def iter_entities(
+    block: Any, ids: Dict[Tuple[str, str], int], batch_size: int = _BATCH
+) -> Iterator[Any]:
+    """Yield a reader for each entity of a block, layout or selection set.
 
     Args:
         block: COM block, such as ``layout.Block``.
         ids: Property ids already found. Pass the same dictionary for every block.
+        batch_size: Entities read at once. Use 1 for a selection set: AutoCAD leaves
+            out its last batch if it is not full.
     """
     enumerator = block._oleobj_.InvokeTypes(
         pythoncom.DISPID_NEWENUM,
@@ -44,6 +48,6 @@ def iter_entities(block: Any, ids: Dict[Tuple[str, str], int]) -> Iterator[Any]:
         (pythoncom.VT_UNKNOWN, 0),
         (),
     ).QueryInterface(pythoncom.IID_IEnumVARIANT)
-    while batch := enumerator.Next(_BATCH):
+    while batch := enumerator.Next(batch_size):
         for item in batch:
             yield EntityReader(item.QueryInterface(pythoncom.IID_IDispatch), ids)
