@@ -20,6 +20,7 @@ from .export_mixin import ExportMixin
 from .interaction_mixin import InteractionMixin
 from .audit_mixin import AuditMixin
 from .plot_mixin import PlotMixin
+from .entity_data_mixin import EntityDataMixin
 
 
 @runtime_checkable
@@ -112,6 +113,7 @@ __all__ = [
     "InteractionMixin",
     "AuditMixin",
     "PlotMixin",
+    "EntityDataMixin",
     # Helper classes and functions
     "com_session",
     "SelectionSetManager",

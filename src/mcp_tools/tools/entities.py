@@ -15,6 +15,9 @@ SHORTHAND FORMAT (one per line):
     delete|handles                → delete|A1,B2
     find_text|find|layer|case_sensitive|regex → find_text|Hall|A-TEXT
     replace_text|find|replace|layer|case_sensitive|regex → replace_text|Hall|Lobby
+    area|handles                  → area|A1,B2 (or area|layer|ROOMS)
+    set_metadata|handles|key|value → set_metadata|A1|fire|EI60
+    get_metadata|handles          → get_metadata|A1
 """
 
 import json
@@ -39,6 +42,7 @@ from mcp_tools.shorthand import parse_entity_ops_input
 logger = logging.getLogger(__name__)
 
 _MAX_AUDIT_HANDLES = 50
+_MAX_AREAS = 200
 
 
 # ========== Action Handlers ==========
@@ -403,6 +407,125 @@ def _audit(spec: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _handles(spec: Dict[str, Any]) -> List[str]:
+    raw = spec.get("handles") or []
+    handles = (
+        parse_handles(raw)
+        if isinstance(raw, str)
+        else [str(item).strip() for item in raw]
+    )
+    if not handles:
+        raise ValueError("'handles' is empty")
+    return handles
+
+
+def _grouped(skipped: Dict[str, List[str]]) -> Dict[str, Any]:
+    """Return how many entities were skipped for each reason, and the first handles."""
+    return {
+        reason: {"count": len(handles), "handles": handles[:_MAX_AUDIT_HANDLES]}
+        for reason, handles in skipped.items()
+    }
+
+
+def _area(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Measure closed entities.
+
+    Args:
+        spec: Operation spec with key handles (str or list) or layer (str).
+
+    Returns:
+        Dict with keys: success (bool), count (int), total_area and total_perimeter in
+        drawing units, total_area_m2 if the units are known, items (list), skipped
+        (dict, if any) and detail (str).
+    """
+    layer = spec.get("layer")
+    found = get_current_adapter().measure_areas(
+        handles=None if layer else _handles(spec), layer=layer
+    )
+    items, units, metres = found["items"], found["units"], found["metres"]
+    total = sum(item["area"] for item in items)
+    result: Dict[str, Any] = {
+        "success": bool(items),
+        "count": len(items),
+        "units": units or "not set in the drawing",
+        "total_area": round(total, 4),
+    }
+    if metres:
+        result["total_area_m2"] = round(total * metres**2, 4)
+    if all(item["perimeter"] is not None for item in items):
+        perimeter = sum(item["perimeter"] for item in items)
+        result["total_perimeter"] = round(perimeter, 4)
+    result["items"] = [
+        {
+            **item,
+            "area": round(item["area"], 4),
+            **({"area_m2": round(item["area"] * metres**2, 4)} if metres else {}),
+            "perimeter": item["perimeter"] and round(item["perimeter"], 4),
+        }
+        for item in items[:_MAX_AREAS]
+    ]
+    if found["skipped"]:
+        result["skipped"] = _grouped(found["skipped"])
+    if not items:
+        result["error"] = "No closed entity to measure"
+        return result
+    shown = (
+        f". Only the first {_MAX_AREAS} are listed" if len(items) > _MAX_AREAS else ""
+    )
+    result["detail"] = f"Measured {len(items)} entities{shown}"
+    return result
+
+
+def _metadata_result(found: Dict[str, Any], verb: str) -> Dict[str, Any]:
+    metadata, skipped = found["metadata"], found["skipped"]
+    result = {
+        "success": bool(metadata),
+        "metadata": metadata,
+        "detail": f"{verb} the metadata of {len(metadata)} entities",
+    }
+    if skipped:
+        result["skipped"] = _grouped(skipped)
+    if not metadata:
+        result["error"] = "; ".join(skipped)
+    return result
+
+
+def _set_metadata(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Add custom data to entities.
+
+    Args:
+        spec: Operation spec with keys: handles (str or list) and either key (str) and
+            value, or metadata (dict). An empty value deletes the key.
+
+    Returns:
+        Dict with keys: success (bool), metadata (handle -> all its data), skipped
+        (dict, if any) and detail (str).
+    """
+    values = spec.get("metadata")
+    if values is None:
+        if not spec.get("key") or "value" not in spec:
+            raise ValueError("'set_metadata' requires 'key' and 'value', or 'metadata'")
+        values = {str(spec["key"]): spec["value"]}
+    if not isinstance(values, dict) or not values:
+        raise ValueError("'metadata' must be an object with at least one key")
+    found = get_current_adapter().set_entity_metadata(_handles(spec), values)
+    return _metadata_result(found, "Updated")
+
+
+def _get_metadata(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Return the custom data of entities.
+
+    Args:
+        spec: Operation spec with key handles (str or list).
+
+    Returns:
+        Dict with keys: success (bool), metadata (handle -> data), skipped (dict, if
+        any) and detail (str).
+    """
+    found = get_current_adapter().get_entity_metadata(_handles(spec))
+    return _metadata_result(found, "Read")
+
+
 # Dispatch table: action -> (handler, required_fields)
 ENTITY_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "select": (_select, ["by", "value"]),
@@ -418,6 +541,9 @@ ENTITY_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "find_text": (_find_text, ["find"]),
     "replace_text": (_replace_text, ["find", "replace"]),
     "audit": (_audit, []),
+    "area": (_area, []),
+    "set_metadata": (_set_metadata, ["handles"]),
+    "get_metadata": (_get_metadata, ["handles"]),
 }
 
 
@@ -469,6 +595,9 @@ def register_entity_tools(mcp):
                 find_text|find|layer|case_sensitive|regex → find_text|Hall|A-TEXT
                 replace_text|find|replace|layer|case_sensitive|regex → replace_text|Hall|Lobby
                 audit                         → audit
+                area|handles                  → area|A1,B2 (or area|layer|ROOMS)
+                set_metadata|handles|key|value → set_metadata|A1|fire|EI60
+                get_metadata|handles          → get_metadata|A1
 
                 find_text and replace_text cover TEXT, MTEXT and block attributes in
                 model space and layouts, and ignore case by default. Run find_text
@@ -479,6 +608,14 @@ def register_entity_tools(mcp):
 
                 audit looks for zero-length lines, duplicates and entities on layer 0,
                 without changing anything. It lists up to 50 handles for each check.
+
+                area measures closed entities, in drawing units and, if the drawing has
+                units, in m2. Open ones are listed in "skipped" and not added up.
+
+                set_metadata stores custom data in the entity, saved with the drawing.
+                An empty value deletes the key. For several keys, use JSON:
+                    [{"action": "set_metadata", "handles": "A1,B2",
+                      "metadata": {"fire": "EI60", "u_value": 0.28}}]
 
                 "handles" = comma-separated entity handles (e.g. "A1B2,C3D4")
                 "by" = "color", "layer", or "type"
