@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Shorthand in `manage_session`**: `zw|0,0|100,50`, `view|top`, `undo|3`. Contributed by Jose Manuel Caamaño (#9).
 - **Hatches** in `draw_entities`: `hatch` with pattern, scale and angle, from points or from an existing entity. Contributed by Jose Manuel Caamaño (#20).
 - **Find and replace text** in `manage_entities`: `find_text` and `replace_text` for TEXT, MTEXT and block attributes, with layer, case and regular expression options. Contributed by Jose Manuel Caamaño (#21).
+- **Ask the user**: New `prompt_user` tool to pick a point or an entity, or type a distance or a text, in the CAD window. It cancels itself if nobody answers. Contributed by Jose Manuel Caamaño (#10).
 - **Continuous integration**: Unit tests and type checking on Windows for every pull request.
 
 ### Fixed

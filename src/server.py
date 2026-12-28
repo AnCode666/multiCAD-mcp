@@ -27,6 +27,7 @@ from mcp_tools.tools import (
     register_entity_tools,
     register_export_tools,
     register_block_tools,
+    register_interaction_tools,
 )
 from web.api import api_app, log_handler
 
@@ -57,6 +58,7 @@ def register_all_tools():
     - Entity selection and manipulation
     - Block management
     - Export and data extraction
+    - Questions to the person at the CAD
     """
     logger.info("Registering MCP tools...")
 
@@ -80,6 +82,9 @@ def register_all_tools():
 
     register_export_tools(mcp)
     logger.debug("  ✓ Export tools registered")
+
+    register_interaction_tools(mcp)
+    logger.debug("  ✓ Interaction tools registered")
 
     logger.info("All MCP tools registered successfully")
 

@@ -944,6 +944,74 @@ class CADInterface(ABC):
         """
         pass
 
+    # ========== User Interaction ==========
+
+    @abstractmethod
+    def prompt_point(
+        self, prompt: str, base_point: Optional[Coordinate] = None, timeout: float = 60
+    ) -> Dict[str, Any]:
+        """
+        Ask the person at the CAD for a point.
+
+        Args:
+            prompt: Message shown in the CAD
+            base_point: Point to draw a rubber band line from
+            timeout: Seconds to wait before cancelling the request
+
+        Returns:
+            Dict: The answer, or why there is none
+        """
+        pass
+
+    @abstractmethod
+    def prompt_distance(
+        self, prompt: str, base_point: Optional[Coordinate] = None, timeout: float = 60
+    ) -> Dict[str, Any]:
+        """
+        Ask the person at the CAD for a distance.
+
+        Args:
+            prompt: Message shown in the CAD
+            base_point: Point to draw a rubber band line from
+            timeout: Seconds to wait before cancelling the request
+
+        Returns:
+            Dict: The answer, or why there is none
+        """
+        pass
+
+    @abstractmethod
+    def prompt_string(
+        self, prompt: str, timeout: float = 60
+    ) -> Dict[str, Any]:
+        """
+        Ask the person at the CAD for a text.
+
+        Args:
+            prompt: Message shown in the CAD
+            timeout: Seconds to wait before cancelling the request
+
+        Returns:
+            Dict: The answer, or why there is none
+        """
+        pass
+
+    @abstractmethod
+    def prompt_entity(
+        self, prompt: str, timeout: float = 60
+    ) -> Dict[str, Any]:
+        """
+        Ask the person at the CAD for an entity.
+
+        Args:
+            prompt: Message shown in the CAD
+            timeout: Seconds to wait before cancelling the request
+
+        Returns:
+            Dict: The answer, or why there is none
+        """
+        pass
+
     # ========== Entity Selection ==========
 
     @abstractmethod
