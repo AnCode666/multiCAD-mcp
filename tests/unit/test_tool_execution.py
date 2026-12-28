@@ -87,7 +87,10 @@ def test_draw_reports_progress_without_blocking_the_server():
 def _saving_adapter():
     adapter = AutoCADAdapter("autocad")
     adapter._get_document = MagicMock()
-    return adapter, adapter._get_document.return_value.SaveAs
+    adapter._get_document.return_value.Name = "Dibujo1.dwg"
+    save_as = adapter._get_document.return_value.SaveAs
+    save_as.side_effect = lambda path, *_: Path(path).write_bytes(b"AC1032")
+    return adapter, save_as
 
 
 @pytest.mark.parametrize("operation", ["save|plan.dwg", "save|plan"])

@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Ask the user**: New `prompt_user` tool to pick a point or an entity, or type a distance or a text, in the CAD window. It cancels itself if nobody answers. Contributed by Jose Manuel Caamaño (#10).
 - **Audit** in `manage_entities`: finds zero-length lines, duplicates and entities on layer 0, without changing the drawing. Contributed by Jose Manuel Caamaño (#8).
 - **Purge** in `manage_layers`: deletes the unused layers and says why the others were kept. Contributed by Jose Manuel Caamaño (#8).
+- **PDF plotting**: `save|plan.pdf|pdf|A1` writes a vector PDF with the plotter of the CAD, from A4 to A0. Contributed by Jose Manuel Caamaño (#11).
 - **Continuous integration**: Unit tests and type checking on Windows for every pull request.
 
 ### Fixed
@@ -31,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Splines**: `spline` entities failed with a COM argument error. They are now drawn, open or closed. Only cubic splines are supported.
 - **Busy CAD**: Calls that the CAD application rejects while it is busy are now retried for up to 10 seconds. Before, exports could silently contain `Unknown` entities. If the CAD stays busy, the export fails with a clear message.
 - **Wrong CAD**: With several CAD applications installed, the server uses the one that is running instead of launching another, and says so if it is busy instead of connecting to a different one.
+- **Save as DXF and PDF**: `save` wrote a DWG named `plan.pdf.dwg` or `plan.dxf.dwg` and reported success. It now writes the requested format, or fails with the reason.
 - **Save location**: `save` now returns the path of the file actually written, and says so when it differs from the requested location.
 
 ---

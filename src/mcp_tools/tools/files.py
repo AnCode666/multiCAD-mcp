@@ -5,7 +5,7 @@ Replaces 5 individual tools with 1 using a simple shorthand format
 for ~85% token reduction.
 
 SHORTHAND FORMAT (one per line):
-    save|path_or_filename|format  → save|/path/to/file.dwg
+    save|path_or_filename|format|paper  → save|/path/to/file.dwg
     save|filename                 → save|backup.dwg
     new                           → new
     close|save_changes            → close|true
@@ -34,17 +34,22 @@ def _save(spec: Dict[str, Any]) -> Dict[str, Any]:
 
     Args:
         spec: Operation spec with keys: filepath (str, optional), filename (str, optional),
-            format (str, optional): 'dwg' (default), 'dxf', or 'pdf'.
+            format (str, optional): 'dwg', 'dxf' or 'pdf'. By default, the extension of
+            the file, or 'dwg'. paper (str, optional): 'A4' to 'A0', for PDF.
 
     Returns:
         Dict with keys: success (bool), detail (str), path (str, file actually written).
     """
     filepath = spec.get("filepath", "")
     filename = spec.get("filename", "")
-    fmt = spec.get("format", "dwg")
+    extension = Path(filepath or filename).suffix.lower().lstrip(".")
+    fmt = spec.get("format") or (extension if extension in ("dxf", "pdf") else "dwg")
 
     saved_path = get_current_adapter().save_drawing(
-        filepath=filepath, filename=filename, format=fmt
+        filepath=filepath,
+        filename=filename,
+        format=fmt,
+        paper=spec.get("paper") or "A3",
     )
 
     if saved_path:
@@ -193,14 +198,16 @@ def register_file_tools(mcp):
         Args:
             operations: Operations in SHORTHAND format (one per line):
 
-                save|path_or_filename|format  → save|/path/to/file.dwg
+                save|path_or_filename|format|paper → save|plan.pdf|pdf|A1
                 save|filename                 → save|backup.dwg
                 new                           → new
                 close|save_changes            → close|true
                 list                          → list
                 switch|drawing_name           → switch|floor_plan.dwg
 
-                "format" = "dwg" (default), "dxf", "pdf"
+                "format" = "dwg", "dxf", "pdf" (default: the extension, or "dwg")
+                "paper" = "A4", "A3" (default), "A2", "A1", "A0", only for PDF. The active
+                space or layout is scaled to fit it.
                 "save_changes" = true/false (default: false)
 
                 Example:

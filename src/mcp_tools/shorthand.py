@@ -554,6 +554,8 @@ def parse_file_op_shorthand(line: str) -> Dict[str, Any]:
         # Format from third part if present
         if len(parts) > 2:
             spec["format"] = parts[2]
+        if len(parts) > 3:
+            spec["paper"] = parts[3]
         return autocorrect_spec(spec, "file_op")
 
     for i, (field_name, required, default) in enumerate(fields):

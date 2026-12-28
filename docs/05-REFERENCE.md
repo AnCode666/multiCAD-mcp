@@ -171,7 +171,7 @@ audit                                                # look for common mistakes
 ## manage_files
 
 ```
-save|path_or_filename|format  → save|/path/file.dwg
+save|path_or_filename|format|paper  → save|plan.pdf|pdf|A1
 save|filename                 → save|backup.dwg
 new                           # create new drawing
 close|save_changes            → close|true
@@ -179,7 +179,14 @@ list                          # list open drawings
 switch|drawing_name           → switch|floor_plan.dwg
 ```
 
-**`format`:** `dwg` (default) | `dxf` | `pdf`
+**`format`:** `dwg` | `dxf` | `pdf`. By default, the extension of the file, or `dwg`.
+
+**`paper`:** `A4` | `A3` (default) | `A2` | `A1` | `A0`, only for PDF.
+
+- The PDF has the active space or layout in its current view, scaled to fit the paper. It is not to scale. The page setup of the drawing does not change.
+- A model in a 3D view, as in the BIM template of BricsCAD, is plotted in 3D. Change to a plan view first if you need one.
+- It is written with the PDF plotter of the CAD (`DWG To PDF` or `Print As PDF`). Without one, `Microsoft Print to PDF` is used, which has fewer paper sizes.
+- Saving as DXF makes the open drawing that DXF file, as `SAVEAS` does in the CAD.
 
 ---
 

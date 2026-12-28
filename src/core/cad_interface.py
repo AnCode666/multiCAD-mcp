@@ -732,7 +732,11 @@ class CADInterface(ABC):
 
     @abstractmethod
     def save_drawing(
-        self, filepath: str = "", filename: str = "", format: str = "dwg"
+        self,
+        filepath: str = "",
+        filename: str = "",
+        format: str = "dwg",
+        paper: str = "A3",
     ) -> Optional[str]:
         """
         Save the current drawing to a file.
@@ -740,10 +744,14 @@ class CADInterface(ABC):
         Args:
             filepath: Full path where to save (e.g., 'C:/drawings/myfile.dwg')
             filename: Just the filename (e.g., 'myfile.dwg'). Uses configured output directory
-            format: File format (dwg, dxf, etc.). Default: dwg
+            format: File format: dwg, dxf or pdf. Default: dwg
+            paper: Paper size for pdf, from A4 to A0
 
         Returns:
             Path of the file written, or None if the save failed
+
+        Raises:
+            CADOperationError: If the format is unknown or the file was not written
 
         Note:
             - If both filepath and filename provided, filepath takes precedence
