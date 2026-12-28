@@ -5,7 +5,7 @@ Replaces 5 individual tools with 1 using a simple shorthand format
 for ~85% token reduction.
 
 SHORTHAND FORMAT (one per line):
-    save|path_or_filename|format  → save|/path/to/file.dwg
+    save|path_or_filename|format|paper  → save|/path/to/file.dwg
     save|filename                 → save|backup.dwg
     new                           → new
     close|save_changes            → close|true
@@ -15,11 +15,11 @@ SHORTHAND FORMAT (one per line):
 
 import json
 import logging
-import os
+from pathlib import Path
 from typing import Optional, Dict, Any, Callable, List, Tuple
 
 
-from core import get_config
+from mcp_tools.inputs import OperationsInput
 from mcp_tools.decorators import cad_tool, get_current_adapter
 from mcp_tools.shorthand import parse_file_ops_input
 
@@ -34,33 +34,35 @@ def _save(spec: Dict[str, Any]) -> Dict[str, Any]:
 
     Args:
         spec: Operation spec with keys: filepath (str, optional), filename (str, optional),
-            format (str, optional): 'dwg' (default), 'dxf', or 'pdf'.
+            format (str, optional): 'dwg', 'dxf' or 'pdf'. By default, the extension of
+            the file, or 'dwg'. paper (str, optional): 'A4' to 'A0', for PDF.
 
     Returns:
-        Dict with keys: success (bool), detail (str), path (str, if saved to a path).
+        Dict with keys: success (bool), detail (str), path (str, file actually written).
     """
     filepath = spec.get("filepath", "")
     filename = spec.get("filename", "")
-    fmt = spec.get("format", "dwg")
+    extension = Path(filepath or filename).suffix.lower().lstrip(".")
+    fmt = spec.get("format") or (extension if extension in ("dxf", "pdf") else "dwg")
 
-    success = get_current_adapter().save_drawing(
-        filepath=filepath, filename=filename, format=fmt
+    saved_path = get_current_adapter().save_drawing(
+        filepath=filepath,
+        filename=filename,
+        format=fmt,
+        paper=spec.get("paper") or "A3",
     )
 
-    if success:
-        if filepath:
-            saved_path = filepath
-        elif filename:
-            config = get_config()
-            output_dir = os.path.abspath(os.path.expanduser(config.output.directory))
-            saved_path = os.path.join(output_dir, filename)
-        else:
-            saved_path = None
-
-        result = {"success": True, "detail": "Drawing saved"}
-        if saved_path:
-            result["path"] = saved_path
-        return result
+    if saved_path:
+        detail = "Drawing saved"
+        requested_dir = Path(filepath).expanduser().resolve().parent
+        if filepath and requested_dir != Path(saved_path).resolve().parent:
+            detail = (
+                "Drawing saved in the configured output directory, not in the "
+                "requested location. To save elsewhere, set "
+                "output.allow_arbitrary_paths to true in config.json and use an "
+                "absolute path"
+            )
+        return {"success": True, "detail": detail, "path": saved_path}
 
     return {"success": False, "detail": "Failed to save drawing"}
 
@@ -188,7 +190,7 @@ def register_file_tools(mcp):
 
     @cad_tool(mcp, "manage_files")
     def manage_files(
-        operations: str,
+        operations: OperationsInput,
     ) -> str:
         """
         Manage drawing files with one or more operations in a single call.
@@ -196,14 +198,16 @@ def register_file_tools(mcp):
         Args:
             operations: Operations in SHORTHAND format (one per line):
 
-                save|path_or_filename|format  → save|/path/to/file.dwg
+                save|path_or_filename|format|paper → save|plan.pdf|pdf|A1
                 save|filename                 → save|backup.dwg
                 new                           → new
                 close|save_changes            → close|true
                 list                          → list
                 switch|drawing_name           → switch|floor_plan.dwg
 
-                "format" = "dwg" (default), "dxf", "pdf"
+                "format" = "dwg", "dxf", "pdf" (default: the extension, or "dwg")
+                "paper" = "A4", "A3" (default), "A2", "A1", "A0", only for PDF. The active
+                space or layout is scaled to fit it.
                 "save_changes" = true/false (default: false)
 
                 Example:

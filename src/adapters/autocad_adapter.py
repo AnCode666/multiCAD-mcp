@@ -27,6 +27,9 @@ from .mixins import (
     ManipulationMixin,
     BlockMixin,
     ExportMixin,
+    InteractionMixin,
+    AuditMixin,
+    PlotMixin,
     com_session,
     SelectionSetManager,
     com_safe,
@@ -57,6 +60,9 @@ class AutoCADAdapter(
     ManipulationMixin,
     BlockMixin,
     ExportMixin,
+    InteractionMixin,
+    AuditMixin,
+    PlotMixin,
     CADInterface,
 ):
     """Adapter for controlling AutoCAD via COM interface.

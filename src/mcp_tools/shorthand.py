@@ -116,12 +116,22 @@ ENTITY_FIELDS: Dict[str, FieldList] = {
         ("color", False, "white"),
         ("layer", False, "0"),
     ],
+    "hatch": [
+        ("points", True, None),  # semicolon-separated, or an entity handle
+        ("pattern", False, "SOLID"),
+        ("scale", False, 1.0),
+        ("angle", False, 0.0),
+        ("color", False, "white"),
+        ("layer", False, "0"),
+    ],
 }
 
-# Type aliases for rectangle
+# Type aliases
 ENTITY_ALIASES = {
     "rect": "rectangle",
     "tab": "table",
+    "sombreado": "hatch",
+    "rayado": "hatch",
 }
 
 
@@ -263,6 +273,20 @@ ENTITY_OP_FIELDS: Dict[str, FieldList] = {
     "delete": [
         ("handles", True, None),
     ],
+    "find_text": [
+        ("find", True, None),
+        ("layer", False, None),
+        ("case_sensitive", False, False),
+        ("regex", False, False),
+    ],
+    "replace_text": [
+        ("find", True, None),
+        ("replace", True, None),
+        ("layer", False, None),
+        ("case_sensitive", False, False),
+        ("regex", False, False),
+    ],
+    "audit": [],
 }
 
 
@@ -308,6 +332,8 @@ def parse_entity_op_shorthand(line: str) -> Dict[str, Any]:
                 spec[field_name] = value
         elif default is not None:
             spec[field_name] = default
+        elif field_name == "replace" and value_index < len(parts):
+            spec[field_name] = ""  # "replace_text|old|" deletes the text
 
     return autocorrect_spec(spec, "entity_op")
 
@@ -348,6 +374,7 @@ LAYER_OP_FIELDS: Dict[str, FieldList] = {
     "is_on": [
         ("name", True, None),
     ],
+    "purge": [],
 }
 
 # Action aliases for layers
@@ -527,6 +554,8 @@ def parse_file_op_shorthand(line: str) -> Dict[str, Any]:
         # Format from third part if present
         if len(parts) > 2:
             spec["format"] = parts[2]
+        if len(parts) > 3:
+            spec["paper"] = parts[3]
         return autocorrect_spec(spec, "file_op")
 
     for i, (field_name, required, default) in enumerate(fields):
@@ -722,3 +751,98 @@ def parse_file_ops_input(input_str: str) -> List[Dict[str, Any]]:
 
     entries = _split_entries(input_str)
     return [parse_file_op_shorthand(entry) for entry in entries]
+
+
+# ========== Session Operations Parser ==========
+
+SESSION_OP_FIELDS: Dict[str, FieldList] = {
+    "connect": [],
+    "disconnect": [],
+    "status": [],
+    "list_supported": [],
+    "check_running": [],
+    "zoom_extents": [],
+    "zoom_window": [
+        ("corner1", True, None),
+        ("corner2", True, None),
+    ],
+    "zoom_center": [
+        ("center", True, None),
+        ("height", False, None),
+    ],
+    "set_view_preset": [
+        ("preset", True, None),
+    ],
+    "set_visual_style": [
+        ("style", True, None),
+    ],
+    "undo": [
+        ("count", False, 1),
+    ],
+    "redo": [
+        ("count", False, 1),
+    ],
+    "screenshot": [],
+    "export_view": [],
+    "open_dashboard": [
+        ("host", False, None),
+        ("port", False, None),
+    ],
+}
+
+SESSION_ALIASES = {
+    "ze": "zoom_extents",
+    "zw": "zoom_window",
+    "zc": "zoom_center",
+    "preset": "set_view_preset",
+    "view": "set_view_preset",
+    "style": "set_visual_style",
+}
+
+
+def parse_session_op_shorthand(line: str) -> Dict[str, Any]:
+    """
+    Parse a session or view operation shorthand line.
+
+    Args:
+        line: Shorthand like "zw|0,0|100,50", "view|top" or "undo|2"
+
+    Returns:
+        Dictionary with action and fields
+    """
+    name, *values = [p.strip() for p in line.split("|")]
+    action = SESSION_ALIASES.get(name.lower(), name.lower())
+
+    if action not in SESSION_OP_FIELDS:
+        return {"action": action, "error": f"Unknown action: {action}"}
+
+    spec: Dict[str, Any] = {"action": action}
+    for i, (field_name, _required, default) in enumerate(SESSION_OP_FIELDS[action]):
+        value = values[i] if i < len(values) else ""
+        if value:
+            is_number = field_name in ("count", "height", "port")
+            spec[field_name] = _try_number(value) if is_number else value
+        elif default is not None:
+            spec[field_name] = default
+
+    return spec
+
+
+def parse_session_input(input_str: str) -> List[Dict[str, Any]]:
+    """
+    Parse session and view operations from shorthand or JSON.
+
+    Args:
+        input_str: Shorthand or JSON input
+
+    Returns:
+        List of operation specifications
+
+    Raises:
+        json.JSONDecodeError: If the input looks like JSON but is not valid
+    """
+    input_str = input_str.strip()
+    if input_str.startswith(("[", "{")):
+        data = json.loads(input_str)
+        return data if isinstance(data, list) else [data]
+    return [parse_session_op_shorthand(entry) for entry in _split_entries(input_str)]
