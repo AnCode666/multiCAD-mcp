@@ -286,6 +286,7 @@ ENTITY_OP_FIELDS: Dict[str, FieldList] = {
         ("case_sensitive", False, False),
         ("regex", False, False),
     ],
+    "audit": [],
 }
 
 
@@ -373,6 +374,7 @@ LAYER_OP_FIELDS: Dict[str, FieldList] = {
     "is_on": [
         ("name", True, None),
     ],
+    "purge": [],
 }
 
 # Action aliases for layers

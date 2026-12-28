@@ -9,9 +9,9 @@
 | `manage_session` | connect, disconnect, status, zoom_extents, zoom_window, zoom_center, set_view_preset, set_visual_style, undo, redo, screenshot, export_view, check_running, open_dashboard, list_supported | Connection & Control |
 | `draw_entities` | line, circle, arc, rect, polyline, spline, text, dimension, leader, mleader, table, hatch | Drawing |
 | `manage_blocks` | list, info, insert, create, get_attrs, set_attrs | Blocks |
-| `manage_layers` | create, delete, rename, on, off, set_color, is_on, list, info | Layers |
+| `manage_layers` | create, delete, rename, on, off, set_color, is_on, list, info, purge | Layers |
 | `manage_files` | save, new, close, list, switch | Files |
-| `manage_entities` | select, move, rotate, scale, set_color, set_layer, set_color_bylayer, copy, paste, delete, find_text, replace_text | Entities |
+| `manage_entities` | select, move, rotate, scale, set_color, set_layer, set_color_bylayer, copy, paste, delete, find_text, replace_text, audit | Entities |
 | `export_data` | scope=all/selected, format=json/excel | Export |
 | `prompt_user` | point, entity, distance, string | Ask the user |
 
@@ -106,9 +106,12 @@ set_color|name|color             → set_color|0|white
 is_on|name                       → is_on|walls
 list                             # list all layer names
 info                             # full layer details (color, locked, frozen)
+purge                            # delete all unused layers
 ```
 
 **DEFAULTS:** `color=white`, `lineweight=25`
+
+**`purge`:** the CAD decides which layers are unused. It keeps the current one and those used in model space, layouts or block definitions, and `kept` gives the reason. `0` and `Defpoints` are never deleted. One `undo` brings them all back.
 
 ---
 
@@ -142,6 +145,7 @@ paste|base_point             → paste|100,200
 delete|handles               → delete|A1,B2
 find_text|find|layer|case_sensitive|regex            → find_text|Hall|A-TEXT
 replace_text|find|replace|layer|case_sensitive|regex → replace_text|Hall|Lobby
+audit                                                # look for common mistakes
 ```
 
 **`by`:** `color` | `layer` | `type`
@@ -154,6 +158,13 @@ replace_text|find|replace|layer|case_sensitive|regex → replace_text|Hall|Lobby
 - Use JSON for texts with `|`, line breaks or outer spaces, or to limit it to some `handles`.
 - `skipped` lists the texts left as they were, with the reason: a locked layer, a field, a match with mixed formatting, or an error from the CAD.
 - Texts inside block definitions, dimensions, leaders and tables are not searched.
+
+**`audit`:** checks model space and all layouts, without changing anything. Only checks that found something are listed, with their `count` and up to 50 `handles`:
+
+- `zero_length`: lines, polylines and arcs without length.
+- `duplicates`: groups with the same type, layer and geometry. Lines, circles, arcs, polylines, points, texts and blocks are compared.
+- `layer_0`: entities on layer `0`.
+- `unreadable`: entities that the CAD could not read.
 
 ---
 

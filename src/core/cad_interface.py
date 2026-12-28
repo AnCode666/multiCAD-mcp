@@ -634,6 +634,19 @@ class CADInterface(ABC):
         pass
 
     @abstractmethod
+    def purge_layers(self) -> Dict[str, Any]:
+        """
+        Delete every unused layer.
+
+        Returns:
+            Dict: "purged" names and "kept" names for each reason
+
+        Raises:
+            CADBusyError: If the CAD stays busy
+        """
+        pass
+
+    @abstractmethod
     def turn_layer_on(self, name: str) -> bool:
         """
         Turn on (make visible) a layer.
@@ -891,6 +904,19 @@ class CADInterface(ABC):
 
         Returns:
             bool: True if successful
+        """
+        pass
+
+    @abstractmethod
+    def audit_drawing(self) -> Dict[str, Any]:
+        """
+        Look for zero-length entities, duplicates and entities on layer 0.
+
+        Returns:
+            Dict: Number of entities checked and the handles found by each check
+
+        Raises:
+            CADBusyError: If the CAD stays busy
         """
         pass
 
