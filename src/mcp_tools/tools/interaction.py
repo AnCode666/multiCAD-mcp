@@ -96,7 +96,8 @@ def register_interaction_tools(mcp):
 
         Returns:
             JSON with "success" and the answer: "point", "handle", "distance" or
-            "string". Without an answer, "cancelled", "empty" or "timed_out"
+            "string". Without an answer, "cancelled", "empty",
+            "missed" (no entity there) or "timed_out"
         """
         try:
             request = _parse_request(input)

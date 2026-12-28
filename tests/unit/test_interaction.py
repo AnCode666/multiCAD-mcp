@@ -16,9 +16,9 @@ from mcp_tools.tools.interaction import _parse_request, register_interaction_too
 MIXIN = "adapters.mixins.interaction_mixin"
 
 
-def com_error(code):
+def com_error(code, description=None):
     return pythoncom.com_error(
-        -2147352567, "Exception", (0, None, None, None, 0, code), None
+        -2147352567, "Exception", (0, None, description, None, 0, code), None
     )
 
 
@@ -82,7 +82,12 @@ def test_entity_comes_from_the_output_parameters(cad):
 
 @pytest.mark.parametrize(
     "code, reason",
-    [(-2147467259, "cancelled"), (-2145320928, "cancelled"), (-2145320927, "empty")],
+    [
+        (-2147467259, "cancelled"),  # BricsCAD, Esc
+        (-2147352567, "cancelled"),  # AutoCAD, Esc
+        (-2145320927, "empty"),  # BricsCAD, Enter
+        (-2145320928, "empty"),  # AutoCAD, Enter
+    ],
 )
 def test_no_answer(cad, code, reason):
     adapter, utility = cad
@@ -93,9 +98,32 @@ def test_no_answer(cad, code, reason):
     utility.escape.assert_not_called()
 
 
-def test_other_errors_are_not_a_cancellation(cad):
+@pytest.mark.parametrize("errno, reason", [(7, "missed"), (52, "cancelled")])
+def test_click_on_an_empty_area(cad, errno, reason):
+    """AutoCAD gives the same code for Esc and for a missed click."""
     adapter, utility = cad
-    utility.GetPoint.side_effect = com_error(-2147024809)
+    values = {"CMDACTIVE": 0, "ERRNO": errno}
+    adapter._get_document().GetVariable.side_effect = values.get
+    utility._oleobj_.InvokeTypes.side_effect = com_error(-2147352567)
+    result = adapter.prompt_entity("Pick: ")
+    assert result["success"] is False
+    assert [key for key in ("missed", "cancelled") if key in result] == [reason]
+
+
+def test_errno_of_an_earlier_request_is_ignored(cad):
+    adapter, utility = cad
+    values = {"CMDACTIVE": 0, "ERRNO": 7}
+    adapter._get_document().GetVariable.side_effect = values.get
+    utility.GetPoint.side_effect = com_error(-2147352567)
+    assert adapter.prompt_point("Door: ")["cancelled"] is True
+
+
+@pytest.mark.parametrize(
+    "error", [com_error(-2147024809), com_error(-2147352567, "Invalid argument")]
+)
+def test_other_errors_are_not_a_cancellation(cad, error):
+    adapter, utility = cad
+    utility.GetPoint.side_effect = error
     with pytest.raises(CADOperationError):
         adapter.prompt_point("Door: ")
 

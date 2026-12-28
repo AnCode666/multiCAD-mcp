@@ -200,7 +200,7 @@ string|message               → string|Room name
 
 **`timeout`:** seconds to wait, from 15 to 600 (default 60). After that the request is cancelled in the CAD.
 
-Without an answer, `success` is `false` and the result has `cancelled` (Esc), `empty` (Enter without a value) or `timed_out`.
+Without an answer, `success` is `false` and the result has `cancelled` (Esc), `empty` (Enter without a value), `missed` (entity: click on an empty area) or `timed_out`. For an entity, AutoCAD reports Enter as `cancelled`.
 
 ---
 

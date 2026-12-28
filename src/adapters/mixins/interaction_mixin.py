@@ -21,8 +21,9 @@ from core import CADBusyError, CADOperationError, Coordinate
 
 logger = logging.getLogger(__name__)
 
-_CANCELLED = (-2147467259, -2145320928)  # E_FAIL in BricsCAD, own code in AutoCAD
-_EMPTY = -2145320927  # "User input is empty"
+_CANCELLED = (-2147467259, -2147352567)  # Esc: BricsCAD, AutoCAD. No description.
+_EMPTY = (-2145320927, -2145320928)  # Enter: BricsCAD, AutoCAD
+_ERRNO_MISSED = 7  # Value of ERRNO after a click that hits no entity
 _ESCAPE_INTERVAL = 1.0
 
 
@@ -113,7 +114,8 @@ class InteractionMixin:
         """Ask for an entity.
 
         See ``prompt_point``. The answer is in ``handle``, ``type``, ``layer`` and
-        ``picked_point``.
+        ``picked_point``. A click on an empty area gives ``missed``. AutoCAD does not
+        tell Enter from Esc here: both give ``cancelled``.
         """
 
         def ask(utility: Any) -> Dict[str, Any]:
@@ -149,6 +151,14 @@ class InteractionMixin:
         if point is None:
             return pythoncom.Missing
         return self._to_variant_array((*point, 0.0)[:3])
+
+    def _missed(self, document: Any) -> bool:
+        """Return whether the last entity request ended in a click on an empty area."""
+        try:
+            return bool(document.GetVariable("ERRNO") == _ERRNO_MISSED)
+        except (pythoncom.com_error, AttributeError) as e:
+            logger.debug(f"ERRNO is not available: {e}")
+            return False
 
     def _ask_user(
         self, operation: str, ask: Callable[[Any], Dict[str, Any]], timeout: float
@@ -187,12 +197,15 @@ class InteractionMixin:
                 raise CADBusyError(operation) from e
             details = getattr(e, "excepinfo", None)
             code = details[5] if details else getattr(e, "hresult", None)
-            if code in _CANCELLED:
-                error = "the user cancelled the request"
-                return {"success": False, "cancelled": True, "error": error}
-            if code == _EMPTY:
+            if code in _EMPTY:
                 error = "the user pressed Enter without giving a value"
                 return {"success": False, "empty": True, "error": error}
+            if code in _CANCELLED and not (details and details[2]):
+                if operation == "prompt_entity" and self._missed(document):
+                    error = "the user clicked where there is no entity"
+                    return {"success": False, "missed": True, "error": error}
+                error = "the user cancelled the request"
+                return {"success": False, "cancelled": True, "error": error}
             raise CADOperationError(operation, str(e)) from e
         finally:
             finished.set()
