@@ -111,7 +111,7 @@ purge                            # delete all unused layers
 
 **DEFAULTS:** `color=white`, `lineweight=25`
 
-**`purge`:** the CAD decides which layers are unused. It keeps the current one and those used in model space, layouts or block definitions, and `kept` gives the reason. `0` and `Defpoints` are never deleted. One `undo` brings them all back.
+**`purge`:** the CAD decides which layers are unused. It keeps the current one and those used in model space, layouts or block definitions, and `kept` gives the reason. `0`, `Defpoints` and the layers of external references (`xref|layer`) are never deleted. One `undo` brings them all back.
 
 ---
 

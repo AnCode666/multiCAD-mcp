@@ -215,6 +215,13 @@ def test_purge_leaves_the_layers_that_the_cad_protects():
     document.EndUndoMark.assert_called_once()
 
 
+def test_purge_ignores_external_reference_layers():
+    """The CAD allows it if the reference is not loaded, but their settings are lost."""
+    run, deleted, _document = purge(("Base|walls", None), ("empty", None))
+    assert run() == {"purged": ["empty"], "kept": {}}
+    assert deleted == ["empty"]
+
+
 def test_purge_stops_if_the_cad_is_busy():
     run, deleted, document = purge(("walls", IN_USE), ("empty", None))
     with patch("adapters.mixins.layer_mixin.busy_timeouts", side_effect=[0, 1]):

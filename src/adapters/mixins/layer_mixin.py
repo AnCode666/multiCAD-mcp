@@ -336,7 +336,8 @@ class LayerMixin:
         """Delete every layer that the CAD allows to delete, in a single undo step.
 
         The CAD refuses to delete the current layer and those used in model space,
-        layouts or block definitions. ``0`` and ``Defpoints`` are never deleted.
+        layouts or block definitions. ``0``, ``Defpoints`` and the layers of external
+        references are never deleted.
 
         Returns:
             Dictionary with ``purged`` (names) and ``kept`` (names for each reason).
@@ -352,7 +353,7 @@ class LayerMixin:
         try:
             for layer in list(document.Layers):
                 name = str(layer.Name)
-                if name.lower() in _NEVER_PURGED:
+                if name.lower() in _NEVER_PURGED or "|" in name:  # "xref|layer"
                     continue
                 try:
                     layer.Delete()
