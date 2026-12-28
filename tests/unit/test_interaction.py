@@ -10,6 +10,7 @@ from fastmcp import Client, FastMCP
 from fastmcp.exceptions import ToolError
 
 from adapters import AutoCADAdapter
+from adapters.mixins.interaction_mixin import _drawing_view
 from core import CADBusyError, CADOperationError
 from mcp_tools.tools.interaction import _parse_request, register_interaction_tools
 
@@ -157,6 +158,25 @@ def test_time_limit_presses_escape(cad):
     result = adapter.prompt_point("Door: ", timeout=0.05)
     assert result["timed_out"] is True
     assert "cancelled" not in result
+
+
+def test_drawing_view_is_the_visible_child_of_the_active_drawing():
+    """AutoCAD in the background has no focus, and its main window ignores Esc."""
+    frame, client, drawing, hidden, view = 1, 2, 3, 4, 5
+    with patch(f"{MIXIN}.win32gui") as gui:
+        gui.FindWindowEx.return_value = client
+        gui.SendMessageTimeout.return_value = (1, drawing)
+        gui.EnumChildWindows.side_effect = lambda parent, add, found: [
+            add(child, found) for child in (hidden, view) if parent == drawing
+        ]
+        gui.IsWindowVisible.side_effect = lambda window: window != hidden
+        assert _drawing_view(frame) == view
+
+
+def test_without_drawing_windows_the_main_window_is_used():
+    with patch(f"{MIXIN}.win32gui") as gui:
+        gui.FindWindowEx.return_value = 0
+        assert _drawing_view(1) == 1
 
 
 @pytest.mark.parametrize(
