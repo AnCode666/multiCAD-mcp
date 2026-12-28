@@ -38,6 +38,8 @@ from mcp_tools.shorthand import parse_entity_ops_input
 
 logger = logging.getLogger(__name__)
 
+_MAX_AUDIT_HANDLES = 50
+
 
 # ========== Action Handlers ==========
 
@@ -375,6 +377,32 @@ def _replace_text(spec: Dict[str, Any]) -> Dict[str, Any]:
     return _text_result(found, "replacements", "Changed")
 
 
+def _audit(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Look for common drawing mistakes, without changing anything.
+
+    Args:
+        spec: Operation spec (no required keys).
+
+    Returns:
+        Dict with keys: success (bool), entities (int), detail (str) and, for each
+        check that found something, its count and first handles.
+    """
+    found = get_current_adapter().audit_drawing()
+    entities = found["entities"]
+    checks = {name: items for name, items in found.items() if name != "entities"}
+    summary = ", ".join(f"{name}: {len(items)}" for name, items in checks.items())
+    return {
+        "success": True,
+        "entities": entities,
+        **{
+            name: {"count": len(items), "handles": items[:_MAX_AUDIT_HANDLES]}
+            for name, items in checks.items()
+            if items
+        },
+        "detail": f"Checked {entities} entities. {summary}",
+    }
+
+
 # Dispatch table: action -> (handler, required_fields)
 ENTITY_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "select": (_select, ["by", "value"]),
@@ -389,6 +417,7 @@ ENTITY_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "delete": (_delete, ["handles"]),
     "find_text": (_find_text, ["find"]),
     "replace_text": (_replace_text, ["find", "replace"]),
+    "audit": (_audit, []),
 }
 
 
@@ -439,6 +468,7 @@ def register_entity_tools(mcp):
                 delete|handles                → delete|A1,B2
                 find_text|find|layer|case_sensitive|regex → find_text|Hall|A-TEXT
                 replace_text|find|replace|layer|case_sensitive|regex → replace_text|Hall|Lobby
+                audit                         → audit
 
                 find_text and replace_text cover TEXT, MTEXT and block attributes in
                 model space and layouts, and ignore case by default. Run find_text
@@ -446,6 +476,9 @@ def register_entity_tools(mcp):
                 to limit it to some "handles", use JSON:
                     [{"action": "replace_text", "find": "Hall", "replace": "Lobby",
                       "handles": "A1,B2"}]
+
+                audit looks for zero-length lines, duplicates and entities on layer 0,
+                without changing anything. It lists up to 50 handles for each check.
 
                 "handles" = comma-separated entity handles (e.g. "A1B2,C3D4")
                 "by" = "color", "layer", or "type"

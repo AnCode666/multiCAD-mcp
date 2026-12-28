@@ -23,7 +23,7 @@
 │  ├── ConnectionMixin               │
 │  ├── DrawingMixin                  │
 │  ├── LayerMixin                    │
-│  ├── ... (12 mixins total)         │
+│  ├── ... (13 mixins total)         │
 │  └── CADInterface (ABC)            │
 └────────────────┬───────────────────┘
                  │
@@ -51,15 +51,15 @@ Entry point that registers **8 unified MCP tools** via FastMCP. These tools act 
 | session.py | `manage_session` | 15 | Connection, view, history, dashboard |
 | drawing.py | `draw_entities` | 10 | Unified entity creation |
 | blocks.py | `manage_blocks` | 6 | Block management & attributes |
-| layers.py | `manage_layers` | 9 | Layer management & queries |
+| layers.py | `manage_layers` | 10 | Layer management, queries & purge |
 | files.py | `manage_files` | 5 | File operations |
-| entities.py | `manage_entities` | 12 | Select, move, rotate, scale, color, find and replace text |
+| entities.py | `manage_entities` | 13 | Select, move, rotate, scale, color, find and replace text, audit |
 | export.py | `export_data` | 4 | Data extraction & Excel |
 | interaction.py | `prompt_user` | 4 | Ask the person at the CAD |
 
 ### 3. Adapter (`adapters/`)
 
-**Mixin-based architecture** - The adapter was refactored from a 3,198-line monolithic file to a composite class using 12 specialized mixins:
+**Mixin-based architecture** - The adapter was refactored from a 3,198-line monolithic file to a composite class using 13 specialized mixins:
 
 ```python
 class AutoCADAdapter(

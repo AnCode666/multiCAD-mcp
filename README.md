@@ -75,8 +75,8 @@ multiCAD-mcp provides **8 unified MCP tools** that provide access to **56 differ
 
 - **Drawing & Shapes**: Lines, circles, arcs, rectangles, polylines, splines, hatches, and tables.
 - **Block Management**: Create blocks (from entities or selection), insert (batch/single), list, and audit.
-- **Layer Management**: Create, list, rename/delete (batch), and toggle visibility.
-- **Entity Manipulation**: Move, rotate, scale, copy/paste, and selection (by type/layer/color).
+- **Layer Management**: Create, list, rename/delete (batch), toggle visibility, and purge unused layers.
+- **Entity Manipulation**: Move, rotate, scale, copy/paste, selection (by type/layer/color), and audit (duplicates, zero-length lines, layer 0).
 - **Property Management**: Change color/layer (batch/single) and set color ByLayer.
 - **Data & Export**: Extract data (JSON), export to Excel (total or selected), and entity debug.
 - **View & Navigation**: Zoom extents, fit view, and undo/redo operations.
