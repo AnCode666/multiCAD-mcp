@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Splines**: `spline` entities failed with a COM argument error. They are now drawn, open or closed. Only cubic splines are supported.
 - **Busy CAD**: Calls that the CAD application rejects while it is busy are now retried for up to 10 seconds. Before, exports could silently contain `Unknown` entities. If the CAD stays busy, the export fails with a clear message.
+- **Wrong CAD**: With several CAD applications installed, the server uses the one that is running instead of launching another, and says so if it is busy instead of connecting to a different one.
 - **Save location**: `save` now returns the path of the file actually written, and says so when it differs from the requested location.
 
 ---

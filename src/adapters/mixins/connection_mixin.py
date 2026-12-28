@@ -16,8 +16,8 @@ if sys.platform == "win32":
 else:
     raise ImportError("AutoCAD adapter requires Windows OS with COM support")
 
-from adapters.com_busy import retry_while_busy
-from core import CADConnectionError
+from adapters.com_busy import busy_timeouts, retry_while_busy
+from core import CADBusyError, CADConnectionError
 
 if TYPE_CHECKING:
     from core.config import CADConfig
@@ -54,7 +54,9 @@ class ConnectionMixin:
 
         Raises:
             CADConnectionError: If COM initialization fails or the ProgID is invalid.
+            CADBusyError: If the CAD is running but stays busy.
         """
+        busy_before = busy_timeouts()
         # MULTICAD_NO_LAUNCH=1 -> never launch CAD implicitly, attach only.
         # Guards against a second, invisible instance being started while
         # another MCP client is already driving the running one.
@@ -95,6 +97,8 @@ class ConnectionMixin:
                     )
                     break
                 except Exception as e:
+                    if busy_timeouts() > busy_before:
+                        raise  # It is running: do not launch another one
                     if attempt == max_retries - 1:
                         logger.debug(
                             f"GetActiveObject for {self.config.prog_id} failed after {max_retries} attempts: {e}"
@@ -167,10 +171,14 @@ class ConnectionMixin:
             return True
 
         except pywintypes.com_error as e:
+            if busy_timeouts() > busy_before:
+                raise CADBusyError(f"connect to {self.cad_type}") from e
             error_msg = f"COM error: {str(e)}"
             logger.error(f"Failed to connect to {self.cad_type}: {error_msg}")
             raise CADConnectionError(self.cad_type, error_msg)
         except Exception as e:
+            if busy_timeouts() > busy_before:
+                raise CADBusyError(f"connect to {self.cad_type}") from e
             logger.error(f"Failed to connect to {self.cad_type}: {e}")
             raise CADConnectionError(self.cad_type, str(e))
 
