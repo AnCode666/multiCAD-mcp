@@ -17,6 +17,8 @@ from .entity_mixin import EntityMixin
 from .manipulation_mixin import ManipulationMixin
 from .block_mixin import BlockMixin
 from .export_mixin import ExportMixin
+from .interaction_mixin import InteractionMixin
+from .audit_mixin import AuditMixin
 
 
 @runtime_checkable
@@ -106,6 +108,8 @@ __all__ = [
     "ManipulationMixin",
     "BlockMixin",
     "ExportMixin",
+    "InteractionMixin",
+    "AuditMixin",
     # Helper classes and functions
     "com_session",
     "SelectionSetManager",

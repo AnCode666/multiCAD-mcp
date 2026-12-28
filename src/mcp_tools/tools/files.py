@@ -15,11 +15,11 @@ SHORTHAND FORMAT (one per line):
 
 import json
 import logging
-import os
+from pathlib import Path
 from typing import Optional, Dict, Any, Callable, List, Tuple
 
 
-from core import get_config
+from mcp_tools.inputs import OperationsInput
 from mcp_tools.decorators import cad_tool, get_current_adapter
 from mcp_tools.shorthand import parse_file_ops_input
 
@@ -37,30 +37,27 @@ def _save(spec: Dict[str, Any]) -> Dict[str, Any]:
             format (str, optional): 'dwg' (default), 'dxf', or 'pdf'.
 
     Returns:
-        Dict with keys: success (bool), detail (str), path (str, if saved to a path).
+        Dict with keys: success (bool), detail (str), path (str, file actually written).
     """
     filepath = spec.get("filepath", "")
     filename = spec.get("filename", "")
     fmt = spec.get("format", "dwg")
 
-    success = get_current_adapter().save_drawing(
+    saved_path = get_current_adapter().save_drawing(
         filepath=filepath, filename=filename, format=fmt
     )
 
-    if success:
-        if filepath:
-            saved_path = filepath
-        elif filename:
-            config = get_config()
-            output_dir = os.path.abspath(os.path.expanduser(config.output.directory))
-            saved_path = os.path.join(output_dir, filename)
-        else:
-            saved_path = None
-
-        result = {"success": True, "detail": "Drawing saved"}
-        if saved_path:
-            result["path"] = saved_path
-        return result
+    if saved_path:
+        detail = "Drawing saved"
+        requested_dir = Path(filepath).expanduser().resolve().parent
+        if filepath and requested_dir != Path(saved_path).resolve().parent:
+            detail = (
+                "Drawing saved in the configured output directory, not in the "
+                "requested location. To save elsewhere, set "
+                "output.allow_arbitrary_paths to true in config.json and use an "
+                "absolute path"
+            )
+        return {"success": True, "detail": detail, "path": saved_path}
 
     return {"success": False, "detail": "Failed to save drawing"}
 
@@ -188,7 +185,7 @@ def register_file_tools(mcp):
 
     @cad_tool(mcp, "manage_files")
     def manage_files(
-        operations: str,
+        operations: OperationsInput,
     ) -> str:
         """
         Manage drawing files with one or more operations in a single call.

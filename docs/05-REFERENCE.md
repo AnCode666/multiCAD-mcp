@@ -2,17 +2,18 @@
 
 ## Summary
 
-**7 unified MCP tools** providing access to **56 CAD commands** via a shorthand dispatch format:
+**8 unified MCP tools** providing access to **60 CAD commands** via a shorthand dispatch format:
 
 | Unified Tool | Actions | Category |
 |--------------|---------|----------|
-| `manage_session` | connect, disconnect, status, zoom_extents, undo, redo, screenshot, export_view, check_running, open_dashboard, list_supported | Connection & Control |
-| `draw_entities` | line, circle, arc, rect, polyline, spline, text, dimension, leader, mleader, table | Drawing |
+| `manage_session` | connect, disconnect, status, zoom_extents, zoom_window, zoom_center, set_view_preset, set_visual_style, undo, redo, screenshot, export_view, check_running, open_dashboard, list_supported | Connection & Control |
+| `draw_entities` | line, circle, arc, rect, polyline, spline, text, dimension, leader, mleader, table, hatch | Drawing |
 | `manage_blocks` | list, info, insert, create, get_attrs, set_attrs | Blocks |
-| `manage_layers` | create, delete, rename, on, off, set_color, is_on, list, info | Layers |
+| `manage_layers` | create, delete, rename, on, off, set_color, is_on, list, info, purge | Layers |
 | `manage_files` | save, new, close, list, switch | Files |
-| `manage_entities` | select, move, rotate, scale, set_color, set_layer, set_color_bylayer, copy, paste, delete | Entities |
+| `manage_entities` | select, move, rotate, scale, set_color, set_layer, set_color_bylayer, copy, paste, delete, find_text, replace_text, audit | Entities |
 | `export_data` | scope=all/selected, format=json/excel | Export |
+| `prompt_user` | point, entity, distance, string | Ask the user |
 
 ---
 
@@ -44,14 +45,18 @@ JSON arrays are also accepted for backwards compatibility.
 Connection lifecycle, view control, and history.
 
 ```
-connect                          # auto-detect and connect
+connect                          # connect to the running CAD, or launch one
 disconnect                       # release COM connection
 status                           # current connection status
 check_running                    # detect CAD without launching
 list_supported                   # list available CAD types
-zoom_extents                     # fit view to all entities
+zoom_extents                     # fit view to all entities (short: ze)
+zoom_window|0,0|100,50           # zoom to a rectangle (short: zw)
+zoom_center|50,25|30             # center on a point; 30 = view height in units (short: zc)
+set_view_preset|sw_iso           # top, bottom, front, back, left, right, sw_iso, se_iso, ne_iso, nw_iso (short: view)
+set_visual_style|conceptual      # 2d, wireframe, hidden, realistic, conceptual, shaded, xray (short: style)
 undo                             # undo 1 action
-undo|{"count": 3}                # undo 3 actions (JSON format)
+undo|3                           # undo 3 actions
 redo                             # redo 1 action
 screenshot                       # capture window (includes UI chrome)
 export_view                      # render drawing internally (works obscured)
@@ -71,6 +76,7 @@ arc|center|radius|start_angle|end_angle       → arc|0,0|5|0|90
 rect|corner1|corner2|color                    → rect|0,0|20,15
 polyline|pts(;sep)|closed|color               → polyline|0,0;10,10;20,0|closed
 spline|pts(;sep)|closed|color                 → spline|0,0;5,10;10,0
+hatch|pts(;sep) or handle|pattern|scale|angle|color|layer → hatch|0,0;10,0;10,10|ANSI31|2|45
 text|pos|text|height|color                    → text|5,5|Hello World|2.5
 dimension|start|end|color                     → dimension|0,0|10,0
 leader|pts(;sep)|text|height|color|layer      → leader|0,0;10,10|My note|2.5|red
@@ -79,6 +85,8 @@ table|ins|rows|cols|row_h|col_w|title|headers|data → table|0,0|4|3|3|15|Precio
 ```
 
 **DEFAULTS:** `color=white`, `layer=0`
+
+**Hatches (aliases `sombreado`, `rayado`):** Give the points of the area, or the handle of an existing closed entity (`hatch|2F1|concrete`). With a handle, the hatch is linked to the entity and follows it when you edit it in the CAD. The pattern is `SOLID` by default, any name the CAD has (`ANSI31`, `AR-CONC`...), or a material in English or Spanish: concrete, brick, steel, sand, gravel, earth.
 
 **Leaders:** first point = arrowhead, last point = text attach. Use `~~` for multi-arrow.
 
@@ -98,9 +106,12 @@ set_color|name|color             → set_color|0|white
 is_on|name                       → is_on|walls
 list                             # list all layer names
 info                             # full layer details (color, locked, frozen)
+purge                            # delete all unused layers
 ```
 
 **DEFAULTS:** `color=white`, `lineweight=25`
+
+**`purge`:** the CAD decides which layers are unused. It keeps the current one and those used in model space, layouts or block definitions, and `kept` gives the reason. `0`, `Defpoints` and the layers of external references (`xref|layer`) are never deleted. One `undo` brings them all back.
 
 ---
 
@@ -132,10 +143,28 @@ set_color_bylayer|handles    → set_color_bylayer|A1,B2
 copy|handles                 → copy|A1,B2
 paste|base_point             → paste|100,200
 delete|handles               → delete|A1,B2
+find_text|find|layer|case_sensitive|regex            → find_text|Hall|A-TEXT
+replace_text|find|replace|layer|case_sensitive|regex → replace_text|Hall|Lobby
+audit                                                # look for common mistakes
 ```
 
 **`by`:** `color` | `layer` | `type`
 **`handles`:** comma-separated entity handles (e.g. `A1B2,C3D4`)
+
+**`find_text` / `replace_text`:** cover TEXT, MTEXT and block attributes in model space and all layouts. Case is ignored by default.
+
+- MTEXT formatting is kept: only the visible text is searched.
+- `replace_text|Hall|` deletes the text. Leaving out the second `|` is an error.
+- Use JSON for texts with `|`, line breaks or outer spaces, or to limit it to some `handles`.
+- `skipped` lists the texts left as they were, with the reason: a locked layer, a field, a match with mixed formatting, or an error from the CAD.
+- Texts inside block definitions, dimensions, leaders and tables are not searched.
+
+**`audit`:** checks model space and all layouts, without changing anything. Only checks that found something are listed, with their `count` and up to 50 `handles`:
+
+- `zero_length`: lines, polylines and arcs without length.
+- `duplicates`: groups with the same type, layer and geometry. Lines, circles, arcs, polylines, points, texts and blocks are compared.
+- `layer_0`: entities on layer `0`.
+- `unreadable`: entities that the CAD could not read.
 
 ---
 
@@ -166,6 +195,23 @@ scope=selected, format=excel, filename=selection.xlsx
 ```
 
 **Excel columns:** `Handle`, `ObjectType`, `Layer`, `Color`, `Length`, `Area`, `Radius`, `Circumference`, `Name`
+
+---
+
+## prompt_user
+
+Asks the person at the CAD and waits for the answer. One request per call.
+
+```
+point|message|base_point     → point|Where does the door go?|0,0
+entity|message               → entity|Click the wall to edit
+distance|message|base_point  → distance|Room width
+string|message               → string|Room name
+```
+
+**`timeout`:** seconds to wait, from 15 to 600 (default 60). After that the request is cancelled in the CAD.
+
+Without an answer, `success` is `false` and the result has `cancelled` (Esc), `empty` (Enter without a value), `missed` (entity: click on an empty area) or `timed_out`. For an entity, AutoCAD reports Enter as `cancelled`.
 
 ---
 

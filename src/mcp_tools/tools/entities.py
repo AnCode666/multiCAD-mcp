@@ -13,6 +13,8 @@ SHORTHAND FORMAT (one per line):
     set_layer|handles|layer       → set_layer|A1|walls
     copy|handles                  → copy|A1,B2
     delete|handles                → delete|A1,B2
+    find_text|find|layer|case_sensitive|regex → find_text|Hall|A-TEXT
+    replace_text|find|replace|layer|case_sensitive|regex → replace_text|Hall|Lobby
 """
 
 import json
@@ -23,15 +25,20 @@ from typing import Optional, Dict, Any, Callable, List, Tuple
 from pydantic import ValidationError
 
 from core.models import (
+    FindTextRequest,
     MoveEntityRequest,
+    ReplaceTextRequest,
     RotateEntityRequest,
     ScaleEntityRequest,
 )
+from mcp_tools.inputs import OperationsInput
 from mcp_tools.decorators import cad_tool, get_current_adapter
 from mcp_tools.helpers import parse_handles
 from mcp_tools.shorthand import parse_entity_ops_input
 
 logger = logging.getLogger(__name__)
+
+_MAX_AUDIT_HANDLES = 50
 
 
 # ========== Action Handlers ==========
@@ -300,6 +307,102 @@ def _delete(spec: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _text_options(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Return the spec with its handles as a list, ready to validate."""
+    handles = spec.get("handles") or []
+    if isinstance(handles, str):
+        handles = parse_handles(handles)
+    return {**spec, "handles": handles}
+
+
+def _text_result(found: Dict[str, Any], key: str, verb: str) -> Dict[str, Any]:
+    """Build the result of a text search. It fails if every match was skipped."""
+    matches, skipped = found["matches"], found["skipped"]
+    detail = f"{verb} {len(matches)} text(s)"
+    result: Dict[str, Any] = {
+        "success": bool(matches) or not skipped,
+        "count": len(matches),
+        key: matches,
+        "detail": detail,
+    }
+    if skipped:
+        result["skipped"] = skipped
+        result["detail"] = f"{detail}, skipped {len(skipped)}"
+        if not matches:
+            result["error"] = f"{len(skipped)} text(s) skipped, see 'skipped'"
+    return result
+
+
+def _find_text(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Find text in TEXT, MTEXT and block attributes.
+
+    Args:
+        spec: Operation spec with keys: find (str), layer (str, optional),
+            case_sensitive (bool, optional), regex (bool, optional), handles (optional).
+
+    Returns:
+        Dict with keys: success (bool), count (int), matches (list), detail (str),
+        skipped (list, only if some text could not be read).
+    """
+    request = FindTextRequest(**_text_options(spec))
+    found = get_current_adapter().find_text_entities(
+        request.find,
+        layer=request.layer,
+        case_sensitive=request.case_sensitive,
+        use_regex=request.regex,
+        handles=request.handles,
+    )
+    return _text_result(found, "matches", "Found")
+
+
+def _replace_text(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Replace text in TEXT, MTEXT and block attributes.
+
+    Args:
+        spec: Same keys as ``_find_text``, plus replace (str).
+
+    Returns:
+        Dict with keys: success (bool), count (int), replacements (list), detail (str),
+        skipped (list, only if some text was left as it was).
+    """
+    request = ReplaceTextRequest(**_text_options(spec))
+    found = get_current_adapter().replace_text_entities(
+        request.find,
+        request.replace,
+        layer=request.layer,
+        case_sensitive=request.case_sensitive,
+        use_regex=request.regex,
+        handles=request.handles,
+    )
+    return _text_result(found, "replacements", "Changed")
+
+
+def _audit(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Look for common drawing mistakes, without changing anything.
+
+    Args:
+        spec: Operation spec (no required keys).
+
+    Returns:
+        Dict with keys: success (bool), entities (int), detail (str) and, for each
+        check that found something, its count and first handles.
+    """
+    found = get_current_adapter().audit_drawing()
+    entities = found["entities"]
+    checks = {name: items for name, items in found.items() if name != "entities"}
+    summary = ", ".join(f"{name}: {len(items)}" for name, items in checks.items())
+    return {
+        "success": True,
+        "entities": entities,
+        **{
+            name: {"count": len(items), "handles": items[:_MAX_AUDIT_HANDLES]}
+            for name, items in checks.items()
+            if items
+        },
+        "detail": f"Checked {entities} entities. {summary}",
+    }
+
+
 # Dispatch table: action -> (handler, required_fields)
 ENTITY_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "select": (_select, ["by", "value"]),
@@ -312,6 +415,9 @@ ENTITY_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "copy": (_copy, ["handles"]),
     "paste": (_paste, ["base_point"]),
     "delete": (_delete, ["handles"]),
+    "find_text": (_find_text, ["find"]),
+    "replace_text": (_replace_text, ["find", "replace"]),
+    "audit": (_audit, []),
 }
 
 
@@ -342,10 +448,10 @@ def register_entity_tools(mcp):
 
     @cad_tool(mcp, "manage_entities")
     def manage_entities(
-        operations: str,
+        operations: OperationsInput,
     ) -> str:
         """
-        Manage entities: select, transform, restyle, copy/paste.
+        Manage entities: select, transform, restyle, copy/paste, find and replace text.
 
         Args:
             operations: Operations in SHORTHAND format (one per line):
@@ -360,6 +466,19 @@ def register_entity_tools(mcp):
                 copy|handles                  → copy|A1,B2
                 paste|base_point              → paste|100,200
                 delete|handles                → delete|A1,B2
+                find_text|find|layer|case_sensitive|regex → find_text|Hall|A-TEXT
+                replace_text|find|replace|layer|case_sensitive|regex → replace_text|Hall|Lobby
+                audit                         → audit
+
+                find_text and replace_text cover TEXT, MTEXT and block attributes in
+                model space and layouts, and ignore case by default. Run find_text
+                first to preview. For texts with "|", line breaks or outer spaces, or
+                to limit it to some "handles", use JSON:
+                    [{"action": "replace_text", "find": "Hall", "replace": "Lobby",
+                      "handles": "A1,B2"}]
+
+                audit looks for zero-length lines, duplicates and entities on layer 0,
+                without changing anything. It lists up to 50 handles for each check.
 
                 "handles" = comma-separated entity handles (e.g. "A1B2,C3D4")
                 "by" = "color", "layer", or "type"
