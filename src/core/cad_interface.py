@@ -4,7 +4,7 @@ Defines the common interface that all CAD adapters must implement.
 """
 
 from abc import ABC, abstractmethod
-from typing import Optional, Dict, Any, List, Tuple
+from typing import Optional, Dict, Any, List, Tuple, Union
 from enum import Enum
 
 
@@ -65,6 +65,8 @@ Point = Tuple[float, float, float]  # Always 3D internally
 
 class CADInterface(ABC):
     """Abstract interface for CAD application adapters."""
+
+    default_format = "dwg"  # Of the files that are saved without an extension
 
     # ========== Connection Management ==========
 
@@ -292,19 +294,20 @@ class CADInterface(ABC):
     @abstractmethod
     def draw_hatch(
         self,
-        boundary_points: List[Coordinate],
+        boundary: List[Coordinate] | str,
         pattern: str = "SOLID",
         scale: float = 1.0,
         angle: float = 0.0,
         color: str | int = "white",
         layer: str = "0",
+        _skip_refresh: bool = False,
     ) -> str:
         """
         Create a hatch (filled area) with pattern.
 
         Args:
-            boundary_points: Points defining the boundary
-            pattern: Hatch pattern name (SOLID, ANGLE, CROSS, etc.)
+            boundary: Points of the polygon to fill, or handle of a closed entity
+            pattern: Hatch pattern name (SOLID, ANSI31, etc.)
             scale: Pattern scale
             angle: Pattern angle in degrees
             color: Fill color
@@ -358,7 +361,7 @@ class CADInterface(ABC):
         Args:
             points: List of control points (minimum 2)
             closed: Whether the spline should be closed
-            degree: Degree of the spline (1-3, default 3 = cubic)
+            degree: Degree of the spline (only 3 = cubic)
             layer: Layer name
             color: Color name or index
             lineweight: Line weight value
@@ -633,6 +636,19 @@ class CADInterface(ABC):
         pass
 
     @abstractmethod
+    def purge_layers(self) -> Dict[str, Any]:
+        """
+        Delete every unused layer.
+
+        Returns:
+            Dict: "purged" names and "kept" names for each reason
+
+        Raises:
+            CADBusyError: If the CAD stays busy
+        """
+        pass
+
+    @abstractmethod
     def turn_layer_on(self, name: str) -> bool:
         """
         Turn on (make visible) a layer.
@@ -718,18 +734,26 @@ class CADInterface(ABC):
 
     @abstractmethod
     def save_drawing(
-        self, filepath: str = "", filename: str = "", format: str = "dwg"
-    ) -> bool:
+        self,
+        filepath: str = "",
+        filename: str = "",
+        format: str = "dwg",
+        paper: str = "A3",
+    ) -> Optional[str]:
         """
         Save the current drawing to a file.
 
         Args:
             filepath: Full path where to save (e.g., 'C:/drawings/myfile.dwg')
             filename: Just the filename (e.g., 'myfile.dwg'). Uses configured output directory
-            format: File format (dwg, dxf, etc.). Default: dwg
+            format: File format: dwg, dxf or pdf. Default: dwg
+            paper: Paper size for pdf, from A4 to A0
 
         Returns:
-            bool: True if successful
+            Path of the file written, or None if the save failed
+
+        Raises:
+            CADOperationError: If the format is unknown or the file was not written
 
         Note:
             - If both filepath and filename provided, filepath takes precedence
@@ -810,6 +834,26 @@ class CADInterface(ABC):
         pass
 
     @abstractmethod
+    def zoom_window(self, corner1: Coordinate, corner2: Coordinate) -> None:
+        """Zoom to the rectangle between two corners. Raises on failure."""
+        pass
+
+    @abstractmethod
+    def zoom_center(self, center: Coordinate, height: Optional[float] = None) -> None:
+        """Center the view on a point, with an optional view height. Raises on failure."""
+        pass
+
+    @abstractmethod
+    def set_view_preset(self, preset: str) -> None:
+        """Look at the model from a standard direction. Raises on failure."""
+        pass
+
+    @abstractmethod
+    def set_visual_style(self, style: str) -> None:
+        """Request a visual style. Raises if it cannot be sent."""
+        pass
+
+    @abstractmethod
     def refresh_view(self) -> bool:
         """
         Refresh/redraw the current view.
@@ -830,108 +874,6 @@ class CADInterface(ABC):
                 - data: Base64 encoded image data (for embedding)
         """
         pass
-
-    def zoom_window(self, corner1: Coordinate, corner2: Coordinate) -> bool:
-        """Zoom view to fit bounding box defined by corner1 and corner2."""
-        return True
-
-    def zoom_center(self, center: Coordinate, magnification: float = 1.0) -> bool:
-        """Zoom view centered on coordinate with specified magnification."""
-        return True
-
-    def set_view_preset(self, preset: str) -> bool:
-        """Set orthographic or isometric 3D view preset (top, front, iso_se, etc.)."""
-        return True
-
-    def set_visual_style(self, style: str) -> bool:
-        """Set visual style (wireframe, 2d, conceptual, realistic, shaded)."""
-        return True
-
-    def undo(self, count: int = 1) -> bool:
-        """Undo last action(s)."""
-        return True
-
-    def redo(self, count: int = 1) -> bool:
-        """Redo last undone action(s)."""
-        return True
-
-    def plot_to_pdf(
-        self, filepath: str, paper_size: str = "A3", monochrome: bool = False
-    ) -> Dict[str, Any]:
-        """Plot CAD drawing directly to a vector PDF document."""
-        return {"success": True, "path": filepath, "paper_size": paper_size}
-
-    # ========== Human-in-the-Loop Interaction ==========
-
-    def prompt_point(
-        self, prompt: str = "Select point:", base_point: Optional[Coordinate] = None
-    ) -> Dict[str, Any]:
-        """Prompt user in CAD viewport to pick a point with crosshair."""
-        return {"success": True, "point": (0.0, 0.0, 0.0), "interactive": False}
-
-    def prompt_entity(
-        self, prompt: str = "Select entity:"
-    ) -> Dict[str, Any]:
-        """Prompt user in CAD viewport to pick an entity."""
-        return {"success": True, "handle": "", "type": "", "interactive": False}
-
-    def prompt_distance(
-        self, prompt: str = "Specify distance:", base_point: Optional[Coordinate] = None
-    ) -> Dict[str, Any]:
-        """Prompt user in CAD viewport to specify or measure a distance."""
-        return {"success": True, "distance": 1.0, "interactive": False}
-
-    def prompt_string(
-        self, prompt: str = "Enter string:", has_spaces: bool = True
-    ) -> Dict[str, Any]:
-        """Prompt user in CAD command line to enter text string."""
-        return {"success": True, "string": "", "interactive": False}
-
-    # ========== BIM Semantic Metadata (XDATA) ==========
-
-    def set_entity_metadata(self, handle: str, metadata: Dict[str, Any]) -> bool:
-        """Attach BIM or extended semantic properties to entity."""
-        return True
-
-    def get_entity_metadata(self, handle: str) -> Dict[str, Any]:
-        """Retrieve attached BIM or extended semantic properties from entity."""
-        return {}
-
-    # ========== External References (XREF) & Raster Images ==========
-
-    def attach_xref(
-        self,
-        filepath: str,
-        block_name: Optional[str] = None,
-        insertion_point: Coordinate = (0.0, 0.0),
-        scale: float = 1.0,
-        rotation: float = 0.0,
-        overlay: bool = True,
-    ) -> Dict[str, Any]:
-        """Attach external DWG reference."""
-        return {"success": True, "name": block_name or "", "path": filepath}
-
-    def attach_raster(
-        self,
-        filepath: str,
-        insertion_point: Coordinate = (0.0, 0.0),
-        scale: float = 1.0,
-        rotation: float = 0.0,
-    ) -> Dict[str, Any]:
-        """Attach raster image or orthophoto."""
-        return {"success": True, "path": filepath}
-
-    def list_xrefs(self) -> List[Dict[str, Any]]:
-        """List active external references in the drawing."""
-        return []
-
-    def reload_xref(self, name: str) -> bool:
-        """Reload external reference by name."""
-        return True
-
-    def detach_xref(self, name: str) -> bool:
-        """Detach external reference by name."""
-        return True
 
     # ========== Entity Management ==========
 
@@ -972,6 +914,393 @@ class CADInterface(ABC):
 
         Returns:
             bool: True if successful
+        """
+        pass
+
+    @abstractmethod
+    def audit_drawing(self) -> Dict[str, Any]:
+        """
+        Look for zero-length entities, duplicates and entities on layer 0.
+
+        Returns:
+            Dict: Number of entities checked and the handles found by each check
+
+        Raises:
+            CADBusyError: If the CAD stays busy
+        """
+        pass
+
+    @abstractmethod
+    def attach_xref(
+        self,
+        filepath: str,
+        insertion_point: Coordinate,
+        scale: float = 1.0,
+        rotation: float = 0.0,
+        name: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """
+        Attach a DWG file as an external reference.
+
+        Returns:
+            Dict: name, path and handle of the insertion
+        """
+        pass
+
+    @abstractmethod
+    def attach_image(
+        self,
+        filepath: str,
+        insertion_point: Coordinate,
+        width: float,
+        rotation: float = 0.0,
+    ) -> Dict[str, Any]:
+        """
+        Attach an image file, with its width in drawing units.
+
+        Returns:
+            Dict: path, handle, width and height
+        """
+        pass
+
+    @abstractmethod
+    def list_xrefs(self) -> List[Dict[str, Any]]:
+        """
+        Return the external references of the drawing.
+
+        Returns:
+            List: name, path, file_found and loaded of each one
+        """
+        pass
+
+    @abstractmethod
+    def reload_xref(self, name: str) -> Dict[str, Any]:
+        """
+        Read the file of an external reference again.
+
+        Returns:
+            Dict: Its state, as in list_xrefs
+        """
+        pass
+
+    @abstractmethod
+    def detach_xref(self, name: str) -> str:
+        """
+        Remove an external reference and all its insertions.
+
+        Returns:
+            str: Its name
+        """
+        pass
+
+    @abstractmethod
+    def get_drawing_summary(self) -> Dict[str, Any]:
+        """
+        Describe the drawing.
+
+        Returns:
+            Dict: name, units, metres, space, extents, entities, types and layers
+        """
+        pass
+
+    @abstractmethod
+    def find_outlines_at(self, x: float, y: float) -> List[str]:
+        """
+        Return the closed polylines and circles around a point.
+
+        Returns:
+            List: Handles of the entities
+        """
+        pass
+
+    @abstractmethod
+    def find_intersections(
+        self, handles: Optional[List[str]] = None, layer: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """
+        Find where some entities cross or touch each other.
+
+        Returns:
+            Dict: compared (number of entities), points (point and handles of each one)
+            and skipped (reason -> handles)
+        """
+        pass
+
+    @abstractmethod
+    def find_snap_points(
+        self, x: float, y: float, tolerance: float
+    ) -> List[Dict[str, Any]]:
+        """
+        Return the ends, midpoints and centers near a point, first the nearest ones.
+
+        Returns:
+            List: kind, point, distance and handles of each one
+        """
+        pass
+
+    @abstractmethod
+    def get_plan(self) -> Dict[str, Any]:
+        """
+        Return model space as shapes that a web page can draw.
+
+        Returns:
+            Dict: See adapters.dxf.web_plan.build_plan
+        """
+        pass
+
+    @abstractmethod
+    def offset_entity(
+        self, handle: str, distance: float, side: Union[str, Tuple[float, float]]
+    ) -> List[str]:
+        """
+        Draw a parallel line, arc, circle or polyline.
+
+        Args:
+            handle: Entity to follow
+            distance: Distance to it
+            side: "in" or "out" for closed entities and arcs, or a point of that side
+
+        Returns:
+            List[str]: Handles of the new entities
+        """
+        pass
+
+    @abstractmethod
+    def connect_lines(
+        self,
+        first: str,
+        second: str,
+        radius: float = 0.0,
+        distances: Optional[Tuple[float, float]] = None,
+    ) -> Optional[str]:
+        """
+        Trim or extend two lines to their corner, and round it or cut it.
+
+        Args:
+            first: Handle of a line
+            second: Handle of the other line
+            radius: Radius of the arc, 0 for a sharp corner
+            distances: Distance to the cut in each line, instead of an arc
+
+        Returns:
+            Optional[str]: Handle of the new arc or line, if any
+        """
+        pass
+
+    @abstractmethod
+    def explode_entities(self, handles: List[str]) -> Dict[str, Any]:
+        """
+        Replace blocks and polylines by their parts.
+
+        Returns:
+            Dict: exploded (handle -> handles of its parts) and skipped (reason ->
+                handles)
+        """
+        pass
+
+    @abstractmethod
+    def match_properties(self, source: str, targets: List[str]) -> Dict[str, Any]:
+        """
+        Give some entities the layer, color, linetype and lineweight of another.
+
+        Returns:
+            Dict: changed (handles) and skipped (reason -> handles)
+        """
+        pass
+
+    @abstractmethod
+    def label_outlines(
+        self,
+        handles: List[str],
+        height: Optional[float] = None,
+        layer: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """
+        Write the name and the area of closed outlines inside them.
+
+        Returns:
+            Dict: labels (outline -> handle), height and skipped (reason -> handles)
+        """
+        pass
+
+    @abstractmethod
+    def dimension_outlines(
+        self,
+        handles: List[str],
+        by_side: bool = False,
+        offset: Optional[float] = None,
+        height: Optional[float] = None,
+        layer: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """
+        Dimension the overall size or each straight side of closed outlines.
+
+        Returns:
+            Dict: dimensions (outline -> handles), arcs (outline -> sides left out) and
+            skipped (reason -> handles)
+        """
+        pass
+
+    @abstractmethod
+    def measure_areas(
+        self, handles: Optional[List[str]] = None, layer: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """
+        Measure closed entities, given by handle or by their layer.
+
+        Args:
+            handles: Entities to measure
+            layer: Layer to measure instead
+
+        Returns:
+            Dict: units, metres (length of a unit), items and skipped
+        """
+        pass
+
+    @abstractmethod
+    def set_entity_metadata(
+        self, handles: List[str], values: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """
+        Add custom data to entities, saved in the drawing.
+
+        Args:
+            handles: Entities to change
+            values: Data to add. None or "" deletes a key
+
+        Returns:
+            Dict: metadata (handle -> data) and skipped (reason -> handles)
+        """
+        pass
+
+    @abstractmethod
+    def get_entity_metadata(self, handles: List[str]) -> Dict[str, Any]:
+        """
+        Return the custom data of some entities.
+
+        Args:
+            handles: Entities to read
+
+        Returns:
+            Dict: metadata (handle -> data) and skipped (reason -> handles)
+        """
+        pass
+
+    @abstractmethod
+    def find_text_entities(
+        self,
+        search_pattern: str,
+        layer: Optional[str] = None,
+        case_sensitive: bool = False,
+        use_regex: bool = False,
+        handles: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        """
+        Find text in TEXT, MTEXT and block attributes.
+
+        Args:
+            search_pattern: Text or regular expression to look for
+            layer: Only entities on this layer
+            case_sensitive: Whether upper and lower case must match
+            use_regex: Whether search_pattern is a regular expression
+            handles: Only these entities
+
+        Returns:
+            Dict: "matches" and "skipped" texts
+        """
+        pass
+
+    @abstractmethod
+    def replace_text_entities(
+        self,
+        search_pattern: str,
+        replacement: str,
+        layer: Optional[str] = None,
+        case_sensitive: bool = False,
+        use_regex: bool = False,
+        handles: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        """
+        Replace text in TEXT, MTEXT and block attributes.
+
+        Args:
+            search_pattern: Text or regular expression to look for
+            replacement: New text
+            layer: Only entities on this layer
+            case_sensitive: Whether upper and lower case must match
+            use_regex: Whether search_pattern is a regular expression
+            handles: Only these entities
+
+        Returns:
+            Dict: "matches" (changed) and "skipped" texts
+        """
+        pass
+
+    # ========== User Interaction ==========
+
+    @abstractmethod
+    def prompt_point(
+        self, prompt: str, base_point: Optional[Coordinate] = None, timeout: float = 60
+    ) -> Dict[str, Any]:
+        """
+        Ask the person at the CAD for a point.
+
+        Args:
+            prompt: Message shown in the CAD
+            base_point: Point to draw a rubber band line from
+            timeout: Seconds to wait before cancelling the request
+
+        Returns:
+            Dict: The answer, or why there is none
+        """
+        pass
+
+    @abstractmethod
+    def prompt_distance(
+        self, prompt: str, base_point: Optional[Coordinate] = None, timeout: float = 60
+    ) -> Dict[str, Any]:
+        """
+        Ask the person at the CAD for a distance.
+
+        Args:
+            prompt: Message shown in the CAD
+            base_point: Point to draw a rubber band line from
+            timeout: Seconds to wait before cancelling the request
+
+        Returns:
+            Dict: The answer, or why there is none
+        """
+        pass
+
+    @abstractmethod
+    def prompt_string(
+        self, prompt: str, timeout: float = 60
+    ) -> Dict[str, Any]:
+        """
+        Ask the person at the CAD for a text.
+
+        Args:
+            prompt: Message shown in the CAD
+            timeout: Seconds to wait before cancelling the request
+
+        Returns:
+            Dict: The answer, or why there is none
+        """
+        pass
+
+    @abstractmethod
+    def prompt_entity(
+        self, prompt: str, timeout: float = 60
+    ) -> Dict[str, Any]:
+        """
+        Ask the person at the CAD for an entity.
+
+        Args:
+            prompt: Message shown in the CAD
+            timeout: Seconds to wait before cancelling the request
+
+        Returns:
+            Dict: The answer, or why there is none
         """
         pass
 
@@ -1228,129 +1557,7 @@ class CADInterface(ABC):
         """
         pass
 
-    def offset_entity(
-        self, handle: str, distance: float, side_point: Optional[Coordinate] = None
-    ) -> List[str]:
-        """
-        Create a parallel offset of an entity.
-
-        Args:
-            handle: Entity handle
-            distance: Offset distance (positive or negative)
-            side_point: Optional side probe point
-
-        Returns:
-            List[str]: Handles of newly created offset entities
-        """
-        return []
-
-    def fillet_entities(
-        self, handle1: str, handle2: str, radius: float = 0.0
-    ) -> Optional[str]:
-        """
-        Fillet/join two entities with a given radius (0 for sharp join).
-
-        Args:
-            handle1: First entity handle
-            handle2: Second entity handle
-            radius: Corner fillet radius (default: 0.0)
-
-        Returns:
-            Optional[str]: Handle of filleted/connected entity
-        """
-        return None
-
-    def chamfer_entities(
-        self, handle1: str, handle2: str, dist1: float = 0.0, dist2: float = 0.0
-    ) -> Optional[str]:
-        """
-        Chamfer/bevel two intersecting lines.
-
-        Args:
-            handle1: First entity handle
-            handle2: Second entity handle
-            dist1: First setback distance
-            dist2: Second setback distance
-
-        Returns:
-            Optional[str]: Handle of created chamfer line
-        """
-        return None
-
-    def explode_entity(self, handle: str) -> List[str]:
-        """
-        Explode a block reference or polyline into component primitives.
-
-        Args:
-            handle: Entity handle to explode
-
-        Returns:
-            List[str]: Handles of resulting primitive entities
-        """
-        return []
-
-    def match_properties(self, source_handle: str, target_handles: List[str]) -> bool:
-        """
-        Copy layer, color, linetype, and lineweight from source entity to targets.
-
-        Args:
-            source_handle: Template entity handle
-            target_handles: List of target entity handles
-
-        Returns:
-            bool: True if successful
-        """
-        return True
-
-    def create_boundary(
-        self, internal_point: Coordinate, layer: str = "0"
-    ) -> Optional[str]:
-        """
-        Detect surrounding closed boundary around internal point and create polyline.
-
-        Args:
-            internal_point: Probe point (x, y) inside room
-            layer: Destination layer for boundary polyline
-
-        Returns:
-            Optional[str]: Handle of created boundary polyline
-        """
-        return None
-
-    def join_entities(
-        self, handles: List[str], tolerance: float = 0.01
-    ) -> Optional[str]:
-        """
-        Join loose connected lines and arcs into a continuous polyline.
-
-        Args:
-            handles: List of entity handles to join
-            tolerance: Maximum gap distance to bridge (default: 0.01)
-
-        Returns:
-            Optional[str]: Handle of joined polyline
-        """
-        return None
-
-    def trim_extend_entity(
-        self, handle: str, boundary_handle: str, mode: str = "trim"
-    ) -> bool:
-        """
-        Trim or extend a line against a boundary cutting edge.
-
-        Args:
-            handle: Line to trim/extend
-            boundary_handle: Boundary/cutting line
-            mode: "trim" or "extend"
-
-        Returns:
-            bool: True if successful
-        """
-        return False
-
     # ========== Utility Methods ==========
-
-
 
     @staticmethod
     def normalize_coordinate(coord: Coordinate) -> Point:
