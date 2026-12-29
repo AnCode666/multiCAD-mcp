@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>multiCAD-MCP</title>
     <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/plan.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -24,6 +25,10 @@
                 <li class="nav-item active" data-panel="overview">
                     <span class="nav-icon">◎</span>
                     <span class="nav-label">Resumen</span>
+                </li>
+                <li class="nav-item" data-panel="plan">
+                    <span class="nav-icon">▱</span>
+                    <span class="nav-label">Plano</span>
                 </li>
                 <li class="nav-item" data-panel="entities">
                     <span class="nav-icon">◇</span>
@@ -115,6 +120,18 @@
                     </div>
                 </div>
 
+                <!-- Plan -->
+                <div class="panel" id="panel-plan">
+                    <div class="panel-toolbar">
+                        <span class="count-pill" id="plan-name"></span>
+                        <div class="toolbar-gap"></div>
+                        <button class="btn-sm" id="download-plan" disabled>⤓ Descargar HTML</button>
+                    </div>
+                    <div class="panel-body" id="plan-container">
+                        <div class="empty-state">Sin dibujo</div>
+                    </div>
+                </div>
+
                 <!-- Entities -->
                 <div class="panel" id="panel-entities">
                     <div class="panel-toolbar">
@@ -179,6 +196,7 @@
 
     <div id="message-box" class="toast"></div>
     <script src="/static/aci_colors.js"></script>
+    <script src="/static/plan.js"></script>
     <script src="/static/script.js"></script>
 </body>
 

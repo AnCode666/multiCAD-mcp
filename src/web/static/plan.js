@@ -1,0 +1,257 @@
+// Drawing viewer. It has no other files, so that a downloaded plan can include it.
+
+/**
+ * Show a drawing that can be moved, zoomed and queried.
+ * @param {HTMLElement} host - Element to fill.
+ * @param {object} plan - What /api/cad/plan returns.
+ * @param {object} [previous] - State of the viewer that this one replaces.
+ * @returns {{state: Function, close: Function}}
+ */
+function createPlan(host, plan, previous) {
+    const LARGE = 300000; // Characters. Above this, moving only shifts the last image
+    const REST_MS = 150;
+    const CLICK_PX = 4;
+
+    const make = (tag, className, text) => {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (text !== undefined) element.textContent = text;
+        return element;
+    };
+    const button = (text, title, action) => {
+        const element = make('button', 'plan-button', text);
+        element.type = 'button';
+        element.title = title;
+        element.setAttribute('aria-label', title);
+        element.addEventListener('click', action);
+        return element;
+    };
+    const number = value => value.toLocaleString('es-ES', { maximumFractionDigits: 3 });
+
+    const stage = make('div', 'plan-stage');
+    const canvas = make('canvas');
+    const tools = make('div', 'plan-tools');
+    const side = make('aside', 'plan-side');
+    const info = make('div', 'plan-info');
+    const list = make('div', 'plan-layers');
+    info.setAttribute('aria-live', 'polite');
+    stage.style.background = plan.background;
+    stage.append(canvas, tools);
+    side.append(info, list);
+    host.replaceChildren(stage, side);
+    host.classList.add('plan');
+
+    const shapes = plan.shapes.map(shape => ({
+        ...shape,
+        paths: shape.paths.map(path => new Path2D(path))
+    }));
+    const isLarge = plan.shapes.reduce(
+        (total, shape) => total + shape.paths.join('').length, 0
+    ) > LARGE;
+    const outlines = plan.outlines.map(outline => ({ ...outline, shape: new Path2D(outline.path) }));
+    const hidden = new Set(previous ? previous.hidden : []);
+    const context = canvas.getContext('2d');
+    const image = document.createElement('canvas'); // Last complete drawing
+    let imageView = null;
+    let view = null; // {x, y, scale}: position of the corner of the plan, in pixels
+    let restTimer = 0;
+    let frame = 0;
+    let selected = null;
+
+    if (previous && previous.name === plan.name && String(previous.size) === String(plan.size)) {
+        view = previous.view;
+    }
+
+    // ----- Drawing -----
+
+    function render() {
+        const target = image.getContext('2d');
+        image.width = canvas.width;
+        image.height = canvas.height;
+        target.setTransform(view.scale, 0, 0, view.scale, view.x, view.y);
+        target.lineCap = target.lineJoin = 'round';
+        const pixel = (window.devicePixelRatio || 1) / view.scale;
+        for (const shape of shapes) {
+            if (hidden.has(shape.layer)) continue;
+            target.fillStyle = target.strokeStyle = shape.color;
+            target.lineWidth = Math.max(1, shape.weight * 3) * pixel;
+            for (const path of shape.paths) {
+                if (shape.weight) target.stroke(path);
+                else target.fill(path, 'evenodd');
+            }
+        }
+        if (selected && !hidden.has(selected.layer)) {
+            target.fillStyle = 'rgba(56, 189, 248, 0.25)';
+            target.strokeStyle = '#38bdf8';
+            target.lineWidth = 3 * pixel;
+            target.fill(selected.shape);
+            target.stroke(selected.shape);
+        }
+        imageView = { ...view };
+    }
+
+    function paint(complete) {
+        frame = 0;
+        if (!view || !canvas.width || !canvas.height) return;
+        if (complete || !imageView || !isLarge) render();
+        else {
+            clearTimeout(restTimer);
+            restTimer = setTimeout(() => paint(true), REST_MS);
+        }
+        const ratio = view.scale / imageView.scale;
+        context.setTransform(1, 0, 0, 1, 0, 0);
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        context.setTransform(
+            ratio, 0, 0, ratio, view.x - imageView.x * ratio, view.y - imageView.y * ratio
+        );
+        context.drawImage(image, 0, 0);
+    }
+
+    function move() {
+        if (!frame) frame = requestAnimationFrame(() => paint(false));
+    }
+
+    function fit() {
+        const [width, height] = plan.size.map(length => Math.max(length, 1));
+        const scale = 0.92 * Math.min(canvas.width / width, canvas.height / height);
+        view = {
+            scale,
+            x: (canvas.width - width * scale) / 2,
+            y: (canvas.height - height * scale) / 2
+        };
+        paint(true);
+    }
+
+    function zoom(factor, x = canvas.width / 2, y = canvas.height / 2) {
+        if (!view) return;
+        const scale = Math.min(Math.max(view.scale * factor, 1e-5), 100);
+        const ratio = scale / view.scale;
+        view = { scale, x: x - (x - view.x) * ratio, y: y - (y - view.y) * ratio };
+        move();
+    }
+
+    // ----- Mouse and touch -----
+
+    const position = event => {
+        const box = canvas.getBoundingClientRect();
+        const pixels = canvas.width / box.width;
+        return [(event.clientX - box.left) * pixels, (event.clientY - box.top) * pixels];
+    };
+    let drag = null;
+
+    canvas.addEventListener('wheel', event => {
+        event.preventDefault();
+        zoom(Math.exp(-event.deltaY * (event.deltaMode ? 0.05 : 0.0015)), ...position(event));
+    }, { passive: false });
+    canvas.addEventListener('pointerdown', event => {
+        if (!view) return;
+        canvas.setPointerCapture(event.pointerId);
+        const [x, y] = position(event);
+        drag = { x, y, view: { ...view }, moved: false };
+    });
+    canvas.addEventListener('pointermove', event => {
+        if (!drag) return;
+        const [x, y] = position(event);
+        if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) < CLICK_PX) return;
+        drag.moved = true;
+        view = { ...view, x: drag.view.x + x - drag.x, y: drag.view.y + y - drag.y };
+        move();
+    });
+    canvas.addEventListener('pointerup', event => {
+        if (drag && !drag.moved) select(...position(event));
+        drag = null;
+    });
+    canvas.addEventListener('pointercancel', () => { drag = null; });
+
+    // ----- Information -----
+
+    function select(x, y) {
+        const planX = (x - view.x) / view.scale;
+        const planY = (y - view.y) / view.scale;
+        context.setTransform(1, 0, 0, 1, 0, 0);
+        selected = outlines.find(outline => // The smallest ones are first
+            !hidden.has(outline.layer) && context.isPointInPath(outline.shape, planX, planY)
+        ) || null;
+        showInfo();
+        paint(true);
+    }
+
+    function showInfo() {
+        if (!selected) {
+            info.replaceChildren(make('p', 'plan-hint', plan.shapes.length
+                ? 'Haz clic dentro de un recinto cerrado para ver su superficie.'
+                : 'El dibujo está vacío.'));
+            return;
+        }
+        const units = plan.units || 'ud.';
+        const rows = [
+            ['Superficie', `${number(selected.area)} ${units}²`],
+            ['Perímetro', `${number(selected.perimeter)} ${units}`],
+            ['Capa', selected.layer],
+            ['Handle', selected.handle]
+        ];
+        if (plan.metres && plan.metres !== 1) {
+            rows.splice(1, 0, ['', `${number(selected.area * plan.metres ** 2)} m²`]);
+        }
+        const table = make('dl');
+        rows.forEach(([name, value]) => table.append(make('dt', '', name), make('dd', '', value)));
+        info.replaceChildren(make('strong', '', selected.name || 'Recinto'), table);
+    }
+
+    function showLayers() {
+        const all = make('div', 'plan-all');
+        const set = visible => {
+            hidden.clear();
+            if (!visible) plan.layers.forEach(layer => hidden.add(layer));
+            showLayers();
+            paint(true);
+        };
+        all.append(
+            button('Todas', 'Mostrar todas las capas', () => set(true)),
+            button('Ninguna', 'Ocultar todas las capas', () => set(false))
+        );
+        list.replaceChildren(all, ...plan.layers.map(layer => {
+            const label = make('label');
+            const box = make('input');
+            box.type = 'checkbox';
+            box.checked = !hidden.has(layer);
+            box.addEventListener('change', () => {
+                if (box.checked) hidden.delete(layer);
+                else hidden.add(layer);
+                paint(true);
+            });
+            label.append(box, make('span', '', layer));
+            label.title = layer;
+            return label;
+        }));
+    }
+
+    tools.append(
+        button('+', 'Acercar', () => zoom(1.4)),
+        button('−', 'Alejar', () => zoom(1 / 1.4)),
+        button('Encuadrar', 'Ver todo el dibujo', fit)
+    );
+    showInfo();
+    showLayers();
+
+    const observer = new ResizeObserver(() => {
+        const pixels = window.devicePixelRatio || 1;
+        const width = Math.round(stage.clientWidth * pixels);
+        const height = Math.round(stage.clientHeight * pixels);
+        if (!width || !height || (width === canvas.width && height === canvas.height)) return;
+        canvas.width = width;
+        canvas.height = height;
+        if (view) paint(true);
+        else fit();
+    });
+    observer.observe(stage);
+
+    return {
+        state: () => ({ name: plan.name, size: plan.size, view, hidden: [...hidden] }),
+        close: () => {
+            observer.disconnect();
+            clearTimeout(restTimer);
+            cancelAnimationFrame(frame);
+        }
+    };
+}

@@ -12,6 +12,7 @@ SHORTHAND FORMAT (one per line):
     arc|center|radius|start|end                              → arc|0,0|5|0|90
     polyline|points(;)|closed|color                          → polyline|0,0;10,10;20,0|closed
     spline|points(;)|closed|color                            → spline|0,0;5,10;10,0
+    hatch|points(;) or handle|pattern|scale|angle|color|layer → hatch|0,0;10,0;10,10|ANSI31|2|45
     leader|points|text|height|color|layer|type               → leader|0,0;10,10;20,10|Mi nota|2.5|red
     leader|group1~~group2~~...|text|height|color|layer       → leader|0,0;10,10~~0,0;-10,10|Nota
 
@@ -37,6 +38,7 @@ import logging
 from typing import Optional, Dict, Any, Callable, List, Tuple
 
 
+from fastmcp import Context
 from pydantic import ValidationError
 
 from core.models import (
@@ -47,10 +49,13 @@ from core.models import (
     DrawPolylineRequest,
     DrawTextRequest,
     DrawSplineRequest,
+    DrawHatchRequest,
     DrawMLeaderRequest,
     DrawTableRequest,
 )
+from mcp_tools.inputs import OperationsInput
 from mcp_tools.decorators import cad_tool, get_current_adapter
+from mcp_tools.progress import progress_reporter
 from mcp_tools.helpers import parse_coordinate
 from mcp_tools.shorthand import parse_drawing_input
 
@@ -316,7 +321,8 @@ def _draw_leader_unified(spec: Dict[str, Any]) -> str:
                 group_str = group_str.strip()
                 if group_str:
                     group_points = [
-                        parse_coordinate(p.strip()) for p in group_str.split(";")
+                        parse_coordinate(p.strip())
+                        for p in group_str.replace("|", ";").split(";")
                     ]
                     if group_points:
                         leader_groups.append(group_points)
@@ -466,6 +472,42 @@ def _draw_table(spec: Dict[str, Any]) -> str:
     )
 
 
+def _draw_hatch(spec: Dict[str, Any]) -> str:
+    """Fill an area with a hatch pattern.
+
+    Args:
+        spec: Entity spec with keys: points (coordinates, or the handle of a closed
+            entity), pattern (str, optional), scale (float, optional),
+            angle (float, optional), color (str, optional), layer (str, optional).
+
+    Returns:
+        Entity handle string for the created hatch.
+    """
+    boundary = spec["points"]
+    if isinstance(boundary, str) and "," in boundary:
+        boundary = boundary.replace(";", "|").split("|")
+    if not isinstance(boundary, str):
+        boundary = [parse_coordinate(p) if isinstance(p, str) else p for p in boundary]
+
+    validated = DrawHatchRequest(
+        boundary=boundary,
+        pattern=spec.get("pattern", "SOLID"),
+        scale=spec.get("scale", 1.0),
+        angle=spec.get("angle", 0.0),
+        color=spec.get("color", "white"),
+        layer=spec.get("layer", "0"),
+    )
+    return get_current_adapter().draw_hatch(
+        validated.boundary,
+        validated.pattern,
+        validated.scale,
+        validated.angle,
+        validated.color,
+        validated.layer,
+        _skip_refresh=True,
+    )
+
+
 # Dispatch table: type name -> (handler, required_fields)
 ENTITY_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "line": (_draw_line, ["start", "end"]),
@@ -480,6 +522,7 @@ ENTITY_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "leader": (_draw_leader_unified, ["points"]),
     "mleader": (_draw_leader_unified, ["leader_groups"]),
     "table": (_draw_table, ["insertion_point", "num_rows", "num_cols"]),
+    "hatch": (_draw_hatch, ["points"]),
 }
 
 
@@ -501,7 +544,8 @@ def register_drawing_tools(mcp):
 
     @cad_tool(mcp, "draw_entities")
     def draw_entities(
-        entities: str,
+        entities: OperationsInput,
+        ctx: Optional[Context] = None,
     ) -> str:
         """
         Draw multiple entities of any type in a single operation.
@@ -516,6 +560,7 @@ def register_drawing_tools(mcp):
                 arc|center|radius|start|end                   → arc|0,0|5|0|90
                 polyline|points(;)|closed|color               → polyline|0,0;10,10;20,0|closed
                 spline|points(;)|closed|color                 → spline|0,0;5,10;10,0
+                hatch|points(;) or handle|pattern|scale|angle|color|layer → hatch|0,0;10,0;10,10|ANSI31|2|45
                 dimension|start|end|color                     → dimension|0,0|10,0
                 leader|puntos|texto|altura|color|capa         → leader|0,0;10,10|Mi nota|2.5|red
                 leader|grupo1~~grupo2~~...|texto|altura|color → leader|0,0;10,10~~0,0;-10,10|Nota
@@ -531,6 +576,12 @@ def register_drawing_tools(mcp):
                     leader|50,40;60,50|Dimension|2.5|blue
                     leader|0,0;10,10~~20,0;10,10|Converging Arrows|2.5|red
                     table|0,0|4|3|3|15|Precios|Item;Cant;Val|Acero;10;150~~Pintura;5;50
+
+                Hatches:
+                - Give the points of the area, or the handle of an existing closed entity
+                  to link the hatch to it: hatch|2F1|concrete
+                - Patterns: SOLID (default), any name the CAD has (ANSI31, AR-CONC...), or
+                  a material: concrete, brick, steel, sand, gravel, earth.
 
                 IMPORTANT for Leaders:
                 - Always creates an MLeader entity.
@@ -575,6 +626,7 @@ def register_drawing_tools(mcp):
             )
 
         adapter = get_current_adapter()
+        report_progress = progress_reporter(ctx, "Drawn")
         results = []
 
         for i, spec in enumerate(entities_data):
@@ -655,6 +707,10 @@ def register_drawing_tools(mcp):
                         "error": str(e),
                     }
                 )
+
+            # Report progress for batch drawing
+            if len(entities_data) > 1:
+                report_progress(i + 1, len(entities_data))
 
         # Single refresh after all entities drawn
         if any(r["success"] for r in results):
