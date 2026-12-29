@@ -23,7 +23,7 @@
 │  ├── ConnectionMixin               │
 │  ├── DrawingMixin                  │
 │  ├── LayerMixin                    │
-│  ├── ... (16 mixins total)         │
+│  ├── ... (17 mixins total)         │
 │  └── CADInterface (ABC)            │
 └────────────────┬───────────────────┘
                  │
@@ -59,7 +59,7 @@ Entry point that registers **8 unified MCP tools** via FastMCP. These tools act 
 
 ### 3. Adapter (`adapters/`)
 
-**Mixin-based architecture** - The adapter was refactored from a 3,198-line monolithic file to a composite class using 16 specialized mixins:
+**Mixin-based architecture** - The adapter was refactored from a 3,198-line monolithic file to a composite class using 17 specialized mixins:
 
 ```python
 class AutoCADAdapter(

@@ -992,6 +992,26 @@ class CADInterface(ABC):
         pass
 
     @abstractmethod
+    def get_drawing_summary(self) -> Dict[str, Any]:
+        """
+        Describe the drawing.
+
+        Returns:
+            Dict: name, units, metres, space, extents, entities, types and layers
+        """
+        pass
+
+    @abstractmethod
+    def find_outlines_at(self, x: float, y: float) -> List[str]:
+        """
+        Return the closed polylines and circles around a point.
+
+        Returns:
+            List: Handles of the entities
+        """
+        pass
+
+    @abstractmethod
     def measure_areas(
         self, handles: Optional[List[str]] = None, layer: Optional[str] = None
     ) -> Dict[str, Any]:
