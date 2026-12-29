@@ -25,6 +25,7 @@ from .xref_mixin import XrefMixin
 from .dxf_copy_mixin import DxfCopyMixin
 from .inspection_mixin import InspectionMixin
 from .annotation_mixin import AnnotationMixin
+from .edit_mixin import EditMixin
 
 
 @runtime_checkable
@@ -122,6 +123,7 @@ __all__ = [
     "InspectionMixin",
     "DxfCopyMixin",
     "AnnotationMixin",
+    "EditMixin",
     # Helper classes and functions
     "com_session",
     "SelectionSetManager",

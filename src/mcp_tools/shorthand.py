@@ -323,6 +323,27 @@ ENTITY_OP_FIELDS: Dict[str, FieldList] = {
         ("height", False, None),
         ("layer", False, None),
     ],
+    "offset": [
+        ("handle", True, None),
+        ("distance", True, None),
+        ("side", True, None),
+    ],
+    "fillet": [
+        ("handles", True, None),
+        ("radius", False, 0),
+    ],
+    "chamfer": [
+        ("handles", True, None),
+        ("distance1", True, None),
+        ("distance2", False, None),
+    ],
+    "explode": [
+        ("handles", True, None),
+    ],
+    "matchprop": [
+        ("source", True, None),
+        ("handles", True, None),
+    ],
 }
 
 

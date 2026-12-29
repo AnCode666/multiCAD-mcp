@@ -11,6 +11,7 @@ from typing import Any, Callable, Dict, List, Optional
 from adapters.dxf import (
     DxfAnnotationMixin,
     DxfBlockMixin,
+    DxfEditMixin,
     DxfEntityMixin,
     DxfFileMixin,
     DxfGeometryMixin,
@@ -38,6 +39,7 @@ class EzdxfAdapter(
     DxfEntityMixin,
     DxfBlockMixin,
     DxfGeometryMixin,
+    DxfEditMixin,
     DxfInspectionMixin,
     UtilityMixin,
     CADInterface,

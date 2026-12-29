@@ -13,6 +13,7 @@ from adapters.crossings import (
     box_of,
     crossings,
     find_crossings,
+    mirrored,
     nearest_snaps,
     polyline_pieces,
     snap_points,
@@ -28,7 +29,7 @@ from adapters.dxf.outlines import (
 _CURVES = ("LINE", "LWPOLYLINE", "POLYLINE", "CIRCLE", "ARC", "ELLIPSE", "SPLINE")
 
 
-def _is_mirrored(entity: Any) -> bool:
+def is_mirrored(entity: Any) -> bool:
     """Return whether an entity is drawn from below, as mirrored ones often are.
 
     Raises:
@@ -40,12 +41,7 @@ def _is_mirrored(entity: Any) -> bool:
     return bool(z < 0)
 
 
-def _mirror(piece: Piece) -> Piece:
-    (x1, y1, z1), (x2, y2, z2), bulge = piece
-    return Piece((-x1, y1, -z1), (-x2, y2, -z2), -bulge)
-
-
-def _pieces(entity: Any) -> List[Piece]:
+def read_pieces(entity: Any) -> List[Piece]:
     """Return the lines and arcs of an entity. The other curves are approximate."""
     kind = entity.dxftype()
     if kind == "INSERT":
@@ -55,7 +51,7 @@ def _pieces(entity: Any) -> List[Piece]:
             for copy in copies
             for part in copy.virtual_entities()
             if part.dxftype() in (*_CURVES, "INSERT")
-            for piece in _pieces(part)
+            for piece in read_pieces(part)
         ]
     if kind == "LINE":
         return [Piece(tuple(entity.dxf.start), tuple(entity.dxf.end))]
@@ -79,7 +75,7 @@ def _pieces(entity: Any) -> List[Piece]:
         pieces = polyline_pieces(points, bulges, entity.is_closed)
     else:
         raise ValueError("it is not a line, a curve or a block")
-    return [_mirror(piece) for piece in pieces] if _is_mirrored(entity) else pieces
+    return [mirrored(piece) for piece in pieces] if is_mirrored(entity) else pieces
 
 
 def _snaps(entity: Any) -> Iterator[SnapPoint]:
@@ -87,7 +83,7 @@ def _snaps(entity: Any) -> Iterator[SnapPoint]:
     if kind == "CIRCLE":
         return snap_points([], center=tuple(entity.ocs().to_wcs(entity.dxf.center)))
     if kind == "ARC":
-        whole = _pieces(entity)
+        whole = read_pieces(entity)
         turn = 4 * math.atan(whole[0].bulge) * 2
         arc = Piece(whole[0].start, whole[1].end, math.tan(turn / 4))
         center = tuple(entity.ocs().to_wcs(entity.dxf.center))
@@ -100,7 +96,7 @@ def _snaps(entity: Any) -> Iterator[SnapPoint]:
         curve = entity.construction_tool()
         ends = [] if is_closed(entity) else [curve.point(0), curve.point(curve.max_t)]
         return snap_points([], [tuple(end) for end in ends])
-    return snap_points(_pieces(entity))
+    return snap_points(read_pieces(entity))
 
 
 class DxfGeometryMixin(DxfBase):
@@ -121,7 +117,7 @@ class DxfGeometryMixin(DxfBase):
             handles = self._handles_on_layer(layer, "intersections")
 
         def read(entity: Any) -> List[Piece]:
-            pieces = _pieces(entity)
+            pieces = read_pieces(entity)
             if not pieces:
                 raise ValueError("it has no lines or curves")
             return pieces
