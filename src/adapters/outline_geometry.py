@@ -165,3 +165,27 @@ def outer_sides(
         else:
             sides.append((end, start) if clockwise else (start, end))
     return sides, arcs
+
+
+def outline_area(vertices: Sequence[Vertex], bulges: Sequence[float]) -> float:
+    """Return the exact area of a closed outline."""
+    area = _signed_area_and_centroid(vertices)[0]
+    for start, end, bulge in zip(vertices, [*vertices[1:], vertices[0]], bulges):
+        if bulge:
+            radius = math.dist(start, end) * (1 + bulge**2) / (4 * abs(bulge))
+            angle = 4 * math.atan(bulge)
+            area += radius**2 * (angle - math.sin(angle)) / 2
+    return abs(area)
+
+
+def outline_length(
+    vertices: Sequence[Vertex], bulges: Sequence[float], closed: bool = True
+) -> float:
+    """Return the exact length of the sides. The last one is only in a closed outline."""
+    ends = [*vertices[1:], vertices[0]] if closed else vertices[1:]
+    length = 0.0
+    for start, end, bulge in zip(vertices, ends, bulges):
+        chord = math.dist(start, end)
+        arc = math.atan(bulge) * (1 + bulge**2) / bulge if bulge else 1.0
+        length += chord * arc
+    return length

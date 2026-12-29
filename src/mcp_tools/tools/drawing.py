@@ -321,7 +321,8 @@ def _draw_leader_unified(spec: Dict[str, Any]) -> str:
                 group_str = group_str.strip()
                 if group_str:
                     group_points = [
-                        parse_coordinate(p.strip()) for p in group_str.split(";")
+                        parse_coordinate(p.strip())
+                        for p in group_str.replace("|", ";").split(";")
                     ]
                     if group_points:
                         leader_groups.append(group_points)

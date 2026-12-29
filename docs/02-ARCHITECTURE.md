@@ -52,7 +52,7 @@ Entry point that registers **8 unified MCP tools** via FastMCP. These tools act 
 | drawing.py | `draw_entities` | 10 | Unified entity creation |
 | blocks.py | `manage_blocks` | 6 | Block management & attributes |
 | layers.py | `manage_layers` | 10 | Layer management, queries & purge |
-| files.py | `manage_files` | 5 | File operations |
+| files.py | `manage_files` | 6 | File operations |
 | entities.py | `manage_entities` | 13 | Select, move, rotate, scale, color, find and replace text, audit |
 | export.py | `export_data` | 4 | Data extraction & Excel |
 | interaction.py | `prompt_user` | 4 | Ask the person at the CAD |
@@ -92,6 +92,8 @@ class AutoCADAdapter(
 - No code duplication (DRY)
 - Bug fixes apply to all CAD types
 - Add new CAD = add config only
+
+**Without a CAD** - `EzdxfAdapter` (`ezdxf_adapter.py`, with its parts in `adapters/dxf/`) implements the same `CADInterface` on DXF files, with [ezdxf](https://ezdxf.mozman.at/). The tools do not know which adapter they use. It shares with the COM mixins the geometry of outlines, the search of texts, the format of the metadata and the Excel export.
 
 ### 4. AdapterRegistry (`adapter_manager.py`)
 

@@ -17,7 +17,7 @@ from core import CADBusyError
 logger = logging.getLogger(__name__)
 
 _DECIMALS = 6
-_ZERO_LENGTH = 10**-_DECIMALS
+ZERO_LENGTH = 10**-_DECIMALS
 _LENGTH_PROPERTY = {
     "AcDbLine": "Length",
     "AcDbPolyline": "Length",
@@ -25,20 +25,20 @@ _LENGTH_PROPERTY = {
 }
 
 
-def _rounded(value: Any) -> Any:
+def rounded(value: Any) -> Any:
     """Return a value that can be compared and used as a dictionary key."""
     if isinstance(value, (tuple, list)):
-        return tuple(_rounded(item) for item in value)
+        return tuple(rounded(item) for item in value)
     return round(value, _DECIMALS) if isinstance(value, float) else value
 
 
 def _properties(*names: str) -> Callable[[Any], Tuple[Any, ...]]:
-    return lambda entity: tuple(_rounded(getattr(entity, name)) for name in names)
+    return lambda entity: tuple(rounded(getattr(entity, name)) for name in names)
 
 
 def _line(entity: Any) -> Tuple[Any, ...]:
     """Return both ends in a fixed order: the direction does not matter."""
-    return tuple(sorted((_rounded(entity.StartPoint), _rounded(entity.EndPoint))))
+    return tuple(sorted((rounded(entity.StartPoint), rounded(entity.EndPoint))))
 
 
 _TEXT = _properties("TextString", "InsertionPoint", "Height", "Rotation")
@@ -64,7 +64,7 @@ _GEOMETRY: Dict[str, Callable[[Any], Tuple[Any, ...]]] = {
 def _bulges(entity: Any) -> Tuple[Any, ...]:
     polyline = win32com.client.dynamic.Dispatch(entity.com_object)
     vertices = len(entity.Coordinates) // 2
-    return tuple(_rounded(polyline.GetBulge(index)) for index in range(vertices))
+    return tuple(rounded(polyline.GetBulge(index)) for index in range(vertices))
 
 
 def _attributes(entity: Any) -> Tuple[Any, ...]:
@@ -126,7 +126,7 @@ class AuditMixin:
             if layer == "0" and kind != "AcDbViewport":  # Every layout has viewports
                 layer_0.append(handle)
             length = _LENGTH_PROPERTY.get(kind)
-            if length and getattr(entity, length) < _ZERO_LENGTH:
+            if length and getattr(entity, length) < ZERO_LENGTH:
                 zero_length.append(handle)
             elif kind in _GEOMETRY:
                 key = (space, kind, layer, _GEOMETRY[kind](entity))

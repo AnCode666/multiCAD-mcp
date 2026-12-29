@@ -17,6 +17,7 @@ import uvicorn
 from fastmcp import FastMCP
 
 from __version__ import __version__, __title__
+from adapters.adapter_manager import use_adapter
 from core import get_supported_cads, get_config
 from mcp_tools.helpers import setup_utf8_encoding, setup_logging
 from mcp_tools.tools import (
@@ -124,6 +125,12 @@ def _parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
         action="store_true",
         help="do not start the web dashboard in stdio mode",
     )
+    parser.add_argument(
+        "--cad",
+        choices=["auto", "dxf"],
+        default="auto",
+        help="auto uses the CAD application; dxf works on DXF files without any",
+    )
     return parser.parse_args(argv)
 
 
@@ -149,6 +156,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     if args.port is not None:
         dashboard.port = args.port
     host, port = dashboard.host, dashboard.port
+
+    if args.cad == "dxf":
+        from adapters.ezdxf_adapter import EzdxfAdapter  # Slow to load
+
+        use_adapter(EzdxfAdapter())
+        logger.info("Working on DXF files, without any CAD application")
 
     if args.transport == "auto":
         use_stdio = not sys.stdin.isatty()

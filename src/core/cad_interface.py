@@ -66,6 +66,8 @@ Point = Tuple[float, float, float]  # Always 3D internally
 class CADInterface(ABC):
     """Abstract interface for CAD application adapters."""
 
+    default_format = "dwg"  # Of the files that are saved without an extension
+
     # ========== Connection Management ==========
 
     @abstractmethod

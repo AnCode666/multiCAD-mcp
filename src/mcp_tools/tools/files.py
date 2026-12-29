@@ -7,6 +7,7 @@ for ~85% token reduction.
 SHORTHAND FORMAT (one per line):
     save|path_or_filename|format|paper  → save|/path/to/file.dwg
     save|filename                 → save|backup.dwg
+    open|path                     → open|C:/drawings/plan.dwg
     new                           → new
     close|save_changes            → close|true
     list                          → list
@@ -35,7 +36,7 @@ def _save(spec: Dict[str, Any]) -> Dict[str, Any]:
     Args:
         spec: Operation spec with keys: filepath (str, optional), filename (str, optional),
             format (str, optional): 'dwg', 'dxf' or 'pdf'. By default, the extension of
-            the file, or 'dwg'. paper (str, optional): 'A4' to 'A0', for PDF.
+            the file, or the usual one of the CAD. paper (str, optional): 'A4' to 'A0', for PDF.
 
     Returns:
         Dict with keys: success (bool), detail (str), path (str, file actually written).
@@ -43,9 +44,11 @@ def _save(spec: Dict[str, Any]) -> Dict[str, Any]:
     filepath = spec.get("filepath", "")
     filename = spec.get("filename", "")
     extension = Path(filepath or filename).suffix.lower().lstrip(".")
-    fmt = spec.get("format") or (extension if extension in ("dxf", "pdf") else "dwg")
+    adapter = get_current_adapter()
+    known = extension in ("dwg", "dxf", "pdf")
+    fmt = spec.get("format") or (extension if known else adapter.default_format)
 
-    saved_path = get_current_adapter().save_drawing(
+    saved_path = adapter.save_drawing(
         filepath=filepath,
         filename=filename,
         format=fmt,
@@ -65,6 +68,36 @@ def _save(spec: Dict[str, Any]) -> Dict[str, Any]:
         return {"success": True, "detail": detail, "path": saved_path}
 
     return {"success": False, "detail": "Failed to save drawing"}
+
+
+def _is_drawing(path: Path) -> bool:
+    """Look at the start of the file: AutoCAD hangs with a DXF that is something else."""
+    with path.open("rb") as file:
+        start = file.read(1024)
+    if path.suffix.lower() == ".dwg":
+        return start.startswith(b"AC")
+    return start.startswith(b"AutoCAD Binary DXF") or b"SECTION" in start
+
+
+def _open(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Open a DWG or DXF file and make it the active drawing.
+
+    Args:
+        spec: Operation spec with keys: filepath (str).
+
+    Returns:
+        Dict with keys: success (bool), detail (str).
+    """
+    path = Path(str(spec["filepath"])).expanduser().resolve()
+    if path.suffix.lower() not in (".dwg", ".dxf"):
+        return {"success": False, "error": "Only DWG and DXF files can be opened"}
+    if not path.is_file():
+        return {"success": False, "error": f"There is no file {path}"}
+    if not _is_drawing(path):
+        return {"success": False, "error": f"{path} is not a valid drawing"}
+    if get_current_adapter().open_drawing(str(path)):
+        return {"success": True, "detail": f"Opened {path}"}
+    return {"success": False, "error": f"The CAD could not open {path}"}
 
 
 def _new(spec: Dict[str, Any]) -> Dict[str, Any]:
@@ -156,6 +189,7 @@ def _switch(spec: Dict[str, Any]) -> Dict[str, Any]:
 # Dispatch table: action -> (handler, required_fields)
 FILE_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "save": (_save, []),
+    "open": (_open, ["filepath"]),
     "new": (_new, []),
     "close": (_close, []),
     "list": (_list, []),
@@ -200,12 +234,14 @@ def register_file_tools(mcp):
 
                 save|path_or_filename|format|paper → save|plan.pdf|pdf|A1
                 save|filename                 → save|backup.dwg
+                open|path                     → open|C:/drawings/plan.dwg
                 new                           → new
                 close|save_changes            → close|true
                 list                          → list
                 switch|drawing_name           → switch|floor_plan.dwg
 
-                "format" = "dwg", "dxf", "pdf" (default: the extension, or "dwg")
+                "format" = "dwg", "dxf", "pdf" (default: the extension, or "dwg".
+                Without a CAD application, "dxf", and DWG files cannot be used)
                 "paper" = "A4", "A3" (default), "A2", "A1", "A0", only for PDF. The active
                 space or layout is scaled to fit it.
                 "save_changes" = true/false (default: false)

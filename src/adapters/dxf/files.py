@@ -1,0 +1,172 @@
+"""Files, saved view and output of the DXF adapter."""
+
+import logging
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import ezdxf
+from ezdxf import zoom
+
+from adapters.dxf.base import DxfBase, DxfDocument, unavailable
+from adapters.dxf.plot import write_pdf, write_svg
+from adapters.mixins.file_mixin import FileMixin
+from adapters.mixins.plot_mixin import PAPER_SIZES
+from core import CADInterface, CADOperationError, Coordinate
+
+logger = logging.getLogger(__name__)
+
+
+class DxfFileMixin(DxfBase, FileMixin):
+    """Mixin for DXF files. The path of a saved file is chosen as with a CAD."""
+
+    document: DxfDocument
+    _documents: List[DxfDocument]
+
+    def _new_document(self) -> DxfDocument:
+        names = {document.Name for document in self._documents}
+        number = 1
+        while f"Drawing{number}.dxf" in names:
+            number += 1
+        document = DxfDocument.new(f"Drawing{number}.dxf")
+        self._documents.append(document)
+        return document
+
+    def _activate(self, document: DxfDocument) -> None:
+        self.document = document
+        self._selected = []
+
+    def new_drawing(self) -> bool:
+        """Create a blank drawing and make it the active one."""
+        self._activate(self._new_document())
+        return True
+
+    def open_drawing(self, filepath: str) -> bool:
+        """Open a DXF file, or go to it if it is already open.
+
+        Raises:
+            CADOperationError: If it is not a DXF file that can be read.
+        """
+        path = Path(filepath).expanduser().resolve()
+        if path.suffix.lower() != ".dxf":
+            raise CADOperationError(
+                "open", "only DXF files can be opened without a CAD application"
+            )
+        for document in self._documents:
+            if document.file == path:
+                self._activate(document)
+                return True
+        try:
+            drawing = ezdxf.readfile(path)
+        except (OSError, ezdxf.DXFError, UnicodeDecodeError) as e:
+            raise CADOperationError("open", f"{path} cannot be read: {e}") from e
+        document = DxfDocument(drawing, path.name, path)
+        self._documents.append(document)
+        self._activate(document)
+        return True
+
+    def save_drawing(
+        self,
+        filepath: str = "",
+        filename: str = "",
+        format: str = "dxf",
+        paper: str = "A3",
+    ) -> Optional[str]:
+        """Save the drawing as DXF or PDF, in the same folder as with a CAD.
+
+        Raises:
+            CADOperationError: If the format is not available or cannot be written.
+        """
+        if format.lower() == "dwg":
+            raise unavailable("save as DWG", "Save it as DXF, which any CAD can open")
+        return super().save_drawing(filepath, filename, format, paper)
+
+    def _plot_pdf(self, document: Any, target: Path, paper: str) -> None:
+        if paper.upper() not in PAPER_SIZES:
+            known = ", ".join(PAPER_SIZES)
+            raise CADOperationError("save", f"unknown paper '{paper}'. Use: {known}")
+        write_pdf(document.drawing, target, paper.upper())
+
+    def get_open_drawings(self) -> list:
+        """Return the names of the open drawings."""
+        return [document.Name for document in self._documents]
+
+    def switch_drawing(self, drawing_name: str) -> bool:
+        """Make another open drawing the active one."""
+        for document in self._documents:
+            if document.Name.lower() == drawing_name.strip().lower():
+                self._activate(document)
+                return True
+        return False
+
+    def close_drawing(self, save_changes: bool = False) -> bool:
+        """Close the active drawing. There is always one open: if needed, a blank one.
+
+        Raises:
+            CADOperationError: If the changes are to be saved and it has no file yet.
+        """
+        document = self.document
+        if save_changes:
+            if document.file is None:
+                raise CADOperationError(
+                    "close", "save the drawing first: it has no file"
+                )
+            document.SaveAs(document.FullName)
+        self._documents.remove(document)
+        self._activate(self._documents[-1] if self._documents else self._new_document())
+        return True
+
+    # The view is the one that a CAD shows when it opens the file
+
+    def zoom_extents(self) -> bool:
+        """Save a view with the whole drawing."""
+        if not len(self._model):
+            return False
+        zoom.extents(self._model, factor=1.05)
+        return True
+
+    def zoom_window(self, corner1: Coordinate, corner2: Coordinate) -> None:
+        """Save a view with the rectangle between two corners."""
+        points = [CADInterface.normalize_coordinate(p) for p in (corner1, corner2)]
+        zoom.window(self._model, *points)
+
+    def zoom_center(self, center: Coordinate, height: Optional[float] = None) -> None:
+        """Save a view around a point."""
+        size = height or self._dxf.header.get("$VIEWSIZE", 0) or 1000.0
+        point = CADInterface.normalize_coordinate(center)
+        zoom.center(self._model, point, (size * 1.5, size))
+
+    def set_view_preset(self, preset: str) -> None:
+        """Fail: only a CAD has 3D views."""
+        raise unavailable("set_view_preset")
+
+    def set_visual_style(self, style: str) -> None:
+        """Fail: only a CAD has visual styles."""
+        raise unavailable("set_visual_style")
+
+    def refresh_view(self) -> bool:
+        """Do nothing: there is no window."""
+        return True
+
+    def export_view(self) -> Dict[str, str]:
+        """Write the drawing as SVG.
+
+        Returns:
+            Dictionary with ``path``, and ``data`` empty because it can be very large.
+        """
+        path = Path(
+            self.resolve_export_path(f"{Path(self.document.Name).stem}.svg", "images")
+        )
+        write_svg(self._dxf, path)
+        return {"path": str(path), "data": ""}
+
+    def get_screenshot(self) -> Dict[str, str]:
+        """Fail: there is no window."""
+        raise unavailable("screenshot", "Use export_view")
+
+    def undo(self, count: int = 1) -> bool:
+        """Fail: there is no history."""
+        raise unavailable("undo", "Close the drawing without saving to discard changes")
+
+    def redo(self, count: int = 1) -> bool:
+        """Fail: there is no history."""
+        raise unavailable("redo")

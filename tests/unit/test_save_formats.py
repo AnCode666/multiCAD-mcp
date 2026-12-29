@@ -181,7 +181,7 @@ def test_unknown_format(cad):
 )
 @pytest.mark.asyncio
 async def test_tool_takes_the_format_from_the_name(operation, expected):
-    adapter = MagicMock()
+    adapter = MagicMock(default_format="dwg")
     adapter.save_drawing.return_value = "C:/out/plan"
     mcp = FastMCP("test")
     register_file_tools(mcp)
@@ -191,3 +191,31 @@ async def test_tool_takes_the_format_from_the_name(operation, expected):
     assert json.loads(response.content[0].text)["succeeded"] == 1
     arguments = adapter.save_drawing.call_args.kwargs
     assert (arguments["format"], arguments["paper"]) == expected
+
+
+def test_open_goes_to_the_drawing_if_it_is_already_open(tmp_path):
+    adapter = AutoCADAdapter("autocad")
+    path = tmp_path / "plan.dwg"
+    other, plan = MagicMock(FullName=""), MagicMock(FullName=str(path))
+    application = MagicMock()
+    application.Documents.__iter__.return_value = [other, plan]
+    adapter._get_application = MagicMock(return_value=application)
+
+    assert adapter.open_drawing(str(path))
+
+    plan.Activate.assert_called_once()
+    application.Documents.Open.assert_not_called()
+    assert adapter.document is plan
+
+
+def test_open_fails_if_the_cad_returns_nothing(tmp_path):
+    """As BricsCAD does with a file that it cannot read."""
+    adapter = AutoCADAdapter("bricscad")
+    adapter.document = current = MagicMock()
+    application = MagicMock()
+    application.Documents.__iter__.return_value = []
+    application.Documents.Open.return_value = None
+    adapter._get_application = MagicMock(return_value=application)
+
+    assert not adapter.open_drawing(str(tmp_path / "plan.dwg"))
+    assert adapter.document is current

@@ -43,8 +43,8 @@ _PERIMETER_PROPERTY = {
 COORDINATES_PER_VERTEX = {"AcDbPolyline": 2, "AcDb2dPolyline": 3}
 _WITH_AREA = {*_PERIMETER_PROPERTY, "AcDbEllipse", "AcDbSpline", "AcDbHatch"}
 
-_APP_NAME = "MULTICAD_BIM"
-_XDATA_APP, _XDATA_TEXT = 1001, 1000
+METADATA_APP = "MULTICAD_BIM"
+_XDATA_APP, XDATA_TEXT = 1001, 1000
 _XDATA_CHUNK = 250  # Older formats allow 255 characters for each text
 _MAX_METADATA = 15000  # An entity holds 16 KB, shared with other applications
 
@@ -91,20 +91,22 @@ def _array(kind: int, items: List[Any]) -> Any:
 
 
 def _read_metadata(entity: Any) -> Dict[str, Any]:
-    _types, values = entity.GetXData(_APP_NAME)
+    _types, values = entity.GetXData(METADATA_APP)
     text = "".join(values[1:]) if values else ""
     return json.loads(text) if text else {}
 
 
-def _write_metadata(entity: Any, data: Dict[str, Any]) -> None:
+def update_metadata(
+    current: Dict[str, Any], values: Dict[str, Any]
+) -> Tuple[Dict[str, Any], List[str]]:
+    """Return the data with some changes, and the texts that store it as XDATA."""
+    merged = {**current, **values}
+    data = {k: v for k, v in merged.items() if v is not None and v != ""}
     text = json.dumps(data) if data else ""  # ASCII only, so any DWG keeps it
     if len(text) > _MAX_METADATA:
         raise ValueError(f"too much data: {len(text)} of {_MAX_METADATA} characters")
     chunks = [text[i : i + _XDATA_CHUNK] for i in range(0, len(text), _XDATA_CHUNK)]
-    entity.SetXData(
-        _array(pythoncom.VT_I2, [_XDATA_APP] + [_XDATA_TEXT] * len(chunks)),
-        _array(pythoncom.VT_VARIANT, [_APP_NAME, *chunks]),
-    )
+    return data, chunks
 
 
 class EntityDataMixin:
@@ -198,15 +200,17 @@ class EntityDataMixin:
             CADBusyError: If the CAD stays busy.
         """
         document = self._get_document("set_metadata")
-        document.RegisteredApplications.Add(_APP_NAME)
+        document.RegisteredApplications.Add(METADATA_APP)
         locked = {item.Name.lower() for item in document.Layers if item.Lock}
 
         def update(entity: Any) -> Dict[str, Any]:
             if entity.Layer.lower() in locked:  # BricsCAD would change it anyway
                 raise ValueError("its layer is locked")
-            merged = {**_read_metadata(entity), **values}
-            data = {k: v for k, v in merged.items() if v is not None and v != ""}
-            _write_metadata(entity, data)
+            data, chunks = update_metadata(_read_metadata(entity), values)
+            entity.SetXData(
+                _array(pythoncom.VT_I2, [_XDATA_APP] + [XDATA_TEXT] * len(chunks)),
+                _array(pythoncom.VT_VARIANT, [METADATA_APP, *chunks]),
+            )
             return data
 
         document.StartUndoMark()
