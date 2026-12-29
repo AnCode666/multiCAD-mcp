@@ -1047,6 +1047,27 @@ class CADInterface(ABC):
         pass
 
     @abstractmethod
+    def measure_envelope(
+        self,
+        handle: str,
+        windows: Optional[str] = None,
+        metres: Optional[float] = None,
+    ) -> Dict[str, Any]:
+        """
+        Measure the sides of a closed outline, and the windows on each one.
+
+        Args:
+            handle: Closed polyline or circle
+            windows: Layer with the windows (optional)
+            metres: Length of a drawing unit, if the one of the drawing is not right
+
+        Returns:
+            Dict: metres, area and walls in drawing units (see
+            adapters.envelope.measure_walls) and skipped (reason -> handles)
+        """
+        pass
+
+    @abstractmethod
     def get_plan(self) -> Dict[str, Any]:
         """
         Return model space as shapes that a web page can draw.

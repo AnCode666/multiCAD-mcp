@@ -32,6 +32,8 @@ SHORTHAND FORMAT (one per line):
     extend|handle|limits|x,y      → extend|A1|B2 (the point is optional, near the end to extend)
     join|handles|tolerance        → join|A1,B2,C3
     boundary|x,y|layer            → boundary|5,5|ROOMS
+    envelope|handle|height|windows|window_height|party|north|units|filename
+                                  → envelope|A1|2.7|WINDOWS|1.2|2,4
 """
 
 import json
@@ -61,6 +63,7 @@ from mcp_tools.helpers import (
 )
 from mcp_tools.shorthand import parse_entity_ops_input
 from mcp_tools.tools.entity_edits import EDIT_DISPATCH
+from mcp_tools.tools.entity_envelope import ENVELOPE_DISPATCH
 
 logger = logging.getLogger(__name__)
 
@@ -728,6 +731,7 @@ ENTITY_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "label": (_label, ["handles"]),
     "dimension_outline": (_dimension_outline, ["handles"]),
     **EDIT_DISPATCH,
+    **ENVELOPE_DISPATCH,
 }
 
 
@@ -796,6 +800,8 @@ def register_entity_tools(mcp):
                 extend|handle|limits|x,y      → extend|A1|B2 (the point is optional, near the end to extend)
                 join|handles|tolerance        → join|A1,B2,C3
                 boundary|x,y|layer            → boundary|5,5|ROOMS
+                envelope|handle|height|windows|window_height|party|north|units|filename
+                                              → envelope|A1|2.7|WINDOWS|1.2|2,4
 
                 find_text and replace_text cover TEXT, MTEXT and block attributes in
                 model space and layouts, and ignore case by default. Run find_text
@@ -843,6 +849,15 @@ def register_entity_tools(mcp):
                 boundary draws a closed polyline along the visible lines around a point,
                 such as the walls of a room, even if they are longer than the room. It
                 needs no gaps: if there is one, it says where the loose ends are.
+
+                envelope measures the outer walls and windows of a floor, for the CE3X
+                energy certificate. "handle" is its closed outline and "windows" the
+                layer of the windows. Heights are in metres. "party" = numbers of the
+                sides that touch other buildings: run it first without them to see the
+                number and the ends of each side. "north" = angle of the north arrow, 90
+                (up) by default. "units" = mm, cm or m, if those of the drawing are
+                wrong: check floor_area_m2. The area of a wall includes its windows, as
+                CE3X asks. Never make up the U values: ask the user.
 
                 set_metadata stores custom data in the entity, saved with the drawing.
                 An empty value deletes the key. For several keys, use JSON:
