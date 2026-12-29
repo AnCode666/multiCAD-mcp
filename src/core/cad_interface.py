@@ -292,19 +292,20 @@ class CADInterface(ABC):
     @abstractmethod
     def draw_hatch(
         self,
-        boundary_points: List[Coordinate],
+        boundary: List[Coordinate] | str,
         pattern: str = "SOLID",
         scale: float = 1.0,
         angle: float = 0.0,
         color: str | int = "white",
         layer: str = "0",
+        _skip_refresh: bool = False,
     ) -> str:
         """
         Create a hatch (filled area) with pattern.
 
         Args:
-            boundary_points: Points defining the boundary
-            pattern: Hatch pattern name (SOLID, ANGLE, CROSS, etc.)
+            boundary: Points of the polygon to fill, or handle of a closed entity
+            pattern: Hatch pattern name (SOLID, ANSI31, etc.)
             scale: Pattern scale
             angle: Pattern angle in degrees
             color: Fill color
@@ -358,7 +359,7 @@ class CADInterface(ABC):
         Args:
             points: List of control points (minimum 2)
             closed: Whether the spline should be closed
-            degree: Degree of the spline (1-3, default 3 = cubic)
+            degree: Degree of the spline (only 3 = cubic)
             layer: Layer name
             color: Color name or index
             lineweight: Line weight value
@@ -633,6 +634,19 @@ class CADInterface(ABC):
         pass
 
     @abstractmethod
+    def purge_layers(self) -> Dict[str, Any]:
+        """
+        Delete every unused layer.
+
+        Returns:
+            Dict: "purged" names and "kept" names for each reason
+
+        Raises:
+            CADBusyError: If the CAD stays busy
+        """
+        pass
+
+    @abstractmethod
     def turn_layer_on(self, name: str) -> bool:
         """
         Turn on (make visible) a layer.
@@ -718,18 +732,26 @@ class CADInterface(ABC):
 
     @abstractmethod
     def save_drawing(
-        self, filepath: str = "", filename: str = "", format: str = "dwg"
-    ) -> bool:
+        self,
+        filepath: str = "",
+        filename: str = "",
+        format: str = "dwg",
+        paper: str = "A3",
+    ) -> Optional[str]:
         """
         Save the current drawing to a file.
 
         Args:
             filepath: Full path where to save (e.g., 'C:/drawings/myfile.dwg')
             filename: Just the filename (e.g., 'myfile.dwg'). Uses configured output directory
-            format: File format (dwg, dxf, etc.). Default: dwg
+            format: File format: dwg, dxf or pdf. Default: dwg
+            paper: Paper size for pdf, from A4 to A0
 
         Returns:
-            bool: True if successful
+            Path of the file written, or None if the save failed
+
+        Raises:
+            CADOperationError: If the format is unknown or the file was not written
 
         Note:
             - If both filepath and filename provided, filepath takes precedence
@@ -810,6 +832,26 @@ class CADInterface(ABC):
         pass
 
     @abstractmethod
+    def zoom_window(self, corner1: Coordinate, corner2: Coordinate) -> None:
+        """Zoom to the rectangle between two corners. Raises on failure."""
+        pass
+
+    @abstractmethod
+    def zoom_center(self, center: Coordinate, height: Optional[float] = None) -> None:
+        """Center the view on a point, with an optional view height. Raises on failure."""
+        pass
+
+    @abstractmethod
+    def set_view_preset(self, preset: str) -> None:
+        """Look at the model from a standard direction. Raises on failure."""
+        pass
+
+    @abstractmethod
+    def set_visual_style(self, style: str) -> None:
+        """Request a visual style. Raises if it cannot be sent."""
+        pass
+
+    @abstractmethod
     def refresh_view(self) -> bool:
         """
         Refresh/redraw the current view.
@@ -870,6 +912,245 @@ class CADInterface(ABC):
 
         Returns:
             bool: True if successful
+        """
+        pass
+
+    @abstractmethod
+    def audit_drawing(self) -> Dict[str, Any]:
+        """
+        Look for zero-length entities, duplicates and entities on layer 0.
+
+        Returns:
+            Dict: Number of entities checked and the handles found by each check
+
+        Raises:
+            CADBusyError: If the CAD stays busy
+        """
+        pass
+
+    @abstractmethod
+    def attach_xref(
+        self,
+        filepath: str,
+        insertion_point: Coordinate,
+        scale: float = 1.0,
+        rotation: float = 0.0,
+        name: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """
+        Attach a DWG file as an external reference.
+
+        Returns:
+            Dict: name, path and handle of the insertion
+        """
+        pass
+
+    @abstractmethod
+    def attach_image(
+        self,
+        filepath: str,
+        insertion_point: Coordinate,
+        width: float,
+        rotation: float = 0.0,
+    ) -> Dict[str, Any]:
+        """
+        Attach an image file, with its width in drawing units.
+
+        Returns:
+            Dict: path, handle, width and height
+        """
+        pass
+
+    @abstractmethod
+    def list_xrefs(self) -> List[Dict[str, Any]]:
+        """
+        Return the external references of the drawing.
+
+        Returns:
+            List: name, path, file_found and loaded of each one
+        """
+        pass
+
+    @abstractmethod
+    def reload_xref(self, name: str) -> Dict[str, Any]:
+        """
+        Read the file of an external reference again.
+
+        Returns:
+            Dict: Its state, as in list_xrefs
+        """
+        pass
+
+    @abstractmethod
+    def detach_xref(self, name: str) -> str:
+        """
+        Remove an external reference and all its insertions.
+
+        Returns:
+            str: Its name
+        """
+        pass
+
+    @abstractmethod
+    def measure_areas(
+        self, handles: Optional[List[str]] = None, layer: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """
+        Measure closed entities, given by handle or by their layer.
+
+        Args:
+            handles: Entities to measure
+            layer: Layer to measure instead
+
+        Returns:
+            Dict: units, metres (length of a unit), items and skipped
+        """
+        pass
+
+    @abstractmethod
+    def set_entity_metadata(
+        self, handles: List[str], values: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """
+        Add custom data to entities, saved in the drawing.
+
+        Args:
+            handles: Entities to change
+            values: Data to add. None or "" deletes a key
+
+        Returns:
+            Dict: metadata (handle -> data) and skipped (reason -> handles)
+        """
+        pass
+
+    @abstractmethod
+    def get_entity_metadata(self, handles: List[str]) -> Dict[str, Any]:
+        """
+        Return the custom data of some entities.
+
+        Args:
+            handles: Entities to read
+
+        Returns:
+            Dict: metadata (handle -> data) and skipped (reason -> handles)
+        """
+        pass
+
+    @abstractmethod
+    def find_text_entities(
+        self,
+        search_pattern: str,
+        layer: Optional[str] = None,
+        case_sensitive: bool = False,
+        use_regex: bool = False,
+        handles: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        """
+        Find text in TEXT, MTEXT and block attributes.
+
+        Args:
+            search_pattern: Text or regular expression to look for
+            layer: Only entities on this layer
+            case_sensitive: Whether upper and lower case must match
+            use_regex: Whether search_pattern is a regular expression
+            handles: Only these entities
+
+        Returns:
+            Dict: "matches" and "skipped" texts
+        """
+        pass
+
+    @abstractmethod
+    def replace_text_entities(
+        self,
+        search_pattern: str,
+        replacement: str,
+        layer: Optional[str] = None,
+        case_sensitive: bool = False,
+        use_regex: bool = False,
+        handles: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        """
+        Replace text in TEXT, MTEXT and block attributes.
+
+        Args:
+            search_pattern: Text or regular expression to look for
+            replacement: New text
+            layer: Only entities on this layer
+            case_sensitive: Whether upper and lower case must match
+            use_regex: Whether search_pattern is a regular expression
+            handles: Only these entities
+
+        Returns:
+            Dict: "matches" (changed) and "skipped" texts
+        """
+        pass
+
+    # ========== User Interaction ==========
+
+    @abstractmethod
+    def prompt_point(
+        self, prompt: str, base_point: Optional[Coordinate] = None, timeout: float = 60
+    ) -> Dict[str, Any]:
+        """
+        Ask the person at the CAD for a point.
+
+        Args:
+            prompt: Message shown in the CAD
+            base_point: Point to draw a rubber band line from
+            timeout: Seconds to wait before cancelling the request
+
+        Returns:
+            Dict: The answer, or why there is none
+        """
+        pass
+
+    @abstractmethod
+    def prompt_distance(
+        self, prompt: str, base_point: Optional[Coordinate] = None, timeout: float = 60
+    ) -> Dict[str, Any]:
+        """
+        Ask the person at the CAD for a distance.
+
+        Args:
+            prompt: Message shown in the CAD
+            base_point: Point to draw a rubber band line from
+            timeout: Seconds to wait before cancelling the request
+
+        Returns:
+            Dict: The answer, or why there is none
+        """
+        pass
+
+    @abstractmethod
+    def prompt_string(
+        self, prompt: str, timeout: float = 60
+    ) -> Dict[str, Any]:
+        """
+        Ask the person at the CAD for a text.
+
+        Args:
+            prompt: Message shown in the CAD
+            timeout: Seconds to wait before cancelling the request
+
+        Returns:
+            Dict: The answer, or why there is none
+        """
+        pass
+
+    @abstractmethod
+    def prompt_entity(
+        self, prompt: str, timeout: float = 60
+    ) -> Dict[str, Any]:
+        """
+        Ask the person at the CAD for an entity.
+
+        Args:
+            prompt: Message shown in the CAD
+            timeout: Seconds to wait before cancelling the request
+
+        Returns:
+            Dict: The answer, or why there is none
         """
         pass
 

@@ -6,11 +6,15 @@ Handles file operations (save, open, close, new, switch).
 
 import logging
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Optional
 
-from core import get_config
+from core import CADOperationError, get_config
 
 logger = logging.getLogger(__name__)
+
+_FORMATS = ("dwg", "dxf", "pdf")
+_SAVE_AS_DWG = 64  # AutoCAD 2018 DWG
+_SAVE_AS_DXF = 65  # AutoCAD 2018 DXF
 
 
 class FileMixin:
@@ -22,29 +26,42 @@ class FileMixin:
         def _get_document(self, operation: str = "operation") -> Any: ...
         def _get_application(self, operation: str = "operation") -> Any: ...
         def _validate_document(self) -> bool: ...
+        def _plot_pdf(self, document: Any, target: Path, paper: str) -> None: ...
         def resolve_export_path(
             self, filename: str, folder_type: str = "drawings"
         ) -> str: ...
 
     def save_drawing(
-        self, filepath: str = "", filename: str = "", format: str = "dwg"
-    ) -> bool:
+        self,
+        filepath: str = "",
+        filename: str = "",
+        format: str = "dwg",
+        paper: str = "A3",
+    ) -> Optional[str]:
         """Save drawing to file.
 
         Args:
             filepath: Full path to save file (e.g., 'C:/drawings/myfile.dwg')
             filename: Just the filename (e.g., 'myfile.dwg'). If provided without
                      filepath, uses configured output directory
-            format: File format (dwg, dxf, etc.). Default: dwg
+            format: File format: dwg, dxf or pdf. Default: dwg
+            paper: Paper size for pdf, from A4 to A0
 
         Returns:
-            bool: True if successful, False otherwise
+            Path of the file written, or None if the save failed
+
+        Raises:
+            CADOperationError: If the format is unknown or the file was not written
 
         Note:
             - If both filepath and filename provided, filepath takes precedence
             - If only filename provided, saved to config output directory
             - If neither provided, uses current document name
         """
+        format = format.lower()
+        if format not in _FORMATS:
+            known = ", ".join(_FORMATS)
+            raise CADOperationError("save", f"unknown format '{format}'. Use: {known}")
         try:
             document = self._get_document("save_drawing")
             config = get_config()
@@ -71,25 +88,38 @@ class FileMixin:
                     save_filename = f"drawing_{timestamp}.{format}"
 
             # ========== Ensure Correct File Extension ==========
-            # Only add extension if it's not already there
-            if not save_filename.lower().endswith(f".{format}"):
-                save_filename = f"{save_filename}.{format}"
+            suffix = Path(save_filename).suffix
+            if suffix.lower().lstrip(".") in _FORMATS:
+                save_filename = save_filename[: -len(suffix)]
+            save_filename = f"{save_filename}.{format}"
 
             # ========== Resolve Final Path ==========
             if filepath and Path(filepath).is_absolute() and getattr(config.output, "allow_arbitrary_paths", False):
-                final_path = Path(filepath)
+                final_path = Path(filepath).with_name(save_filename)
             else:
                 # Use centralized export path resolution for standard saves
                 final_path_str = self.resolve_export_path(save_filename, "drawings")
                 final_path = Path(final_path_str)
 
             # Save the drawing
-            document.SaveAs(str(final_path))
+            if format == "pdf":
+                self._plot_pdf(document, final_path, paper)
+            elif format == "dxf":
+                document.SaveAs(str(final_path), _SAVE_AS_DXF)
+            elif document.Name.lower().endswith(".dxf"):
+                # Without the type, BricsCAD writes 'plan.dwg.dxf'
+                document.SaveAs(str(final_path), _SAVE_AS_DWG)
+            else:
+                document.SaveAs(str(final_path))
+            if not final_path.exists():
+                raise CADOperationError("save", f"the CAD did not write {final_path}")
             logger.info(f"Saved drawing to {final_path}")
-            return True
+            return str(final_path)
+        except CADOperationError:
+            raise
         except Exception as e:
             logger.error(f"Failed to save drawing: {e}")
-            return False
+            return None
 
     def open_drawing(self, filepath: str) -> bool:
         """Open a drawing file in the CAD application via COM.

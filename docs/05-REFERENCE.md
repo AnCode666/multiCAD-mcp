@@ -2,17 +2,18 @@
 
 ## Summary
 
-**7 unified MCP tools** providing access to **56 CAD commands** via a shorthand dispatch format:
+**8 unified MCP tools** providing access to **60 CAD commands** via a shorthand dispatch format:
 
 | Unified Tool | Actions | Category |
 |--------------|---------|----------|
-| `manage_session` | connect, disconnect, status, zoom_extents, undo, redo, screenshot, export_view, check_running, open_dashboard, list_supported | Connection & Control |
-| `draw_entities` | line, circle, arc, rect, polyline, spline, text, dimension, leader, mleader, table | Drawing |
+| `manage_session` | connect, disconnect, status, zoom_extents, zoom_window, zoom_center, set_view_preset, set_visual_style, undo, redo, screenshot, export_view, check_running, open_dashboard, list_supported | Connection & Control |
+| `draw_entities` | line, circle, arc, rect, polyline, spline, text, dimension, leader, mleader, table, hatch | Drawing |
 | `manage_blocks` | list, info, insert, create, get_attrs, set_attrs | Blocks |
-| `manage_layers` | create, delete, rename, on, off, set_color, is_on, list, info | Layers |
+| `manage_layers` | create, delete, rename, on, off, set_color, is_on, list, info, purge | Layers |
 | `manage_files` | save, new, close, list, switch | Files |
-| `manage_entities` | select, move, rotate, scale, set_color, set_layer, set_color_bylayer, copy, paste, delete | Entities |
+| `manage_entities` | select, move, rotate, scale, set_color, set_layer, set_color_bylayer, copy, paste, delete, find_text, replace_text, audit | Entities |
 | `export_data` | scope=all/selected, format=json/excel | Export |
+| `prompt_user` | point, entity, distance, string | Ask the user |
 
 ---
 
@@ -44,14 +45,18 @@ JSON arrays are also accepted for backwards compatibility.
 Connection lifecycle, view control, and history.
 
 ```
-connect                          # auto-detect and connect
+connect                          # connect to the running CAD, or launch one
 disconnect                       # release COM connection
 status                           # current connection status
 check_running                    # detect CAD without launching
 list_supported                   # list available CAD types
-zoom_extents                     # fit view to all entities
+zoom_extents                     # fit view to all entities (short: ze)
+zoom_window|0,0|100,50           # zoom to a rectangle (short: zw)
+zoom_center|50,25|30             # center on a point; 30 = view height in units (short: zc)
+set_view_preset|sw_iso           # top, bottom, front, back, left, right, sw_iso, se_iso, ne_iso, nw_iso (short: view)
+set_visual_style|conceptual      # 2d, wireframe, hidden, realistic, conceptual, shaded, xray (short: style)
 undo                             # undo 1 action
-undo|{"count": 3}                # undo 3 actions (JSON format)
+undo|3                           # undo 3 actions
 redo                             # redo 1 action
 screenshot                       # capture window (includes UI chrome)
 export_view                      # render drawing internally (works obscured)
@@ -71,6 +76,7 @@ arc|center|radius|start_angle|end_angle       → arc|0,0|5|0|90
 rect|corner1|corner2|color                    → rect|0,0|20,15
 polyline|pts(;sep)|closed|color               → polyline|0,0;10,10;20,0|closed
 spline|pts(;sep)|closed|color                 → spline|0,0;5,10;10,0
+hatch|pts(;sep) or handle|pattern|scale|angle|color|layer → hatch|0,0;10,0;10,10|ANSI31|2|45
 text|pos|text|height|color                    → text|5,5|Hello World|2.5
 dimension|start|end|color                     → dimension|0,0|10,0
 leader|pts(;sep)|text|height|color|layer      → leader|0,0;10,10|My note|2.5|red
@@ -79,6 +85,8 @@ table|ins|rows|cols|row_h|col_w|title|headers|data → table|0,0|4|3|3|15|Precio
 ```
 
 **DEFAULTS:** `color=white`, `layer=0`
+
+**Hatches (aliases `sombreado`, `rayado`):** Give the points of the area, or the handle of an existing closed entity (`hatch|2F1|concrete`). With a handle, the hatch is linked to the entity and follows it when you edit it in the CAD. The pattern is `SOLID` by default, any name the CAD has (`ANSI31`, `AR-CONC`...), or a material in English or Spanish: concrete, brick, steel, sand, gravel, earth.
 
 **Leaders:** first point = arrowhead, last point = text attach. Use `~~` for multi-arrow.
 
@@ -98,9 +106,12 @@ set_color|name|color             → set_color|0|white
 is_on|name                       → is_on|walls
 list                             # list all layer names
 info                             # full layer details (color, locked, frozen)
+purge                            # delete all unused layers
 ```
 
 **DEFAULTS:** `color=white`, `lineweight=25`
+
+**`purge`:** the CAD decides which layers are unused. It keeps the current one and those used in model space, layouts or block definitions, and `kept` gives the reason. `0`, `Defpoints` and the layers of external references (`xref|layer`) are never deleted. One `undo` brings them all back.
 
 ---
 
@@ -113,9 +124,24 @@ insert|name|point|scale|rotation|layer|color  → insert|Door|10,20|1.5|90|walls
 create|name|handles|point|description         → create|MyBlock|A1,B2|0,0|Desc
 get_attrs|handle                              → get_attrs|A1B2C3
 set_attrs|handle|{"TAG": "value"}             → set_attrs|A1B2C3|{"POLOS": "4P"}
+attach|path|point|scale|rotation|name         → attach|C:/work/site.dwg|0,0
+attach_image|path|point|width|rotation        → attach_image|C:/work/photo.jpg|0,0|500
+xrefs                                         → xrefs
+reload|name                                   → reload|site
+detach|name                                   → detach|site
 ```
 
 **`include`:** `info` (default) | `references` | `both`
+
+**External references (xrefs):** `attach` links another DWG, which keeps its own file.
+
+- A relative path starts at the folder of the drawing, which must be saved. The full path is stored.
+- `name` is the name of the file by default. Attaching the same file again adds another insertion.
+- `xrefs` lists each reference with its `path`, and says if the file is found (`file_found`) and `loaded`.
+- `reload` reads the file again after it has changed. If the file is missing, it fails and changes nothing.
+- `detach` removes the reference and **all its insertions**.
+
+**`attach_image`:** `point` is the bottom left corner and `width` is in drawing units. The height keeps the proportions. World files are not read. An image is an entity: use its `handle` to move or delete it.
 
 ---
 
@@ -132,17 +158,52 @@ set_color_bylayer|handles    → set_color_bylayer|A1,B2
 copy|handles                 → copy|A1,B2
 paste|base_point             → paste|100,200
 delete|handles               → delete|A1,B2
+find_text|find|layer|case_sensitive|regex            → find_text|Hall|A-TEXT
+replace_text|find|replace|layer|case_sensitive|regex → replace_text|Hall|Lobby
+audit                                                # look for common mistakes
+area|handles                 → area|A1,B2 (or area|layer|ROOMS)
+set_metadata|handles|key|value → set_metadata|A1|fire|EI60
+get_metadata|handles         → get_metadata|A1
 ```
 
 **`by`:** `color` | `layer` | `type`
 **`handles`:** comma-separated entity handles (e.g. `A1B2,C3D4`)
+
+**`find_text` / `replace_text`:** cover TEXT, MTEXT and block attributes in model space and all layouts. Case is ignored by default.
+
+- MTEXT formatting is kept: only the visible text is searched.
+- `replace_text|Hall|` deletes the text. Leaving out the second `|` is an error.
+- Use JSON for texts with `|`, line breaks or outer spaces, or to limit it to some `handles`.
+- `skipped` lists the texts left as they were, with the reason: a locked layer, a field, a match with mixed formatting, or an error from the CAD.
+- Texts inside block definitions, dimensions, leaders and tables are not searched.
+
+**`audit`:** checks model space and all layouts, without changing anything. Only checks that found something are listed, with their `count` and up to 50 `handles`:
+
+- `zero_length`: lines, polylines and arcs without length.
+- `duplicates`: groups with the same type, layer and geometry. Lines, circles, arcs, polylines, points, texts and blocks are compared.
+- `layer_0`: entities on layer `0`.
+- `unreadable`: entities that the CAD could not read.
+
+**`area`:** area and perimeter of closed polylines, circles, ellipses, splines, regions and hatches, with the totals.
+
+- Values are in drawing units. `area_m2` is added if the drawing has units (`INSUNITS`). Check them: a drawing made in metres can be marked as millimetres.
+- A polyline that ends at its first point counts as closed. Open entities, and those without area, are listed in `skipped` and not added up.
+- `area|layer|ROOMS` measures model space and leaves out the hatches, which usually fill an outline that is already measured. Give their handles to measure them.
+- The CAD does not give the perimeter of ellipses, splines and hatches.
+- Up to 200 entities are listed. The totals include all of them.
+
+**`set_metadata` / `get_metadata`:** custom data saved inside the entity (XDATA of the application `MULTICAD_BIM`), up to about 15,000 characters.
+
+- `set_metadata` keeps the other keys. `set_metadata|A1|fire|` deletes one.
+- Use JSON for several keys, numbers or texts with `|`: `[{"action": "set_metadata", "handles": "A1,B2", "metadata": {"fire": "EI60", "u_value": 0.28}}]`.
+- A copy of the entity has the same metadata.
 
 ---
 
 ## manage_files
 
 ```
-save|path_or_filename|format  → save|/path/file.dwg
+save|path_or_filename|format|paper  → save|plan.pdf|pdf|A1
 save|filename                 → save|backup.dwg
 new                           # create new drawing
 close|save_changes            → close|true
@@ -150,7 +211,14 @@ list                          # list open drawings
 switch|drawing_name           → switch|floor_plan.dwg
 ```
 
-**`format`:** `dwg` (default) | `dxf` | `pdf`
+**`format`:** `dwg` | `dxf` | `pdf`. By default, the extension of the file, or `dwg`.
+
+**`paper`:** `A4` | `A3` (default) | `A2` | `A1` | `A0`, only for PDF.
+
+- The PDF has the active space or layout in its current view, scaled to fit the paper. It is not to scale. The page setup of the drawing does not change.
+- A model in a 3D view, as in the BIM template of BricsCAD, is plotted in 3D. Change to a plan view first if you need one.
+- It is written with the PDF plotter of the CAD (`DWG To PDF` or `Print As PDF`). Without one, `Microsoft Print to PDF` is used, which has fewer paper sizes.
+- Saving as DXF makes the open drawing that DXF file, as `SAVEAS` does in the CAD.
 
 ---
 
@@ -166,6 +234,23 @@ scope=selected, format=excel, filename=selection.xlsx
 ```
 
 **Excel columns:** `Handle`, `ObjectType`, `Layer`, `Color`, `Length`, `Area`, `Radius`, `Circumference`, `Name`
+
+---
+
+## prompt_user
+
+Asks the person at the CAD and waits for the answer. One request per call.
+
+```
+point|message|base_point     → point|Where does the door go?|0,0
+entity|message               → entity|Click the wall to edit
+distance|message|base_point  → distance|Room width
+string|message               → string|Room name
+```
+
+**`timeout`:** seconds to wait, from 15 to 600 (default 60). After that the request is cancelled in the CAD.
+
+Without an answer, `success` is `false` and the result has `cancelled` (Esc), `empty` (Enter without a value), `missed` (entity: click on an empty area) or `timed_out`. For an entity, AutoCAD reports Enter as `cancelled`.
 
 ---
 
