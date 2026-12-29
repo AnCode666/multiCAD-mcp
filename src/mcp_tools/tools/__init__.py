@@ -9,6 +9,7 @@ Contains all tool definitions organized by category:
 - entities: Unified entity operations (modify_entities, select_entities, copy_paste_entities)
 - blocks: Unified block management (manage_blocks, list_blocks, query_block)
 - export: Unified export (export_data)
+- interaction: Ask the person at the CAD (prompt_user)
 
 Legacy tools are preserved in ./legacy/ for reference.
 """
@@ -20,6 +21,7 @@ from .files import register_file_tools
 from .entities import register_entity_tools
 from .export import register_export_tools
 from .blocks import register_block_tools
+from .interaction import register_interaction_tools
 
 __all__ = [
     "register_session_tools",
@@ -29,4 +31,5 @@ __all__ = [
     "register_entity_tools",
     "register_export_tools",
     "register_block_tools",
+    "register_interaction_tools",
 ]

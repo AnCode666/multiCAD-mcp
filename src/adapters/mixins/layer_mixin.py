@@ -7,10 +7,13 @@ Handles all layer management operations.
 import logging
 from typing import List, Dict, Any, Optional, TYPE_CHECKING
 
-from core import LayerError, ColorError
+from adapters.com_busy import busy_timeouts
+from core import CADBusyError, LayerError, ColorError
 from mcp_tools.constants import COLOR_MAP
 
 logger = logging.getLogger(__name__)
+
+_NEVER_PURGED = ("0", "defpoints")
 
 
 class LayerMixin:
@@ -328,6 +331,43 @@ class LayerMixin:
         except Exception as e:
             logger.error(f"Failed to delete layer '{name}': {e}")
             return False
+
+    def purge_layers(self) -> Dict[str, Any]:
+        """Delete every layer that the CAD allows to delete, in a single undo step.
+
+        The CAD refuses to delete the current layer and those used in model space,
+        layouts or block definitions. ``0``, ``Defpoints`` and the layers of external
+        references are never deleted.
+
+        Returns:
+            Dictionary with ``purged`` (names) and ``kept`` (names for each reason).
+
+        Raises:
+            CADBusyError: If the CAD stays busy.
+        """
+        document = self._get_document("purge_layers")
+        busy_before = busy_timeouts()
+        purged: List[str] = []
+        kept: Dict[str, List[str]] = {}
+        document.StartUndoMark()
+        try:
+            for layer in list(document.Layers):
+                name = str(layer.Name)
+                if name.lower() in _NEVER_PURGED or "|" in name:  # "xref|layer"
+                    continue
+                try:
+                    layer.Delete()
+                    purged.append(name)
+                except Exception as e:
+                    if busy_timeouts() > busy_before:
+                        raise CADBusyError("purge_layers") from e
+                    details = getattr(e, "excepinfo", None)
+                    reason = (details and details[2]) or str(e)
+                    kept.setdefault(reason, []).append(name)
+        finally:
+            document.EndUndoMark()
+        logger.info(f"Purged {len(purged)} layers")
+        return {"purged": purged, "kept": kept}
 
     def turn_layer_on(self, name: str) -> bool:
         """Make a frozen layer visible by unfreezing it via COM.
