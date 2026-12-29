@@ -29,6 +29,7 @@ from mcp_tools.tools import (
     register_export_tools,
     register_block_tools,
     register_interaction_tools,
+    register_layout_tools,
 )
 from web.api import api_app, log_handler
 
@@ -60,6 +61,7 @@ def register_all_tools():
     - Block management
     - Export and data extraction
     - Questions to the person at the CAD
+    - Layouts
     """
     logger.info("Registering MCP tools...")
 
@@ -86,6 +88,9 @@ def register_all_tools():
 
     register_interaction_tools(mcp)
     logger.debug("  ✓ Interaction tools registered")
+
+    register_layout_tools(mcp)
+    logger.debug("  ✓ Layout tools registered")
 
     logger.info("All MCP tools registered successfully")
 

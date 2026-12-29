@@ -36,7 +36,7 @@ class FileMixin:
         filepath: str = "",
         filename: str = "",
         format: str = "dwg",
-        paper: str = "A3",
+        paper: str = "",
     ) -> Optional[str]:
         """Save drawing to file.
 
@@ -45,7 +45,8 @@ class FileMixin:
             filename: Just the filename (e.g., 'myfile.dwg'). If provided without
                      filepath, uses configured output directory
             format: File format: dwg, dxf or pdf. Default: dwg
-            paper: Paper size for pdf, from A4 to A0
+            paper: Paper size for pdf, from A4 to A0, to fit the drawing. By default, a
+                layout keeps its own at its real scale, and the model is fitted to A3
 
         Returns:
             Path of the file written, or None if the save failed

@@ -37,6 +37,7 @@ from .mixins import (
     AnnotationMixin,
     EditMixin,
     PathMixin,
+    LayoutMixin,
     com_session,
     SelectionSetManager,
     com_safe,
@@ -77,6 +78,7 @@ class AutoCADAdapter(
     AnnotationMixin,
     EditMixin,
     PathMixin,
+    LayoutMixin,
     CADInterface,
 ):
     """Adapter for controlling AutoCAD via COM interface.

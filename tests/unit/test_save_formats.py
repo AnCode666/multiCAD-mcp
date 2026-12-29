@@ -172,11 +172,11 @@ def test_unknown_format(cad):
 @pytest.mark.parametrize(
     "operation, expected",
     [
-        ("save|plan.pdf", ("pdf", "A3")),
+        ("save|plan.pdf", ("pdf", "")),
         ("save|plan|PDF|a1", ("PDF", "a1")),
-        ("save|plan.dxf", ("dxf", "A3")),
-        ("save|plan", ("dwg", "A3")),
-        ("save", ("dwg", "A3")),
+        ("save|plan.dxf", ("dxf", "")),
+        ("save|plan", ("dwg", "")),
+        ("save", ("dwg", "")),
     ],
 )
 @pytest.mark.asyncio

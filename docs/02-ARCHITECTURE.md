@@ -42,7 +42,7 @@
 
 ### 1. Server (`server.py`)
 
-Entry point that registers **8 unified MCP tools** via FastMCP. These tools act as dispatchers for **60 specific CAD commands**.
+Entry point that registers **9 unified MCP tools** via FastMCP. These tools act as dispatchers for **60 specific CAD commands**.
 
 ### 2. Tools (`mcp_tools/tools/`)
 
@@ -56,6 +56,7 @@ Entry point that registers **8 unified MCP tools** via FastMCP. These tools act 
 | entities.py | `manage_entities` | 13 | Select, move, rotate, scale, color, find and replace text, audit |
 | export.py | `export_data` | 4 | Data extraction & Excel |
 | interaction.py | `prompt_user` | 4 | Ask the person at the CAD |
+| layouts.py | `manage_layouts` | 6 | Sheets to plot |
 
 ### 3. Adapter (`adapters/`)
 
@@ -100,6 +101,8 @@ With a CAD, `DxfCopyMixin` uses this adapter too: the CAD writes a temporary DXF
 `EditMixin` never types commands such as `_FILLET`: their options depend on the language of the CAD, and can leave it waiting for an answer. `fillet` and `chamfer` use the geometry of `corners.py` with and without a CAD. `offset` uses the one of the CAD, or `offsetting.py` on DXF files.
 
 `PathMixin` does the same with `trim`, `extend`, `join` (`trimming.py`) and `boundary` (`tracing.py`, on the DXF copy).
+
+`SheetMixin` creates the sheets of the layouts for all the adapters, with the design in `sheets.py`. `LayoutMixin` and `DxfLayoutMixin` only say how to draw on them.
 
 ### 4. AdapterRegistry (`adapter_manager.py`)
 

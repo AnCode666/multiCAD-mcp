@@ -675,6 +675,78 @@ def parse_file_op_shorthand(line: str) -> Dict[str, Any]:
     return autocorrect_spec(spec, "file_op")
 
 
+# ========== Layout Operations Parser ==========
+
+LAYOUT_OP_FIELDS: Dict[str, FieldList] = {
+    "list": [],
+    "create": [
+        ("name", True, None),
+        ("paper", False, "A3"),
+        ("orientation", False, "landscape"),
+        ("scale", False, "1:50"),
+        ("title", False, None),
+        ("author", False, None),
+        ("date", False, None),
+        ("sheet_number", False, None),
+        ("center", False, None),
+        ("unit", False, None),
+    ],
+    "activate": [("name", True, None)],
+    "delete": [("name", True, None)],
+    "viewport": [
+        ("name", True, None),
+        ("rect", True, None),
+        ("scale", False, "1:50"),
+        ("center", False, None),
+        ("unit", False, None),
+    ],
+    "titleblock": [
+        ("name", True, None),
+        ("title", True, None),
+        ("author", False, None),
+        ("scale", False, None),
+        ("sheet_number", False, None),
+        ("date", False, None),
+    ],
+}
+
+
+def parse_layout_op_shorthand(line: str) -> Dict[str, Any]:
+    """
+    Parse a layout operation shorthand line.
+
+    Args:
+        line: Shorthand like "create|Plan_01|A3|landscape|1:50|GROUND FLOOR"
+
+    Returns:
+        Dictionary with action and fields
+    """
+    action, *values = [part.strip() for part in line.split("|")]
+    spec: Dict[str, Any] = {"action": action.lower()}
+    for i, (field, _, default) in enumerate(LAYOUT_OP_FIELDS.get(action.lower(), [])):
+        value = (values[i] if i < len(values) else "") or default
+        if value is not None:
+            spec[field] = value
+    return spec
+
+
+def parse_layout_ops_input(input_str: str) -> List[Dict[str, Any]]:
+    """
+    Parse layout operations from shorthand or JSON.
+
+    Args:
+        input_str: Shorthand or JSON input
+
+    Returns:
+        List of operation specifications
+    """
+    input_str = input_str.strip()
+    if input_str.startswith(("[", "{")):
+        data = json.loads(input_str)
+        return data if isinstance(data, list) else [data]
+    return [parse_layout_op_shorthand(line) for line in _split_entries(input_str)]
+
+
 # ========== Main Parser Functions ==========
 
 

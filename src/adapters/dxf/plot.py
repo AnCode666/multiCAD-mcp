@@ -2,24 +2,21 @@
 
 import zlib
 from pathlib import Path
-from typing import Any, Iterable, List, Tuple
+from typing import Any, Iterable, List, Optional, Tuple
 
 from ezdxf.addons.drawing import Frontend, RenderContext, layout, recorder
 from ezdxf.addons.drawing.backend import BackendInterface
 from ezdxf.addons.drawing.config import BackgroundPolicy, Configuration
 from ezdxf.addons.drawing.svg import SVGBackend
 from ezdxf.document import Drawing
+from ezdxf.layouts import Layout, Paperspace
+from ezdxf.math import Matrix44
 from ezdxf.path import Command
 
+from adapters.dxf.layouts import read_sheet
+from adapters.sheets import PAPER_MM
 from core import CADOperationError
 
-_PAPER_MM = {  # Landscape
-    "A4": (297, 210),
-    "A3": (420, 297),
-    "A2": (594, 420),
-    "A1": (841, 594),
-    "A0": (1189, 841),
-}
 _MARGIN_MM = 10
 _POINTS_PER_MM = 72 / 25.4
 _CONFIGURATION = Configuration(background_policy=BackgroundPolicy.WHITE)
@@ -29,10 +26,13 @@ def record(
     drawing: Drawing,
     backend: BackendInterface,
     configuration: Configuration = _CONFIGURATION,
+    space: Optional[Layout] = None,
 ) -> None:
-    """Send model space to a backend."""
+    """Send a layout, or model space by default, to a backend."""
     context = RenderContext(drawing)
-    Frontend(context, backend, config=configuration).draw_layout(drawing.modelspace())
+    Frontend(context, backend, config=configuration).draw_layout(
+        space or drawing.modelspace()
+    )
 
 
 def write_svg(drawing: Drawing, path: Path) -> None:
@@ -43,19 +43,41 @@ def write_svg(drawing: Drawing, path: Path) -> None:
     path.write_text(backend.get_string(page), encoding="utf-8")
 
 
-def write_pdf(drawing: Drawing, path: Path, paper: str) -> None:
-    """Write model space as a vector PDF, scaled to fit a paper size.
+def write_sheet(drawing: Drawing, path: Path, layout: Paperspace) -> None:
+    """Write a layout as a vector PDF, with its own paper size and at its real scale.
+
+    Raises:
+        ValueError: If its page setup is not in millimetres.
+    """
+    sheet = read_sheet(layout)
+    recording = recorder.Recorder()
+    record(drawing, recording, space=layout)
+    player = recording.player()
+    scale = _POINTS_PER_MM
+    player.transform(
+        Matrix44.translate(-sheet.left, -sheet.bottom, 0)
+        @ Matrix44.scale(scale, scale, 1)
+    )
+    pdf = _PdfPage()
+    player.replay(pdf)
+    path.write_bytes(pdf.document(sheet.width * scale, sheet.height * scale))
+
+
+def write_pdf(
+    drawing: Drawing, path: Path, paper: str, space: Optional[Layout] = None
+) -> None:
+    """Write a layout, or model space, as a vector PDF, scaled to fit a paper size.
 
     Raises:
         CADOperationError: If there is nothing to draw.
     """
     recording = recorder.Recorder()
-    record(drawing, recording)
+    record(drawing, recording, space=space)
     player = recording.player()
     box = player.bbox()
     if not box.has_data:
         raise CADOperationError("save", "the drawing is empty")
-    width, height = _PAPER_MM[paper]
+    width, height = PAPER_MM[paper]
     if box.size.y > box.size.x:
         width, height = height, width
     page = layout.Page(width, height, margins=layout.Margins.all(_MARGIN_MM))

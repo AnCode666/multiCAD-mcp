@@ -27,6 +27,7 @@ from .inspection_mixin import InspectionMixin
 from .annotation_mixin import AnnotationMixin
 from .edit_mixin import EditMixin
 from .path_mixin import PathMixin
+from .layout_mixin import LayoutMixin
 
 
 @runtime_checkable
@@ -126,6 +127,7 @@ __all__ = [
     "AnnotationMixin",
     "EditMixin",
     "PathMixin",
+    "LayoutMixin",
     # Helper classes and functions
     "com_session",
     "SelectionSetManager",

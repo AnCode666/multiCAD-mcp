@@ -15,6 +15,7 @@ from adapters.dxf import (
     DxfGeometryMixin,
     DxfInspectionMixin,
     DxfLayerMixin,
+    DxfLayoutMixin,
     DxfPathMixin,
 )
 from adapters.dxf.base import DxfDocument, unavailable
@@ -34,6 +35,7 @@ def _one_at_a_time(method: Callable[..., Any]) -> Callable[..., Any]:
 class EzdxfAdapter(
     DxfPathMixin,  # With the ones for edits, annotations, drawing and data
     DxfLayerMixin,
+    DxfLayoutMixin,
     DxfFileMixin,
     DxfEntityMixin,
     DxfBlockMixin,
