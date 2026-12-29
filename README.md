@@ -73,7 +73,7 @@ Replace `C:\path\to\multiCAD-mcp` with your actual installation path.
 
 ### Direct Tool Calls
 
-multiCAD-mcp provides **8 unified MCP tools** that provide access to **56 different CAD commands**. This architecture is designed for high efficiency, allowing multiple operations to be dispatched in single calls, reducing API overhead by up to 70%.
+multiCAD-mcp provides **9 unified MCP tools** that provide access to **56 different CAD commands**. This architecture is designed for high efficiency, allowing multiple operations to be dispatched in single calls, reducing API overhead by up to 70%.
 
 - **Drawing & Shapes**: Lines, circles, arcs, rectangles, polylines, splines, hatches, and tables.
 - **Block Management**: Create blocks (from entities or selection), insert (batch/single), list, and audit.
@@ -82,6 +82,7 @@ multiCAD-mcp provides **8 unified MCP tools** that provide access to **56 differ
 - **Property Management**: Change color/layer (batch/single) and set color ByLayer.
 - **Data & Export**: Extract data (JSON), export to Excel (total or selected), and entity debug.
 - **View & Navigation**: Zoom extents, fit view, and undo/redo operations.
+- **Sheets**: Layouts with frame, title block and the drawing at a scale, plotted to PDF at their real size.
 - **Files & Session**: Save (DWG/DXF/PDF), new/close drawings, and multi-drawing switching.
 - **Connection & Control**: Connection lifecycle, diagnostics, and natural language fallback.
 

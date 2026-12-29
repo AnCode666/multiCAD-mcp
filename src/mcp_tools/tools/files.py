@@ -52,7 +52,7 @@ def _save(spec: Dict[str, Any]) -> Dict[str, Any]:
         filepath=filepath,
         filename=filename,
         format=fmt,
-        paper=spec.get("paper") or "A3",
+        paper=spec.get("paper") or "",
     )
 
     if saved_path:
@@ -242,8 +242,9 @@ def register_file_tools(mcp):
 
                 "format" = "dwg", "dxf", "pdf" (default: the extension, or "dwg".
                 Without a CAD application, "dxf", and DWG files cannot be used)
-                "paper" = "A4", "A3" (default), "A2", "A1", "A0", only for PDF. The active
-                space or layout is scaled to fit it.
+                "paper" = "A4", "A3", "A2", "A1", "A0", only for PDF: the drawing is scaled
+                to fit it. Without it, an active layout is plotted on its own sheet at its
+                real scale, and the model is fitted to A3.
                 "save_changes" = true/false (default: false)
 
                 Example:

@@ -738,7 +738,7 @@ class CADInterface(ABC):
         filepath: str = "",
         filename: str = "",
         format: str = "dwg",
-        paper: str = "A3",
+        paper: str = "",
     ) -> Optional[str]:
         """
         Save the current drawing to a file.
@@ -747,7 +747,8 @@ class CADInterface(ABC):
             filepath: Full path where to save (e.g., 'C:/drawings/myfile.dwg')
             filename: Just the filename (e.g., 'myfile.dwg'). Uses configured output directory
             format: File format: dwg, dxf or pdf. Default: dwg
-            paper: Paper size for pdf, from A4 to A0
+            paper: Paper size for pdf, from A4 to A0, to fit the drawing. By default, a
+                layout keeps its own at its real scale, and the model is fitted to A3
 
         Returns:
             Path of the file written, or None if the save failed
@@ -1609,6 +1610,54 @@ class CADInterface(ABC):
         Returns:
             bool: True if successful
         """
+        pass
+
+    # ========== Layouts ==========
+
+    @abstractmethod
+    def list_layouts(self) -> List[Dict[str, Any]]:
+        """Return the layouts, with ``name``, ``active`` and ``model``."""
+        pass
+
+    @abstractmethod
+    def activate_layout(self, name: str) -> None:
+        """Go to a layout, or to the model with "Model"."""
+        pass
+
+    @abstractmethod
+    def delete_layout(self, name: str) -> None:
+        """Delete a layout with everything on it."""
+        pass
+
+    @abstractmethod
+    def create_layout(
+        self,
+        name: str,
+        paper: str = "A3",
+        orientation: str = "landscape",
+        scale: str = "1:50",
+        title: Optional[Dict[str, str]] = None,
+        center: Optional[Tuple[float, float]] = None,
+        unit: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Create a sheet with a frame, a title block and the drawing at a scale."""
+        pass
+
+    @abstractmethod
+    def add_viewport(
+        self,
+        name: str,
+        rect: Any,
+        scale: str = "1:50",
+        center: Optional[Tuple[float, float]] = None,
+        unit: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Show the model in a rectangle of a layout, at a scale."""
+        pass
+
+    @abstractmethod
+    def add_titleblock(self, name: str, fields: Dict[str, str]) -> None:
+        """Draw the title block of a layout."""
         pass
 
     # ========== Utility Methods ==========

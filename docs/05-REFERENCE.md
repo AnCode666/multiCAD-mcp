@@ -2,7 +2,7 @@
 
 ## Summary
 
-**8 unified MCP tools** providing access to **60 CAD commands** via a shorthand dispatch format:
+**9 unified MCP tools** providing access to **60 CAD commands** via a shorthand dispatch format:
 
 | Unified Tool | Actions | Category |
 |--------------|---------|----------|
@@ -14,6 +14,7 @@
 | `manage_entities` | select, move, rotate, scale, set_color, set_layer, set_color_bylayer, copy, paste, delete, find_text, replace_text, audit, area, set_metadata, get_metadata, at, intersections, snap, label, dimension_outline, offset, fillet, chamfer, explode, matchprop, trim, extend, join, boundary | Entities |
 | `export_data` | scope=all/selected, format=json/excel | Export |
 | `prompt_user` | point, entity, distance, string | Ask the user |
+| `manage_layouts` | create, list, activate, delete, viewport, titleblock | Sheets to plot |
 
 ---
 
@@ -296,9 +297,11 @@ switch|drawing_name           → switch|floor_plan.dwg
 
 **`format`:** `dwg` | `dxf` | `pdf`. By default, the extension of the file, or `dwg`.
 
-**`paper`:** `A4` | `A3` (default) | `A2` | `A1` | `A0`, only for PDF.
+**`paper`:** `A4` | `A3` | `A2` | `A1` | `A0`, only for PDF.
 
-- The PDF has the active space or layout in its current view, scaled to fit the paper. It is not to scale. The page setup of the drawing does not change.
+- With `paper`, the PDF has the active space or layout in its current view, scaled to fit it. It is not to scale.
+- Without it, an active layout is plotted on its own sheet **at its real scale**, and the model is fitted to A3. If the sheet of the layout is not A4 to A0 in millimetres, it is an error that asks for the paper.
+- The page setup of the drawing does not change.
 - A model in a 3D view, as in the BIM template of BricsCAD, is plotted in 3D. Change to a plan view first if you need one.
 - It is written with the PDF plotter of the CAD (`DWG To PDF` or `Print As PDF`). Without one, `Microsoft Print to PDF` is used, which has fewer paper sizes.
 - `open` accepts DWG and DXF files. If the file is already open, it becomes the active drawing.
@@ -338,6 +341,33 @@ Without an answer, `success` is `false` and the result has `cancelled` (Esc), `e
 
 ---
 
+## manage_layouts
+
+```
+create|name|paper|orientation|scale|title|author|date|sheet_number|center|unit
+                              → create|Plan_01|A3|landscape|1:50|GROUND FLOOR|J. M. Caamaño
+list                          → list
+activate|name                 → activate|Plan_01 (or activate|Model)
+delete|name                   → delete|Plan_01
+viewport|name|rect|scale|center|unit → viewport|Plan_01|80,200,100,70|1:20|5,3
+titleblock|name|title|author|scale|sheet_number|date → titleblock|Plan_01|GROUND FLOOR
+```
+
+**`create`:** makes a layout with a frame, the drawing at that scale and, if there is a title or an author, a title block. The layout becomes the active one, so `save|plan.pdf` in `manage_files` plots it at its real scale.
+
+- `paper`: `A4` | `A3` (default) | `A2` | `A1` | `A0`. `orientation`: `landscape` (default) | `portrait`.
+- `scale`: `1:50` by default. If the drawing does not fit, the `warning` says at which scale it would.
+- `center`: the point of the model in the middle. By default, the center of the drawing.
+- `unit`: `mm` | `cm` | `m` | `in` | `ft`. By default, the one of the drawing. Use it if the drawing says millimetres but was drawn in metres, or if it has no units.
+
+**`viewport`:** adds another view, such as a detail. `rect` is `x,y,width,height` by its center, in millimetres from the lower left corner of the sheet.
+
+- The frame and the title block are on the layer `SHEET`. The viewports are on `VIEWPORTS`, that is not plotted, and their scale is locked. Both layers are created if needed.
+- With a CAD, it needs its PDF plotter (`DWG To PDF` or `Print As PDF`), which has the paper sizes.
+- Each operation is a single undo step. If it fails, there is no layout left halfway.
+
+---
+
 ## DXF files without a CAD
 
 Start the server with `--cad dxf` to work on DXF files with no CAD application. All the tools and the web dashboard work as with one, and any CAD can open the files.
@@ -352,7 +382,7 @@ save|plan.pdf|pdf|A1
 - DWG files cannot be opened or saved. Save them as DXF in the CAD first.
 - These need a CAD, and fail saying so: `undo`, `redo`, `screenshot`, `set_view_preset`, `set_visual_style`, `reload`, the area of regions and `prompt_user`.
 - `zoom_extents`, `zoom_window` and `zoom_center` set the view that a CAD shows when it opens the file.
-- `export_view` writes an SVG file. The PDF always has model space, fitted to the paper. Images and the content of external references are not drawn.
+- `export_view` writes an SVG file. It always has model space, and the PDF has the active layout or model space. Images and the content of external references are not drawn.
 - The area that `label` writes is a plain text: it does not change with the outline. Hatches do not follow their boundary either.
 - `draw_entities` draws tables as a block of lines and texts.
 - `offset` does not work on polylines with sides of different width, and `explode` only works on blocks and polylines.

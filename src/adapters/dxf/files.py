@@ -8,10 +8,11 @@ import ezdxf
 from ezdxf import zoom
 
 from adapters.dxf.base import DxfBase, DxfDocument, unavailable
-from adapters.dxf.plot import write_pdf, write_svg
+from adapters.dxf.layouts import active_layout
+from adapters.dxf.plot import write_pdf, write_sheet, write_svg
 from adapters.dxf.web_plan import build_plan
 from adapters.mixins.file_mixin import FileMixin
-from adapters.mixins.plot_mixin import PAPER_SIZES
+from adapters.mixins.plot_mixin import DEFAULT_PAPER, PAPER_SIZES
 from core import CADInterface, CADOperationError, Coordinate
 
 logger = logging.getLogger(__name__)
@@ -70,7 +71,7 @@ class DxfFileMixin(DxfBase, FileMixin):
         filepath: str = "",
         filename: str = "",
         format: str = "dxf",
-        paper: str = "A3",
+        paper: str = "",
     ) -> Optional[str]:
         """Save the drawing as DXF or PDF, in the same folder as with a CAD.
 
@@ -82,10 +83,18 @@ class DxfFileMixin(DxfBase, FileMixin):
         return super().save_drawing(filepath, filename, format, paper)
 
     def _plot_pdf(self, document: Any, target: Path, paper: str) -> None:
+        layout = active_layout(document.drawing)
+        if layout is not None and not paper:
+            try:
+                write_sheet(document.drawing, target, layout)
+            except ValueError as e:
+                raise CADOperationError("save", f"{e}. Say the paper to fit it") from e
+            return
+        paper = paper or DEFAULT_PAPER
         if paper.upper() not in PAPER_SIZES:
             known = ", ".join(PAPER_SIZES)
             raise CADOperationError("save", f"unknown paper '{paper}'. Use: {known}")
-        write_pdf(document.drawing, target, paper.upper())
+        write_pdf(document.drawing, target, paper.upper(), layout)
 
     def get_open_drawings(self) -> list:
         """Return the names of the open drawings."""
