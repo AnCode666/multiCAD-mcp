@@ -1109,6 +1109,60 @@ class CADInterface(ABC):
         pass
 
     @abstractmethod
+    def trim_entity(
+        self, handle: str, limits: List[str], x: float, y: float
+    ) -> List[str]:
+        """
+        Remove the part of an entity at a point, up to the limits at both sides.
+
+        Returns:
+            List[str]: Handles of what is left, one or two entities
+        """
+        pass
+
+    @abstractmethod
+    def extend_entity(
+        self,
+        handle: str,
+        limits: List[str],
+        near: Optional[Tuple[float, float]] = None,
+    ) -> str:
+        """
+        Extend an end of an entity up to the first limit that it finds.
+
+        Args:
+            handle: Line, arc or open polyline to extend
+            limits: Handles of the entities to reach
+            near: Point near the end to extend, by default the closest to the limits
+
+        Returns:
+            str: Handle of the entity
+        """
+        pass
+
+    @abstractmethod
+    def join_entities(self, handles: List[str], tolerance: float) -> Dict[str, Any]:
+        """
+        Join lines, arcs and open polylines into a single polyline.
+
+        Returns:
+            Dict: handle and closed
+        """
+        pass
+
+    @abstractmethod
+    def draw_boundary(
+        self, x: float, y: float, layer: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """
+        Draw a closed polyline along the lines around a point of model space.
+
+        Returns:
+            Dict: handle, area and loose_ends
+        """
+        pass
+
+    @abstractmethod
     def label_outlines(
         self,
         handles: List[str],

@@ -33,27 +33,27 @@ _TEXT_STYLE = ("StyleName", "Rotation", "ObliqueAngle", "ScaleFactor")
 _LEFT_ALIGNED = 0
 
 
-def _point(point: Tuple[float, ...]) -> Any:
+def com_point(point: Tuple[float, ...]) -> Any:
     kind = pythoncom.VT_ARRAY | pythoncom.VT_R8
     return win32com.client.VARIANT(kind, [float(value) for value in point])
 
 
-def _copy_style(source: Any, target: Any) -> None:
+def copy_style(source: Any, target: Any) -> None:
     for name in _STYLE:
         setattr(target, name, getattr(source, name))
 
 
-def _locked_layers(document: Any) -> Set[str]:
+def locked_layers(document: Any) -> Set[str]:
     return {item.Name.lower() for item in document.Layers if item.Lock}
 
 
-def _check_unlocked(entity: Any, locked: Set[str]) -> None:
+def check_unlocked(entity: Any, locked: Set[str]) -> None:
     """Fail on locked layers, because BricsCAD would change them anyway."""
     if entity.Layer.lower() in locked:
         raise ValueError("its layer is locked")
 
 
-def _space_of(document: Any, entity: Any) -> Any:
+def space_of(document: Any, entity: Any) -> Any:
     """Return the block that holds an entity. BricsCAD cannot find it by its id."""
     owner = entity.OwnerID
     if document.ModelSpace.ObjectID == owner:
@@ -61,24 +61,24 @@ def _space_of(document: Any, entity: Any) -> Any:
     return next(block for block in document.Blocks if block.ObjectID == owner)
 
 
-def _is_mirrored(entity: Any) -> bool:
+def is_mirrored(entity: Any) -> bool:
     if abs(entity.Normal[2]) < 1 - 1e-6:
         raise ValueError("it is in a tilted plane")
     return bool(entity.Normal[2] < 0)
 
 
-def _read_path(entity: Any) -> Tuple[List[Piece], bool]:
+def read_path(entity: Any) -> Tuple[List[Piece], bool]:
     """Return the sides of an entity, and whether it has an inside."""
     kind = entity.ObjectName
     if kind == "AcDbLine":
         return [Piece(tuple(entity.StartPoint), tuple(entity.EndPoint))], False
     if kind == "AcDbCircle":
-        _is_mirrored(entity)
+        is_mirrored(entity)
         return arc_pieces(tuple(entity.Center), entity.Radius, 0.0, math.tau), True
     if kind == "AcDbArc":
         x, y, z = entity.Center
         # Both ends are in world coordinates, but a mirrored arc turns clockwise
-        first = entity.EndPoint if _is_mirrored(entity) else entity.StartPoint
+        first = entity.EndPoint if is_mirrored(entity) else entity.StartPoint
         start = math.atan2(first[1] - y, first[0] - x)
         return arc_pieces((x, y, z), entity.Radius, start, entity.TotalAngle), True
     size = COORDINATES_PER_VERTEX.get(kind)
@@ -88,18 +88,18 @@ def _read_path(entity: Any) -> Tuple[List[Piece], bool]:
     points = [(x, y, entity.Elevation) for x, y in zip(values[::size], values[1::size])]
     bulges = [entity.GetBulge(index) for index in range(len(points))]
     pieces = polyline_pieces(points, bulges, bool(entity.Closed))
-    if _is_mirrored(entity):
+    if is_mirrored(entity):
         pieces = [mirrored(piece) for piece in pieces]
     return pieces, is_closed(entity, kind)
 
 
 def _offset(entity: Any, distance: float, wanted: Wanted) -> List[Any]:
-    pieces, has_inside = _read_path(entity)
+    pieces, has_inside = read_path(entity)
     side = choose_side(pieces, wanted, has_inside)
     # A positive distance is at the left of a line, but at the right of the others
     is_line = entity.ObjectName == "AcDbLine"
     if not is_line and not (
-        entity.ObjectName in COORDINATES_PER_VERTEX and _is_mirrored(entity)
+        entity.ObjectName in COORDINATES_PER_VERTEX and is_mirrored(entity)
     ):
         side = -side
     try:
@@ -114,14 +114,14 @@ def _offset(entity: Any, distance: float, wanted: Wanted) -> List[Any]:
 def _add_text(space: Any, attribute: Any) -> Any:
     """Write the value of an attribute of a block as a text."""
     text = space.AddText(
-        attribute.TextString, _point(attribute.InsertionPoint), attribute.Height
+        attribute.TextString, com_point(attribute.InsertionPoint), attribute.Height
     )
     for name in _TEXT_STYLE:
         setattr(text, name, getattr(attribute, name))
     if attribute.Alignment != _LEFT_ALIGNED:
         text.Alignment = attribute.Alignment
-        text.TextAlignmentPoint = _point(attribute.TextAlignmentPoint)
-    _copy_style(attribute, text)
+        text.TextAlignmentPoint = com_point(attribute.TextAlignmentPoint)
+    copy_style(attribute, text)
     return text
 
 
@@ -135,7 +135,7 @@ def _explode(document: Any, entity: Any) -> List[str]:
     attributes = list(entity.GetAttributes()) if is_block else []
     if any(attribute.MTextAttribute for attribute in attributes):
         raise ValueError("it has multiline attributes")
-    space = _space_of(document, entity)
+    space = space_of(document, entity)
     count = space.Count
     # It keeps the original. AutoCAD does not return the parts of a block with a
     # different scale in each axis, but it draws them
@@ -198,7 +198,7 @@ class EditMixin:
             return [str(item.Handle) for item in _offset(entity, distance, side)]
 
         found = self._edit_each("offset", [handle], offset)
-        return _only(found, "offset")
+        return only_result(found, "offset")
 
     def connect_lines(
         self,
@@ -232,14 +232,16 @@ class EditMixin:
             if not others or others[0].Handle == line.Handle:
                 raise ValueError("it needs two different lines")
             other = others[0]
-            _check_unlocked(other, _locked_layers(document))
+            check_unlocked(other, locked_layers(document))
             if {line.ObjectName, other.ObjectName} != {"AcDbLine"}:
                 raise ValueError("both must be lines")
             if line.OwnerID != other.OwnerID:
                 raise ValueError("the lines are not in the same space")
             return _connect(document, line, other, radius, distances)
 
-        return _only(self._edit_each(operation, [line.Handle], connect), operation)
+        return only_result(
+            self._edit_each(operation, [line.Handle], connect), operation
+        )
 
     def explode_entities(self, handles: List[str]) -> Dict[str, Any]:
         """Replace blocks and polylines by their parts.
@@ -307,10 +309,10 @@ class EditMixin:
     ) -> Dict[str, Any]:
         """Change some entities as a single undo step."""
         document = self._get_document(operation)
-        locked = _locked_layers(document)
+        locked = locked_layers(document)
 
         def edit(entity: Any) -> Any:
-            _check_unlocked(entity, locked)
+            check_unlocked(entity, locked)
             return action(entity)
 
         document.StartUndoMark()
@@ -320,7 +322,7 @@ class EditMixin:
             document.EndUndoMark()
 
 
-def _only(found: Dict[str, Any], operation: str) -> Any:
+def only_result(found: Dict[str, Any], operation: str) -> Any:
     """Return the result of the only entity, or raise why there is none."""
     if found["skipped"]:
         ((reason, handles),) = found["skipped"].items()
@@ -335,31 +337,31 @@ def _connect(
     radius: float,
     distances: Optional[Tuple[float, float]],
 ) -> Optional[str]:
-    lines = [(first, _read_path(first)[0][0]), (second, _read_path(second)[0][0])]
+    lines = [(first, read_path(first)[0][0]), (second, read_path(second)[0][0])]
     corner = cut_corner(lines[0][1], lines[1][1], radius, distances)
     created = None
     try:
         if corner.connector:
-            space = _space_of(document, first)
+            space = space_of(document, first)
             created = _add_piece(space, corner.connector)
-            _copy_style(first, created)
-        _set_ends(first, corner.first)
-        _set_ends(second, corner.second)
+            copy_style(first, created)
+        set_ends(first, corner.first)
+        set_ends(second, corner.second)
         return str(created.Handle) if created else None
     except Exception:
         if created:
             created.Delete()
         for line, piece in lines:
-            _set_ends(line, piece)
+            set_ends(line, piece)
         raise
 
 
-def _set_ends(line: Any, piece: Piece) -> None:
-    line.StartPoint, line.EndPoint = _point(piece.start), _point(piece.end)
+def set_ends(line: Any, piece: Piece) -> None:
+    line.StartPoint, line.EndPoint = com_point(piece.start), com_point(piece.end)
 
 
 def _add_piece(space: Any, piece: Piece) -> Any:
     if not piece.bulge:
-        return space.AddLine(_point(piece.start), _point(piece.end))
+        return space.AddLine(com_point(piece.start), com_point(piece.end))
     center, radius, start, end = arc_of(piece)
-    return space.AddArc(_point(center), radius, start, end)
+    return space.AddArc(com_point(center), radius, start, end)

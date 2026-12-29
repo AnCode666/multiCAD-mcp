@@ -99,6 +99,8 @@ With a CAD, `DxfCopyMixin` uses this adapter too: the CAD writes a temporary DXF
 
 `EditMixin` never types commands such as `_FILLET`: their options depend on the language of the CAD, and can leave it waiting for an answer. `fillet` and `chamfer` use the geometry of `corners.py` with and without a CAD. `offset` uses the one of the CAD, or `offsetting.py` on DXF files.
 
+`PathMixin` does the same with `trim`, `extend`, `join` (`trimming.py`) and `boundary` (`tracing.py`, on the DXF copy).
+
 ### 4. AdapterRegistry (`adapter_manager.py`)
 
 Singleton class that encapsulates adapter state:

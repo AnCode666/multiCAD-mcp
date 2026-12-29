@@ -26,7 +26,7 @@ _MIRRORED = (0, 0, -1)
 _CURVE_FLAGS = 2 | 4  # Polylines drawn as a curve
 
 
-def _style(entity: Any) -> Dict[str, Any]:
+def style_of(entity: Any) -> Dict[str, Any]:
     return {name: entity.dxf.get(name) for name in _STYLE if entity.dxf.hasattr(name)}
 
 
@@ -38,7 +38,7 @@ def _offset(entity: Any, distance: float, wanted: Wanted) -> List[Any]:
     pieces = read_pieces(entity)
     has_inside = is_round or (kind != "LINE" and is_closed(entity))
     side = choose_side(pieces, wanted, has_inside)
-    space, style = entity.get_layout(), _style(entity)
+    space, style = entity.get_layout(), style_of(entity)
     if kind == "LINE":
         (x1, y1, z1), (x2, y2, z2), _ = pieces[0]
         length = math.dist((x1, y1), (x2, y2))
@@ -59,9 +59,12 @@ def _offset(entity: Any, distance: float, wanted: Wanted) -> List[Any]:
     return _offset_polyline(entity, pieces, side * distance, has_inside, style)
 
 
-def _offset_polyline(
-    entity: Any, pieces: List[Piece], distance: float, closed: bool, style: Any
-) -> List[Any]:
+def constant_width(entity: Any) -> float:
+    """Return the width of a flat polyline.
+
+    Raises:
+        ValueError: If its sides have different ones, or it is a curve.
+    """
     if entity.dxftype() == "LWPOLYLINE":
         width = entity.dxf.const_width
         sizes = {size for point in entity.get_points("se") for size in point}
@@ -76,6 +79,13 @@ def _offset_polyline(
             raise ValueError("it is a curve, which needs a CAD application")
     if sizes - {0}:
         raise ValueError("it has sides with their own width")
+    return float(width)
+
+
+def _offset_polyline(
+    entity: Any, pieces: List[Piece], distance: float, closed: bool, style: Any
+) -> List[Any]:
+    width = constant_width(entity)
     paths = offset_path(pieces, distance, closed)
     if is_mirrored(entity):
         paths = [[mirrored(piece) for piece in path] for path in paths]
@@ -175,10 +185,10 @@ class DxfEditMixin(DxfBase):
             if corner.connector.bulge:
                 center, size, *angles = arc_of(corner.connector)
                 start, end = map(math.degrees, angles)
-                arc = space.add_arc(center, size, start, end, dxfattribs=_style(line))
+                arc = space.add_arc(center, size, start, end, dxfattribs=style_of(line))
                 return str(arc.dxf.handle)
             ends = corner.connector.start, corner.connector.end
-            return str(space.add_line(*ends, dxfattribs=_style(line)).dxf.handle)
+            return str(space.add_line(*ends, dxfattribs=style_of(line)).dxf.handle)
 
         return self._edit_one(operation, first, connect)
 
@@ -218,7 +228,7 @@ class DxfEditMixin(DxfBase):
             CADOperationError: If there is no such source.
         """
         try:
-            style = _style(self._entity(source))
+            style = style_of(self._entity(source))
         except ValueError as e:
             raise CADOperationError("matchprop", f"{source}: {e}") from e
         skipped: Dict[str, List[str]] = {}

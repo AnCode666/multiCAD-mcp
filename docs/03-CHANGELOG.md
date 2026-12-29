@@ -36,11 +36,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Intersections** in `manage_entities`: `intersections` finds where lines, curves and blocks cross. Contributed by Jose Manuel Caamaño (#18).
 - **Snap points** in `manage_entities`: `snap` finds the exact end, midpoint or center near a point. Contributed by Jose Manuel Caamaño (#18).
 - **Offset, fillet, chamfer, explode and match properties** in `manage_entities`, with a CAD and on DXF files. Contributed by Jose Manuel Caamaño (#16).
+- **Trim, extend, join and boundary** in `manage_entities`, with a CAD and on DXF files. `boundary` draws the outline of the room around a point. Contributed by Jose Manuel Caamaño (#17).
 - **Open files** in `manage_files`: `open|C:/drawings/plan.dwg`.
 - **Continuous integration**: Unit tests and type checking on Windows for every pull request.
 
 ### Fixed
 
+- **What is here**: `at` did not find a circle from its exact center.
 - **Installed package**: it now includes the files of the web dashboard.
 - **Multileaders**: `mleader` in shorthand format always failed because its points were not read.
 - **Splines**: `spline` entities failed with a COM argument error. They are now drawn, open or closed. Only cubic splines are supported.

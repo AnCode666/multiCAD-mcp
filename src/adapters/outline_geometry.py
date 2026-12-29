@@ -40,6 +40,8 @@ def _between_chord_and_arc(
     if not bulge or not chord:
         return False
     side = dx * (y - start[1]) - dy * (x - start[0])  # Positive at the left
+    # A point on the chord goes to one side, the same as in _in_polygon
+    side = side or -dy or dx
     if side * bulge >= 0:  # A positive bulge is at the right
         return False
     center_x, center_y = arc_center(start, end, bulge)
