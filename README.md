@@ -5,7 +5,7 @@ Control your CAD applications with your AI assistant through the Model Context P
 [![Documentation](https://img.shields.io/badge/docs-mkdocs--material-blue?logo=readthedocs)](https://AnCode666.github.io/multiCAD-mcp/)
 [![License](https://img.shields.io/github/license/AnCode666/multiCAD-mcp)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
-[![MCP](https://img.shields.io/badge/MCP-FastMCP%202.0-green)](https://github.com/jlowin/fastmcp)
+[![MCP](https://img.shields.io/badge/MCP-FastMCP%204.0-green)](https://github.com/PrefectHQ/fastmcp)
 
 **Documentation**: https://AnCode666.github.io/multiCAD-mcp/
 
@@ -16,6 +16,7 @@ multiCAD-mcp is an MCP server that lets you control your CAD software using AI a
 ## Features
 
 - **Multiple CAD Support**: Works with AutoCAD®, ZWCAD®, GstarCAD®, and BricsCAD®
+- **DXF files without a CAD**: With `--cad dxf`, the same tools draw, measure and edit DXF files with no CAD application ([how](docs/05-REFERENCE.md#dxf-files-without-a-cad))
 - **7 Unified MCP Tools**: Clean access to **56 CAD commands** for drawing, layers, entities, blocks, and files
 - **Block Attributes** (v0.2.0+): Read and write block attribute values
 - **Block Creation**: Create blocks from entities or user selection
@@ -29,7 +30,7 @@ multiCAD-mcp is an MCP server that lets you control your CAD software using AI a
 
 - **Windows OS** (required - uses Windows COM technology)
 - **Python 3.10 or higher**
-- **One or more CAD applications** installed in your computer
+- **One or more CAD applications** installed in your computer, except to work only on DXF files
 
 ## Installation
 
@@ -71,12 +72,12 @@ Replace `C:\path\to\multiCAD-mcp` with your actual installation path.
 
 ### Direct Tool Calls
 
-multiCAD-mcp provides **7 unified MCP tools** that provide access to **56 different CAD commands**. This architecture is designed for high efficiency, allowing multiple operations to be dispatched in single calls, reducing API overhead by up to 70%.
+multiCAD-mcp provides **8 unified MCP tools** that provide access to **56 different CAD commands**. This architecture is designed for high efficiency, allowing multiple operations to be dispatched in single calls, reducing API overhead by up to 70%.
 
-- **Drawing & Shapes**: Lines, circles, arcs, rectangles, polylines, splines, and tables.
+- **Drawing & Shapes**: Lines, circles, arcs, rectangles, polylines, splines, hatches, and tables.
 - **Block Management**: Create blocks (from entities or selection), insert (batch/single), list, and audit.
-- **Layer Management**: Create, list, rename/delete (batch), and toggle visibility.
-- **Entity Manipulation**: Move, rotate, scale, copy/paste, and selection (by type/layer/color).
+- **Layer Management**: Create, list, rename/delete (batch), toggle visibility, and purge unused layers.
+- **Entity Manipulation**: Move, rotate, scale, copy/paste, selection (by type/layer/color), and audit (duplicates, zero-length lines, layer 0).
 - **Property Management**: Change color/layer (batch/single) and set color ByLayer.
 - **Data & Export**: Extract data (JSON), export to Excel (total or selected), and entity debug.
 - **View & Navigation**: Zoom extents, fit view, and undo/redo operations.
@@ -120,7 +121,7 @@ Edit `src/config.json` to customize:
   },
   "output": {
     "directory": "~/Documents/multiCAD Exports",
-    "allow_arbitrary_paths": true
+    "allow_arbitrary_paths": false
   }
 }
 ```
@@ -133,7 +134,7 @@ Edit `src/config.json` to customize:
 - **`dashboard.port`**: Web dashboard port (default: 8888)
 - **`open_dashboard`**: [host, port] — open web dashboard in browser (default from config.json: 8888)
 - **`output.directory`**: Default directory for saved drawings and exports
-- **`output.allow_arbitrary_paths`**: Set to `true` to allow saving files to any absolute path on the system, bypassing path-traversal prevention checks.
+- **`output.allow_arbitrary_paths`**: Set to `true` to allow saving files to any absolute path on the system, bypassing path-traversal prevention checks (default: `false`).
 
 ## Troubleshooting
 
@@ -206,7 +207,7 @@ The dashboard provides a real-time view of the CAD state. You can manually refre
 - [**Architecture**](docs/02-ARCHITECTURE.md) - system design and extension guide.
 - [**Troubleshooting**](docs/04-TROUBLESHOOTING.md) - solutions for common issues.
 - [**Reference**](docs/05-REFERENCE.md) - complete MCP tool reference.
-- [**Changelog**](docs/07-CHANGELOG.md) - version history.
+- [**Changelog**](docs/03-CHANGELOG.md) - version history.
 
 ## Supported CAD Applications
 

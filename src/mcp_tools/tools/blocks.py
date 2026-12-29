@@ -11,6 +11,11 @@ SHORTHAND FORMAT (one per line):
     create|name|handles|point|description         → create|MyBlock|A1,B2|0,0|Desc
     get_attrs|handle                              → get_attrs|A1B2C3
     set_attrs|handle|attributes_json              → set_attrs|A1B2C3|{"TAG": "value"}
+    attach|path|point|scale|rotation|name         → attach|C:/work/site.dwg|0,0
+    attach_image|path|point|width|rotation        → attach_image|C:/work/photo.jpg|0,0|500
+    xrefs                                         → xrefs
+    reload|name                                   → reload|site
+    detach|name                                   → detach|site
 """
 
 import json
@@ -18,6 +23,7 @@ import logging
 from typing import Optional, Dict, Any, Callable, List, Tuple
 
 
+from mcp_tools.inputs import OperationsInput
 from mcp_tools.decorators import cad_tool, get_current_adapter
 from mcp_tools.helpers import parse_coordinate
 from mcp_tools.shorthand import parse_block_ops_input
@@ -226,6 +232,88 @@ def _set_attrs(spec: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _attach(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Attach a DWG file as an external reference.
+
+    Args:
+        spec: Operation spec with keys: path (str), insertion_point (str, optional),
+            scale (float, optional), rotation (float, optional), name (str, optional).
+
+    Returns:
+        Dict with keys: success (bool), name (str), path (str), handle (str).
+    """
+    attached = get_current_adapter().attach_xref(
+        filepath=spec["path"],
+        insertion_point=parse_coordinate(spec.get("insertion_point", "0,0")),
+        scale=float(spec.get("scale", 1.0)),
+        rotation=float(spec.get("rotation", 0.0)),
+        name=spec.get("name"),
+    )
+    return {"success": True, **attached}
+
+
+def _attach_image(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Attach an image file.
+
+    Args:
+        spec: Operation spec with keys: path (str), insertion_point (str),
+            width (float), rotation (float, optional).
+
+    Returns:
+        Dict with keys: success (bool), path (str), handle (str), width (float),
+            height (float).
+    """
+    attached = get_current_adapter().attach_image(
+        filepath=spec["path"],
+        insertion_point=parse_coordinate(spec["insertion_point"]),
+        width=float(spec["width"]),
+        rotation=float(spec.get("rotation", 0.0)),
+    )
+    return {"success": True, **attached}
+
+
+def _xrefs(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """List the external references.
+
+    Args:
+        spec: Operation spec (no required keys).
+
+    Returns:
+        Dict with keys: success (bool), count (int), xrefs (list).
+    """
+    xrefs = get_current_adapter().list_xrefs()
+    return {"success": True, "count": len(xrefs), "xrefs": xrefs}
+
+
+def _reload(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Read the file of an external reference again.
+
+    Args:
+        spec: Operation spec with keys: name (str).
+
+    Returns:
+        Dict with keys: success (bool), name (str), path (str), file_found (bool),
+            loaded (bool).
+    """
+    return {"success": True, **get_current_adapter().reload_xref(spec["name"])}
+
+
+def _detach(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Remove an external reference and all its insertions.
+
+    Args:
+        spec: Operation spec with keys: name (str).
+
+    Returns:
+        Dict with keys: success (bool), name (str), detail (str).
+    """
+    name = get_current_adapter().detach_xref(spec["name"])
+    detail = f"Removed the reference '{name}' and all its insertions"
+    return {"success": True, "name": name, "detail": detail}
+
+
+_MUTATIONS = ("create", "insert", "attach", "attach_image", "reload", "detach")
+
 # Dispatch table: action -> (handler, required_fields)
 BLOCK_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "create": (_create, ["block_name"]),
@@ -234,6 +322,11 @@ BLOCK_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "info": (_info, ["block_name"]),
     "get_attrs": (_get_attrs, ["handle"]),
     "set_attrs": (_set_attrs, ["handle", "attributes"]),
+    "attach": (_attach, ["path"]),
+    "attach_image": (_attach_image, ["path", "insertion_point", "width"]),
+    "xrefs": (_xrefs, []),
+    "reload": (_reload, ["name"]),
+    "detach": (_detach, ["name"]),
 }
 
 
@@ -264,10 +357,11 @@ def register_block_tools(mcp) -> None:
 
     @cad_tool(mcp, "manage_blocks")
     def manage_blocks(
-        operations: str,
+        operations: OperationsInput,
     ) -> str:
         """
-        Manage blocks: create, insert, list, query, and manage attributes.
+        Manage blocks and external references: create, insert, list, query, attach DWG
+        files and images, and manage attributes.
 
         Args:
             operations: Operations in SHORTHAND format (one per line):
@@ -278,6 +372,16 @@ def register_block_tools(mcp) -> None:
                 create|name|handles|point|description         → create|MyBlock|A1,B2|0,0|Desc
                 get_attrs|handle                              → get_attrs|A1B2C3
                 set_attrs|handle|attributes_json              → set_attrs|A1B2C3|{"TAG": "value"}
+                attach|path|point|scale|rotation|name         → attach|C:/work/site.dwg|0,0
+                attach_image|path|point|width|rotation        → attach_image|C:/work/photo.jpg|0,0|500
+                xrefs                                         → xrefs
+                reload|name                                   → reload|site
+                detach|name                                   → detach|site
+
+                attach links another DWG as an external reference (xref). "xrefs" lists
+                them and says if their files are found and loaded. detach removes the
+                reference and all its insertions. The width of an image is in drawing
+                units. A relative path starts at the folder of the drawing.
 
                 "include" = "info" (default), "references", or "both"
                 "handles" = comma-separated entity handles
@@ -362,7 +466,7 @@ def register_block_tools(mcp) -> None:
             try:
                 result = handler(spec)
                 results.append({"index": i, "action": action_lower, **result})
-                if action_lower in ("create", "insert"):
+                if action_lower in _MUTATIONS:
                     has_mutations = True
             except Exception as e:
                 logger.error(f"Error in block op {i} ({action_lower}): {e}")

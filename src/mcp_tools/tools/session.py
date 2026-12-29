@@ -4,6 +4,7 @@ Unified session management tool.
 Replaces 7 individual tools with 1:
 - manage_session: connect_cad, disconnect_cad, list_supported_cads,
                   get_connection_status, zoom_extents, undo, redo (7→1)
+                  plus zoom_window, zoom_center, set_view_preset, set_visual_style
 
 Covers all non-content operations: connection lifecycle, view, and history.
 """
@@ -14,6 +15,9 @@ import webbrowser
 from typing import Optional, Dict, Any, Callable, List, Tuple
 
 
+from mcp_tools.helpers import parse_coordinate
+from mcp_tools.inputs import OperationsInput
+from mcp_tools.shorthand import parse_session_input
 from core import get_supported_cads, CADConnectionError, get_config
 from adapters.adapter_manager import (
     get_cad_instances,
@@ -122,6 +126,39 @@ def _zoom_extents(spec: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _zoom_window(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Zoom to the rectangle between two corners."""
+    corner1 = parse_coordinate(str(spec["corner1"]))
+    corner2 = parse_coordinate(str(spec["corner2"]))
+    get_adapter().zoom_window(corner1, corner2)
+    return {"success": True, "detail": f"Zoomed to window {corner1} - {corner2}"}
+
+
+def _zoom_center(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Center the view on a point, optionally with a given view height."""
+    center = parse_coordinate(str(spec["center"]))
+    height = spec.get("height")
+    get_adapter().zoom_center(center, None if height is None else float(height))
+    return {"success": True, "detail": f"Centered view on {center}"}
+
+
+def _set_view_preset(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Look at the model from a standard direction."""
+    preset = str(spec["preset"])
+    get_adapter().set_view_preset(preset)
+    return {"success": True, "detail": f"View set to '{preset}'"}
+
+
+def _set_visual_style(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Request a visual style."""
+    style = str(spec["style"])
+    get_adapter().set_visual_style(style)
+    return {
+        "success": True,
+        "detail": f"Visual style '{style}' requested (the CAD does not confirm it)",
+    }
+
+
 def _undo(spec: Dict[str, Any]) -> Dict[str, Any]:
     """Undo one or more recent actions.
 
@@ -221,14 +258,60 @@ def _open_dashboard(spec: Dict[str, Any]) -> Dict[str, Any]:
         return {"success": False, "detail": f"Failed to open dashboard: {e}"}
 
 
+_MAX_LAYERS = 100
+
+
+def _summary(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Describe the drawing: units, size and entities by type and layer.
+
+    Args:
+        spec: Operation spec (no required keys).
+
+    Returns:
+        Dict with keys: success (bool), name (str), units (str), space (str), min, max
+        and size (lists, if it is not empty), size_m (list, if the units are known),
+        entities (int), types (dict), layers (dict, those with most entities first),
+        empty_layers (int) and layers_not_listed (int, if any).
+    """
+    found = get_adapter().get_drawing_summary()
+    result: Dict[str, Any] = {
+        "success": True,
+        "name": found["name"],
+        "units": found["units"] or "not set in the drawing",
+        "space": found["space"],
+    }
+    if found["extents"]:
+        low, high = found["extents"]
+        size = [b - a for a, b in zip(low, high)]
+        result["min"] = [round(value, 4) for value in low]
+        result["max"] = [round(value, 4) for value in high]
+        result["size"] = [round(value, 4) for value in size]
+        if found["metres"]:
+            result["size_m"] = [round(value * found["metres"], 4) for value in size]
+    used = [item for item in found["layers"].items() if item[1]]
+    used.sort(key=lambda item: -item[1])
+    result["entities"] = found["entities"]
+    result["types"] = found["types"]
+    result["layers"] = dict(used[:_MAX_LAYERS])
+    if len(used) > _MAX_LAYERS:
+        result["layers_not_listed"] = len(used) - _MAX_LAYERS
+    result["empty_layers"] = len(found["layers"]) - len(used)
+    return result
+
+
 # Dispatch table: action -> (handler, required_fields)
 SESSION_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "connect": (_connect, []),
     "disconnect": (_disconnect, []),
     "status": (_status, []),
+    "summary": (_summary, []),
     "list_supported": (_list_supported, []),
     "check_running": (_check_running, []),
     "zoom_extents": (_zoom_extents, []),
+    "zoom_window": (_zoom_window, ["corner1", "corner2"]),
+    "zoom_center": (_zoom_center, ["center"]),
+    "set_view_preset": (_set_view_preset, ["preset"]),
+    "set_visual_style": (_set_visual_style, ["style"]),
     "undo": (_undo, []),
     "redo": (_redo, []),
     "screenshot": (_screenshot, []),
@@ -264,14 +347,14 @@ def register_session_tools(mcp):
 
     @mcp.tool()
     def manage_session(
-        operations: str,
+        operations: OperationsInput,
     ) -> str:
         """
         Manage CAD session: connection, view, and history operations.
 
         Args:
-            operations: JSON array of operations. Each object must include
-                        an "action" field.
+            operations: One operation per line in shorthand (action|field|field),
+                        or a JSON array of objects with an "action" field.
 
                 Supported actions and their fields:
 
@@ -279,11 +362,20 @@ def register_session_tools(mcp):
                 - connect:        (no fields) — launches and connects to auto-detected CAD
                 - disconnect:     (no fields) — disconnects from CAD
                 - status:         (no fields) — shows connection status
+                - summary:        (no fields) — describes the drawing: units, size and
+                                  entities by type and layer. Use it first to get oriented
                 - list_supported: (no fields) — lists available CAD applications
                 - check_running:  (no fields) — checks for running CAD without launching
 
                 View:
-                - zoom_extents:   (no fields) — zoom to show all entities
+                - zoom_extents:   (no fields) — zoom to show all entities (short: ze)
+                - zoom_window:    corner1, corner2 — zoom to a rectangle (short: zw)
+                - zoom_center:    center, [height] — center on a point; height is the
+                                  view height in drawing units (short: zc)
+                - set_view_preset: preset — top, bottom, front, back, left, right,
+                                  sw_iso, se_iso, ne_iso, nw_iso (short: view, preset)
+                - set_visual_style: style — 2d, wireframe, hidden, realistic,
+                                  conceptual, shaded, xray (short: style)
                 - screenshot:     (no fields) — capture window screenshot (includes UI chrome)
                 - export_view:    (no fields) — export view using internal rendering (pure drawing, works when window is obscured)
 
@@ -294,7 +386,14 @@ def register_session_tools(mcp):
                 Dashboard:
                 - open_dashboard: [host, port] — open web dashboard in browser (default from config.json)
 
-                Example:
+                Shorthand example:
+                zw|0,0|100,50
+                zc|50,25|30
+                view|sw_iso
+                style|conceptual
+                undo|3
+
+                JSON example:
                 [
                     {"action": "connect"},
                     {"action": "zoom_extents"},
@@ -307,11 +406,7 @@ def register_session_tools(mcp):
             JSON result with per-operation status
         """
         try:
-            ops_data = (
-                json.loads(operations) if isinstance(operations, str) else operations
-            )
-            if not isinstance(ops_data, list):
-                ops_data = [ops_data]
+            ops_data = parse_session_input(operations)
         except json.JSONDecodeError as e:
             return json.dumps(
                 {
