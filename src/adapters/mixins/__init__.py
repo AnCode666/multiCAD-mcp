@@ -17,7 +17,16 @@ from .entity_mixin import EntityMixin
 from .manipulation_mixin import ManipulationMixin
 from .block_mixin import BlockMixin
 from .export_mixin import ExportMixin
-from .layout_mixin import LayoutMixin
+from .interaction_mixin import InteractionMixin
+from .audit_mixin import AuditMixin
+from .plot_mixin import PlotMixin
+from .entity_data_mixin import EntityDataMixin
+from .xref_mixin import XrefMixin
+from .dxf_copy_mixin import DxfCopyMixin
+from .inspection_mixin import InspectionMixin
+from .annotation_mixin import AnnotationMixin
+from .edit_mixin import EditMixin
+from .path_mixin import PathMixin
 
 
 @runtime_checkable
@@ -107,7 +116,16 @@ __all__ = [
     "ManipulationMixin",
     "BlockMixin",
     "ExportMixin",
-    "LayoutMixin",
+    "InteractionMixin",
+    "AuditMixin",
+    "PlotMixin",
+    "EntityDataMixin",
+    "XrefMixin",
+    "InspectionMixin",
+    "DxfCopyMixin",
+    "AnnotationMixin",
+    "EditMixin",
+    "PathMixin",
     # Helper classes and functions
     "com_session",
     "SelectionSetManager",

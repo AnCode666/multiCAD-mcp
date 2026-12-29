@@ -23,7 +23,7 @@
 │  ├── ConnectionMixin               │
 │  ├── DrawingMixin                  │
 │  ├── LayerMixin                    │
-│  ├── ... (11 mixins total)         │
+│  ├── ... (17 mixins total)         │
 │  └── CADInterface (ABC)            │
 └────────────────┬───────────────────┘
                  │
@@ -42,23 +42,24 @@
 
 ### 1. Server (`server.py`)
 
-Entry point that registers **7 unified MCP tools** via FastMCP. These tools act as dispatchers for **55 specific CAD commands**.
+Entry point that registers **8 unified MCP tools** via FastMCP. These tools act as dispatchers for **60 specific CAD commands**.
 
 ### 2. Tools (`mcp_tools/tools/`)
 
 7 modules, each providing one unified tool that dispatches multiple CAD commands:
 
-| session.py | `manage_session` | 11 | Connection, view, history, dashboard |
+| session.py | `manage_session` | 15 | Connection, view, history, dashboard |
 | drawing.py | `draw_entities` | 10 | Unified entity creation |
 | blocks.py | `manage_blocks` | 6 | Block management & attributes |
-| layers.py | `manage_layers` | 9 | Layer management & queries |
-| files.py | `manage_files` | 5 | File operations |
-| entities.py | `manage_entities` | 10 | Select, move, rotate, scale, color |
+| layers.py | `manage_layers` | 10 | Layer management, queries & purge |
+| files.py | `manage_files` | 6 | File operations |
+| entities.py | `manage_entities` | 13 | Select, move, rotate, scale, color, find and replace text, audit |
 | export.py | `export_data` | 4 | Data extraction & Excel |
+| interaction.py | `prompt_user` | 4 | Ask the person at the CAD |
 
 ### 3. Adapter (`adapters/`)
 
-**Mixin-based architecture** - The adapter was refactored from a 3,198-line monolithic file to a composite class using 11 specialized mixins:
+**Mixin-based architecture** - The adapter was refactored from a 3,198-line monolithic file to a composite class using 17 specialized mixins:
 
 ```python
 class AutoCADAdapter(
@@ -73,6 +74,7 @@ class AutoCADAdapter(
     ManipulationMixin,  # Move, rotate, scale, copy
     BlockMixin,         # Block operations
     ExportMixin,        # Excel export
+    InteractionMixin,   # Ask the person at the CAD
     CADInterface,       # Abstract base class
 ):
     pass  # All functionality via mixins
@@ -90,6 +92,14 @@ class AutoCADAdapter(
 - No code duplication (DRY)
 - Bug fixes apply to all CAD types
 - Add new CAD = add config only
+
+**Without a CAD** - `EzdxfAdapter` (`ezdxf_adapter.py`, with its parts in `adapters/dxf/`) implements the same `CADInterface` on DXF files, with [ezdxf](https://ezdxf.mozman.at/). The tools do not know which adapter they use. It shares with the COM mixins the geometry of outlines, the search of texts, the format of the metadata and the Excel export.
+
+With a CAD, `DxfCopyMixin` uses this adapter too: the CAD writes a temporary DXF copy, with the same handles, and `intersections`, `snap` and the viewer of the dashboard work on it. The geometry is in `crossings.py`.
+
+`EditMixin` never types commands such as `_FILLET`: their options depend on the language of the CAD, and can leave it waiting for an answer. `fillet` and `chamfer` use the geometry of `corners.py` with and without a CAD. `offset` uses the one of the CAD, or `offsetting.py` on DXF files.
+
+`PathMixin` does the same with `trim`, `extend`, `join` (`trimming.py`) and `boundary` (`tracing.py`, on the DXF copy).
 
 ### 4. AdapterRegistry (`adapter_manager.py`)
 

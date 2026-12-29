@@ -12,7 +12,7 @@ import logging
 import threading
 from typing import Optional, Dict, Any
 
-from core import CADConnectionError
+from core import CADBusyError, CADConnectionError
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +34,8 @@ class AdapterRegistry:
         self._adapter: Optional[Any] = None
         # Currently active CAD type name (e.g., "zwcad")
         self._cad_type: Optional[str] = None
+        # The only adapter to use, instead of looking for a CAD
+        self._chosen: Optional[Any] = None
         # Instance-level lock for mutations
         self._instance_lock = threading.Lock()
 
@@ -64,6 +66,11 @@ class AdapterRegistry:
         """Get the currently active CAD type name, or 'None' if disconnected."""
         return self._cad_type or "None"
 
+    def use_adapter(self, adapter: Any) -> None:
+        """Always use this adapter, even after disconnecting, instead of auto-detecting."""
+        with self._instance_lock:
+            self._chosen = adapter
+
     def get_adapter(self, only_if_running: bool = False) -> Any:
         """
         Get the active CAD adapter instance. Auto-detects if none exists.
@@ -76,6 +83,7 @@ class AdapterRegistry:
 
         Raises:
             CADConnectionError: If adapter cannot be created or connected
+            CADBusyError: If the CAD is running but stays busy
         """
         with self._instance_lock:
             if self._adapter is not None:
@@ -103,45 +111,39 @@ class AdapterRegistry:
             )
 
     def _auto_detect_internal(self, only_if_running: bool = False) -> None:
-        """Internal auto-detection logic within the locked context."""
+        """Internal auto-detection logic within the locked context.
+
+        A CAD is only launched if none is running. A busy one is an error: using the
+        next one would draw in the wrong program.
+        """
+        if self._chosen is not None:
+            if self._chosen.connect(only_if_running=only_if_running):
+                self._adapter = self._chosen
+                self._cad_type = self._chosen.cad_type
+            return
+
         from adapters import AutoCADAdapter
 
         cad_priorities = ["zwcad", "autocad", "bricscad", "gcad"]
 
-        for ct in cad_priorities:
+        attempts = [(ct, True) for ct in cad_priorities]
+        if not only_if_running:
+            attempts += [(ct, False) for ct in cad_priorities]
+
+        for ct, running_only in attempts:
             try:
-                logger.info(
-                    f"Auto-detecting {ct} (only_if_running={only_if_running})..."
-                )
+                logger.info(f"Auto-detecting {ct} (only_if_running={running_only})...")
                 adapter = AutoCADAdapter(ct)
-                if adapter.connect(only_if_running=only_if_running):
+                if adapter.connect(only_if_running=running_only):
                     self._adapter = adapter
                     self._cad_type = ct
                     logger.info(f"Auto-detected: {ct} is available and active")
                     return
+            except CADBusyError:
+                raise
             except Exception as e:
                 logger.debug(f"{ct} not available: {e}")
                 continue
-
-        # Headless DXF fallback when no GUI CAD is active
-        if not only_if_running:
-            try:
-                from adapters.ezdxf_adapter import EzdxfAdapter
-
-                dxf_adapter = EzdxfAdapter()
-                if dxf_adapter.connect():
-                    self._adapter = dxf_adapter
-                    self._cad_type = "dxf"
-                    logger.info("Auto-detected fallback: Headless DXF (ezdxf) active")
-                    return
-            except Exception as e:
-                logger.debug(f"ezdxf headless fallback not available: {e}")
-
-    def set_adapter(self, adapter: Any, cad_type: str = "dxf") -> None:
-        """Manually set the active adapter instance (e.g. for headless DXF or testing)."""
-        with self._instance_lock:
-            self._adapter = adapter
-            self._cad_type = cad_type
 
     def get_cad_instances(self) -> Dict[str, Any]:
         """
@@ -202,6 +204,11 @@ def set_active_cad_type(cad_type: Optional[str]) -> None:
 def get_adapter(cad_type: Optional[str] = None, only_if_running: bool = False) -> Any:
     """Convenience function - delegates to singleton registry."""
     return _registry.get_adapter(only_if_running=only_if_running)
+
+
+def use_adapter(adapter: Any) -> None:
+    """Convenience function - delegates to singleton registry."""
+    _registry.use_adapter(adapter)
 
 
 def get_cad_instances() -> Dict[str, Any]:

@@ -889,3 +889,8 @@ td strong {
 ::-webkit-scrollbar-thumb:hover {
     background: var(--text-muted);
 }
+/* The viewer fills its panel */
+#plan-container.plan {
+    padding: 0;
+    overflow: hidden;
+}

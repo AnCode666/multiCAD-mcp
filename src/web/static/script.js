@@ -12,11 +12,17 @@ const entitiesPerPage = 500;
 
 const PANEL_TITLES = {
     overview: 'Resumen',
+    plan: 'Plano',
     entities: 'Entidades',
     layers: 'Capas',
     blocks: 'Bloques',
     logs: 'Consola'
 };
+
+let plan = null; // Data of the drawing in the viewer
+let planViewer = null;
+let planIsOld = true;
+let planRequest = 0;
 
 let logPollInterval = null;
 let logSeq = 0;
@@ -51,6 +57,8 @@ function switchPanel(panelId) {
     const titleEl = document.getElementById('panel-title');
     if (titleEl) titleEl.textContent = PANEL_TITLES[panelId] || panelId;
 
+    if (panelId === 'plan' && planIsOld) loadPlan();
+
     if (panelId === 'logs') {
         startLogPolling();
     } else {
@@ -64,6 +72,7 @@ function switchPanel(panelId) {
 
 function setupEventListeners() {
     document.getElementById('refresh-all')?.addEventListener('click', handleManualRefresh);
+    document.getElementById('download-plan')?.addEventListener('click', downloadPlan);
     document.getElementById('export-all')?.addEventListener('click', handleExport);
     document.getElementById('drawing-selector')?.addEventListener('change', handleDrawingSwitch);
 
@@ -168,6 +177,8 @@ async function refreshData() {
                 layers = []; blocks = []; entities = [];
             }
             updateUI();
+            planIsOld = true;
+            if (document.getElementById('panel-plan')?.classList.contains('active')) loadPlan();
         }
     } catch (err) {
         console.error('Refresh error:', err);
@@ -563,6 +574,88 @@ function renderBlocks() {
         body.innerHTML = `<strong>Instancias:</strong> ${b.Count || 0} &middot; <strong>Entidades:</strong> ${b.ObjectCount || 0}`;
         container.appendChild(createAccordionSection(b.Name, `${b.Count || 0}×`, body));
     });
+}
+
+// ========================
+// Plan
+// ========================
+
+async function loadPlan() {
+    const container = document.getElementById('plan-container');
+    const download = document.getElementById('download-plan');
+    if (!container || !download) return;
+    planIsOld = false;
+    const request = ++planRequest;
+    const previous = planViewer?.state();
+    const message = text => {
+        planViewer?.close();
+        planViewer = plan = null;
+        const el = document.createElement('div');
+        el.className = 'empty-state';
+        el.textContent = text;
+        container.classList.remove('plan');
+        container.replaceChildren(el);
+    };
+
+    download.disabled = true;
+    setText('plan-name', 'Cargando dibujo…');
+    if (!planViewer) message('Cargando dibujo…');
+    try {
+        const res = await fetch('/api/cad/plan');
+        const data = await res.json();
+        if (request !== planRequest) return; // There is a newer one
+        if (!data.success) throw new Error(data.error);
+        planViewer?.close();
+        plan = data.plan;
+        planViewer = createPlan(container, plan, previous);
+        setText('plan-name', plan.name);
+        download.disabled = false;
+    } catch (err) {
+        if (request !== planRequest) return;
+        planIsOld = true;
+        setText('plan-name', '');
+        message(`No se pudo mostrar el dibujo: ${err.message}`);
+    }
+}
+
+/** Save the drawing and its viewer as a page that works without the server. */
+async function downloadPlan() {
+    if (!plan) return;
+    const { name } = plan;
+    const data = JSON.stringify(plan).replace(/</g, '\\u003c');
+    try {
+        const [script, style] = await Promise.all(['plan.js', 'plan.css'].map(async file => {
+            const res = await fetch(`/static/${file}`);
+            if (!res.ok) throw new Error(file);
+            return res.text();
+        }));
+        const page = `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${esc(name)}</title>
+<style>
+body { margin: 0; height: 100vh; }
+${style}
+</style>
+</head>
+<body>
+<div id="plan"></div>
+<script>
+${script}
+createPlan(document.getElementById('plan'), ${data});
+</script>
+</body>
+</html>`;
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([page], { type: 'text/html' }));
+        link.download = `${name.replace(/\.(dwg|dxf)$/i, '')}.html`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    } catch {
+        showToast('No se pudo descargar el plano', 'error');
+    }
 }
 
 // ========================
