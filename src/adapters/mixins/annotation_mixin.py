@@ -62,10 +62,15 @@ def _read_outline(document: Any, entity: Any) -> Outline:
     )
 
 
+def metadata_name(metadata: Dict[str, Any]) -> str:
+    """Return the name of a room, or an empty text."""
+    values = {key.lower(): value for key, value in metadata.items()}
+    return str(next((values[key] for key in _NAME_KEYS if values.get(key)), ""))
+
+
 def room_name(metadata: Dict[str, Any]) -> str:
     """Return the name of a room as MTEXT."""
-    values = {key.lower(): value for key, value in metadata.items()}
-    name = str(next((values[key] for key in _NAME_KEYS if values.get(key)), ""))
+    name = metadata_name(metadata)
     for special in "\\{}":
         name = name.replace(special, f"\\{special}")
     # The empty group keeps the CAD from reading a field

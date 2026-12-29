@@ -21,7 +21,6 @@ from adapters.mixins.entity_data_mixin import (
 )
 from adapters.mixins.export_mixin import ExportMixin
 from adapters.outline_geometry import outline_area, outline_length
-from core import CADOperationError
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +41,8 @@ _COUNTED_TYPES = {
 _PROGRESS_INTERVAL = 1000
 
 
-def _read_metadata(entity: Any) -> Dict[str, Any]:
+def read_metadata(entity: Any) -> Dict[str, Any]:
+    """Return the custom data of an entity."""
     if not entity.has_xdata(METADATA_APP):
         return {}
     tags = entity.get_xdata(METADATA_APP)
@@ -93,10 +93,7 @@ class DxfDataMixin(DxfBase, ExportMixin):
         units, metres = drawing_units(self.document)
         skipped: Dict[str, List[str]] = {}
         if layer:
-            name = layer.strip().lower()
-            if not self._dxf.layers.has_entry(name):
-                raise CADOperationError("area", f"there is no layer '{layer}'")
-            handles = [e.dxf.handle for e in self._model if e.dxf.layer.lower() == name]
+            handles = self._handles_on_layer(layer, "area")
 
         def read(entity: Any) -> Dict[str, Any]:
             if layer and entity.dxftype() == "HATCH":
@@ -126,7 +123,7 @@ class DxfDataMixin(DxfBase, ExportMixin):
             self._dxf.appids.add(METADATA_APP)
 
         def update(entity: Any) -> Dict[str, Any]:
-            data, chunks = update_metadata(_read_metadata(entity), values)
+            data, chunks = update_metadata(read_metadata(entity), values)
             if chunks:
                 entity.set_xdata(METADATA_APP, [(XDATA_TEXT, text) for text in chunks])
             else:
@@ -140,7 +137,7 @@ class DxfDataMixin(DxfBase, ExportMixin):
     def get_entity_metadata(self, handles: List[str]) -> Dict[str, Any]:
         """Return the custom data of some entities, and the ``skipped`` ones."""
         skipped: Dict[str, List[str]] = {}
-        metadata = self._for_each(handles, _read_metadata, skipped)
+        metadata = self._for_each(handles, read_metadata, skipped)
         return {"metadata": metadata, "skipped": skipped}
 
     def get_entity_counts(self) -> Dict[str, int]:

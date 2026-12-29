@@ -33,6 +33,7 @@ from .mixins import (
     EntityDataMixin,
     XrefMixin,
     InspectionMixin,
+    DxfCopyMixin,
     AnnotationMixin,
     com_session,
     SelectionSetManager,
@@ -70,6 +71,7 @@ class AutoCADAdapter(
     EntityDataMixin,
     XrefMixin,
     InspectionMixin,
+    DxfCopyMixin,
     AnnotationMixin,
     CADInterface,
 ):

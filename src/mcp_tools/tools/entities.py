@@ -19,6 +19,8 @@ SHORTHAND FORMAT (one per line):
     set_metadata|handles|key|value → set_metadata|A1|fire|EI60
     get_metadata|handles          → get_metadata|A1
     at|x,y                        → at|10,20
+    intersections|handles         → intersections|A1,B2 (or intersections|layer|WALLS)
+    snap|x,y|tolerance|kinds      → snap|10,20|0.5
     label|handles|height|layer    → label|A1,B2
     dimension_outline|handles|mode|offset|height|layer → dimension_outline|A1|sides
 """
@@ -31,6 +33,7 @@ from typing import Optional, Dict, Any, Callable, List, Tuple
 
 from pydantic import ValidationError
 
+from adapters.crossings import SNAP_KINDS
 from core.models import (
     FindTextRequest,
     MoveEntityRequest,
@@ -47,6 +50,8 @@ logger = logging.getLogger(__name__)
 
 _MAX_AUDIT_HANDLES = 50
 _MAX_AREAS = 200
+_MAX_CROSSINGS = 200
+_MAX_SNAPS = 5
 
 
 # ========== Action Handlers ==========
@@ -576,6 +581,81 @@ def _size(spec: Dict[str, Any], field: str) -> Optional[float]:
     return size
 
 
+def _intersections(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Find where some entities cross or touch each other.
+
+    Args:
+        spec: Operation spec with key handles (str or list) or layer (str).
+
+    Returns:
+        Dict with keys: success (bool), count (int), points (list with the point and
+        the handles of each one), skipped (dict, if any) and detail (str).
+    """
+    layer = spec.get("layer")
+    found = get_current_adapter().find_intersections(
+        handles=None if layer else _handles(spec), layer=layer
+    )
+    compared, points = found["compared"], found["points"]
+    result: Dict[str, Any] = {"success": compared > 1, "count": len(points)}
+    if points:
+        result["points"] = [_rounded(item) for item in points[:_MAX_CROSSINGS]]
+    if found["skipped"]:
+        result["skipped"] = _grouped(found["skipped"])
+    if compared < 2:
+        result["error"] = "It needs at least two lines, curves or blocks"
+        return result
+    shown = (
+        f". Only the first {_MAX_CROSSINGS} are listed"
+        if len(points) > _MAX_CROSSINGS
+        else ""
+    )
+    result["detail"] = f"{len(points)} points between {compared} entities{shown}"
+    return result
+
+
+def _rounded(item: Dict[str, Any]) -> Dict[str, Any]:
+    return {**item, "point": [round(value, 6) for value in item["point"]]}
+
+
+def _snap(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Find the exact ends, midpoints and centers near a point.
+
+    Args:
+        spec: Operation spec with keys: point (str), tolerance (float) and kinds (str,
+            optional: some of "endpoint", "midpoint" and "center").
+
+    Returns:
+        Dict with keys: success (bool), count (int), snaps (list with the kind, point,
+        distance and handles, first the nearest ones) and detail (str).
+    """
+    x, y = parse_coordinate(str(spec["point"]))[:2]
+    tolerance = _size(spec, "tolerance")
+    if tolerance is None:
+        raise ValueError("'tolerance' is empty")
+    kinds = parse_handles(str(spec.get("kinds") or ",".join(SNAP_KINDS)).lower())
+    unknown = set(kinds) - set(SNAP_KINDS)
+    if unknown:
+        known = ", ".join(SNAP_KINDS)
+        raise ValueError(f"Unknown kinds: {', '.join(sorted(unknown))}. Use: {known}")
+    snaps = [
+        {**_rounded(snap), "distance": round(snap["distance"], 6)}
+        for snap in get_current_adapter().find_snap_points(x, y, tolerance)
+        if snap["kind"] in kinds
+    ]
+    if not snaps:
+        detail = f"No {', '.join(kinds)} within {tolerance:g} of this point"
+        return {"success": True, "count": 0, "detail": detail}
+    detail = f"The nearest is a {snaps[0]['kind']}"
+    if len(snaps) > _MAX_SNAPS:
+        detail += f". Only the first {_MAX_SNAPS} are listed"
+    return {
+        "success": True,
+        "count": len(snaps),
+        "snaps": snaps[:_MAX_SNAPS],
+        "detail": detail,
+    }
+
+
 def _annotation_result(
     done: Dict[str, Any], skipped: Dict[str, List[str]], key: str, verb: str
 ) -> Dict[str, Any]:
@@ -661,6 +741,8 @@ ENTITY_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "set_metadata": (_set_metadata, ["handles"]),
     "get_metadata": (_get_metadata, ["handles"]),
     "at": (_at, ["point"]),
+    "intersections": (_intersections, []),
+    "snap": (_snap, ["point", "tolerance"]),
     "label": (_label, ["handles"]),
     "dimension_outline": (_dimension_outline, ["handles"]),
 }
@@ -718,6 +800,8 @@ def register_entity_tools(mcp):
                 set_metadata|handles|key|value → set_metadata|A1|fire|EI60
                 get_metadata|handles          → get_metadata|A1
                 at|x,y                        → at|10,20
+                intersections|handles         → intersections|A1,B2 (or intersections|layer|WALLS)
+                snap|x,y|tolerance|kinds      → snap|10,20|0.5 (or snap|10,20|0.5|endpoint)
                 label|handles|height|layer    → label|A1,B2
                 dimension_outline|handles|mode|offset|height|layer → dimension_outline|A1|sides
 
@@ -736,6 +820,13 @@ def register_entity_tools(mcp):
 
                 at finds the closed polylines and circles around a point, such as the
                 room at that place, with their area and metadata. Smallest first.
+
+                intersections finds the points where lines, curves and blocks cross or
+                touch, in model space. Two lines along the same line have none.
+
+                snap finds the exact ends, midpoints and centers near a point, first the
+                nearest, to draw from them. Tolerance is in drawing units. "kinds" =
+                endpoint, midpoint and center by default. It does not look inside blocks.
 
                 label writes the name and the area inside closed polylines and circles.
                 The name is the metadata "name", set before with set_metadata. The area

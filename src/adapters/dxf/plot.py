@@ -25,15 +25,20 @@ _POINTS_PER_MM = 72 / 25.4
 _CONFIGURATION = Configuration(background_policy=BackgroundPolicy.WHITE)
 
 
-def _record(drawing: Drawing, backend: recorder.Recorder) -> None:
+def record(
+    drawing: Drawing,
+    backend: BackendInterface,
+    configuration: Configuration = _CONFIGURATION,
+) -> None:
+    """Send model space to a backend."""
     context = RenderContext(drawing)
-    Frontend(context, backend, config=_CONFIGURATION).draw_layout(drawing.modelspace())
+    Frontend(context, backend, config=configuration).draw_layout(drawing.modelspace())
 
 
 def write_svg(drawing: Drawing, path: Path) -> None:
     """Write model space as SVG, with its own proportions."""
     backend = SVGBackend()
-    _record(drawing, backend)
+    record(drawing, backend)
     page = layout.Page(0, 0, max_width=420, max_height=420)
     path.write_text(backend.get_string(page), encoding="utf-8")
 
@@ -44,9 +49,9 @@ def write_pdf(drawing: Drawing, path: Path, paper: str) -> None:
     Raises:
         CADOperationError: If there is nothing to draw.
     """
-    record = recorder.Recorder()
-    _record(drawing, record)
-    player = record.player()
+    recording = recorder.Recorder()
+    record(drawing, recording)
+    player = recording.player()
     box = player.bbox()
     if not box.has_data:
         raise CADOperationError("save", "the drawing is empty")
@@ -64,8 +69,71 @@ def write_pdf(drawing: Drawing, path: Path, paper: str) -> None:
     path.write_bytes(pdf.document(width * _POINTS_PER_MM, height * _POINTS_PER_MM))
 
 
-class _PdfPage(BackendInterface):
-    """Collects the drawing as PDF operators. The texts arrive as outlines."""
+class PathBackend(BackendInterface):
+    """Turns everything into lines and filled areas. The texts arrive as outlines."""
+
+    def _add(self, path: str, properties: Any, fill: bool) -> None:
+        raise NotImplementedError
+
+    @staticmethod
+    def _polyline(points: Iterable[Any]) -> str:
+        raise NotImplementedError
+
+    @staticmethod
+    def _curves(path: Any) -> str:
+        raise NotImplementedError
+
+    def draw_point(self, pos: Any, properties: Any) -> None:
+        self._add(self._polyline([pos, pos]), properties, fill=False)
+
+    def draw_line(self, start: Any, end: Any, properties: Any) -> None:
+        self._add(self._polyline([start, end]), properties, fill=False)
+
+    def draw_solid_lines(
+        self, lines: Iterable[Tuple[Any, Any]], properties: Any
+    ) -> None:
+        path = " ".join(self._polyline(line) for line in lines)
+        if path:
+            self._add(path, properties, fill=False)
+
+    def draw_path(self, path: Any, properties: Any) -> None:
+        if len(path):
+            self._add(self._curves(path), properties, fill=False)
+
+    def draw_filled_paths(self, paths: Iterable[Any], properties: Any) -> None:
+        path = " ".join(self._curves(item) for item in paths if len(item))
+        if path:
+            self._add(path, properties, fill=True)
+
+    def draw_filled_polygon(self, points: Any, properties: Any) -> None:
+        path = self._polyline(points.vertices())
+        if path:
+            self._add(path, properties, fill=True)
+
+    def draw_image(self, image_data: Any, properties: Any) -> None:
+        """Do nothing: images are not drawn, only their frames."""
+
+    def configure(self, config: Any) -> None:
+        """Do nothing: the colors and weights arrive resolved."""
+
+    def enter_entity(self, entity: Any, properties: Any) -> None:
+        """Do nothing."""
+
+    def exit_entity(self, entity: Any) -> None:
+        """Do nothing."""
+
+    def set_background(self, color: Any) -> None:
+        """Do nothing: it is chosen in the configuration."""
+
+    def clear(self) -> None:
+        """Do nothing."""
+
+    def finalize(self) -> None:
+        """Do nothing."""
+
+
+class _PdfPage(PathBackend):
+    """Collects the drawing as PDF operators."""
 
     def __init__(self) -> None:
         self._commands: List[str] = ["1 J 1 j"]  # Round ends and joins
@@ -107,54 +175,6 @@ class _PdfPage(BackendInterface):
                 parts.append(" ".join(f"{n:.2f}" for n in numbers) + " c")
             current = end
         return " ".join(parts)
-
-    def draw_point(self, pos: Any, properties: Any) -> None:
-        self._add(self._polyline([pos, pos]), properties, fill=False)
-
-    def draw_line(self, start: Any, end: Any, properties: Any) -> None:
-        self._add(self._polyline([start, end]), properties, fill=False)
-
-    def draw_solid_lines(
-        self, lines: Iterable[Tuple[Any, Any]], properties: Any
-    ) -> None:
-        path = " ".join(self._polyline(line) for line in lines)
-        if path:
-            self._add(path, properties, fill=False)
-
-    def draw_path(self, path: Any, properties: Any) -> None:
-        if len(path):
-            self._add(self._curves(path), properties, fill=False)
-
-    def draw_filled_paths(self, paths: Iterable[Any], properties: Any) -> None:
-        path = " ".join(self._curves(item) for item in paths if len(item))
-        if path:
-            self._add(path, properties, fill=True)
-
-    def draw_filled_polygon(self, points: Any, properties: Any) -> None:
-        path = self._polyline(points.vertices())
-        if path:
-            self._add(path, properties, fill=True)
-
-    def draw_image(self, image_data: Any, properties: Any) -> None:
-        """Do nothing: images are not in the PDF, only their frames."""
-
-    def configure(self, config: Any) -> None:
-        """Do nothing: the colors and weights arrive resolved."""
-
-    def enter_entity(self, entity: Any, properties: Any) -> None:
-        """Do nothing."""
-
-    def exit_entity(self, entity: Any) -> None:
-        """Do nothing."""
-
-    def set_background(self, color: Any) -> None:
-        """Do nothing: the paper is white."""
-
-    def clear(self) -> None:
-        """Do nothing."""
-
-    def finalize(self) -> None:
-        """Do nothing."""
 
     def document(self, width: float, height: float) -> bytes:
         """Return a PDF file with a single page, sized in points."""

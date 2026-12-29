@@ -302,6 +302,15 @@ ENTITY_OP_FIELDS: Dict[str, FieldList] = {
     "at": [
         ("point", True, None),
     ],
+    "intersections": [  # intersections|A1,B2 or intersections|layer|WALLS
+        ("handles", True, None),
+        ("layer", False, None),
+    ],
+    "snap": [
+        ("point", True, None),
+        ("tolerance", True, None),
+        ("kinds", False, None),
+    ],
     "label": [
         ("handles", True, None),
         ("height", False, None),

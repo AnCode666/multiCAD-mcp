@@ -95,6 +95,8 @@ class AutoCADAdapter(
 
 **Without a CAD** - `EzdxfAdapter` (`ezdxf_adapter.py`, with its parts in `adapters/dxf/`) implements the same `CADInterface` on DXF files, with [ezdxf](https://ezdxf.mozman.at/). The tools do not know which adapter they use. It shares with the COM mixins the geometry of outlines, the search of texts, the format of the metadata and the Excel export.
 
+With a CAD, `DxfCopyMixin` uses this adapter too: the CAD writes a temporary DXF copy, with the same handles, and `intersections`, `snap` and the viewer of the dashboard work on it. The geometry is in `crossings.py`.
+
 ### 4. AdapterRegistry (`adapter_manager.py`)
 
 Singleton class that encapsulates adapter state:

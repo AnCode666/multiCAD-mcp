@@ -22,6 +22,7 @@ from .audit_mixin import AuditMixin
 from .plot_mixin import PlotMixin
 from .entity_data_mixin import EntityDataMixin
 from .xref_mixin import XrefMixin
+from .dxf_copy_mixin import DxfCopyMixin
 from .inspection_mixin import InspectionMixin
 from .annotation_mixin import AnnotationMixin
 
@@ -119,6 +120,7 @@ __all__ = [
     "EntityDataMixin",
     "XrefMixin",
     "InspectionMixin",
+    "DxfCopyMixin",
     "AnnotationMixin",
     # Helper classes and functions
     "com_session",

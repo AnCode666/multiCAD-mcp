@@ -36,6 +36,7 @@ SS_SELECTION_GET = "_selection_get"
 SS_TEXT_SEARCH = "_text_search_ss"
 SS_AREA = "_area_ss"
 SS_INSPECTION = "_inspection_ss"
+SS_DXF_COPY = "_dxf_copy_ss"
 
 # ========== AutoCAD Window Classes ==========
 

@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -500,6 +500,24 @@ async def api_cad_entities(
     except Exception as e:
         logger.error(f"Failed to extract entities: {e}")
         return {"success": False, "error": str(e)}
+
+
+@api_app.get("/api/cad/plan")
+def api_cad_plan() -> JSONResponse:
+    """Get the visible part of the active drawing, to show it in the page.
+
+    It can take some seconds, so it runs in its own thread (it is not async).
+    """
+    from adapters.adapter_manager import get_adapter
+
+    try:
+        adapter = get_adapter(only_if_running=True)
+        if hasattr(adapter, "check_document_change"):
+            adapter.check_document_change()
+        return JSONResponse({"success": True, "plan": adapter.get_plan()})
+    except Exception as e:
+        logger.error(f"Failed to show the drawing: {e}")
+        return JSONResponse({"success": False, "error": str(e)})
 
 
 @api_app.get("/api/cad/drawings")

@@ -13,6 +13,7 @@ from adapters.dxf import (
     DxfBlockMixin,
     DxfEntityMixin,
     DxfFileMixin,
+    DxfGeometryMixin,
     DxfInspectionMixin,
     DxfLayerMixin,
 )
@@ -36,6 +37,7 @@ class EzdxfAdapter(
     DxfFileMixin,
     DxfEntityMixin,
     DxfBlockMixin,
+    DxfGeometryMixin,
     DxfInspectionMixin,
     UtilityMixin,
     CADInterface,

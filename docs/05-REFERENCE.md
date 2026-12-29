@@ -11,7 +11,7 @@
 | `manage_blocks` | list, info, insert, create, get_attrs, set_attrs | Blocks |
 | `manage_layers` | create, delete, rename, on, off, set_color, is_on, list, info, purge | Layers |
 | `manage_files` | save, open, new, close, list, switch | Files |
-| `manage_entities` | select, move, rotate, scale, set_color, set_layer, set_color_bylayer, copy, paste, delete, find_text, replace_text, audit | Entities |
+| `manage_entities` | select, move, rotate, scale, set_color, set_layer, set_color_bylayer, copy, paste, delete, find_text, replace_text, audit, area, set_metadata, get_metadata, at, intersections, snap, label, dimension_outline | Entities |
 | `export_data` | scope=all/selected, format=json/excel | Export |
 | `prompt_user` | point, entity, distance, string | Ask the user |
 
@@ -168,6 +168,8 @@ area|handles                 → area|A1,B2 (or area|layer|ROOMS)
 set_metadata|handles|key|value → set_metadata|A1|fire|EI60
 get_metadata|handles         → get_metadata|A1
 at|x,y                       → at|10,20
+intersections|handles        → intersections|A1,B2 (or intersections|layer|WALLS)
+snap|x,y|tolerance|kinds     → snap|10,20|0.5
 label|handles|height|layer   → label|A1,B2
 dimension_outline|handles|mode|offset|height|layer → dimension_outline|A1|sides
 ```
@@ -199,6 +201,20 @@ dimension_outline|handles|mode|offset|height|layer → dimension_outline|A1|side
 - Up to 200 entities are listed. The totals include all of them.
 
 **`at`:** closed polylines and circles of model space around a point, such as the room at that place. The result is the same as in `area` without the totals, with the smallest one first and the `metadata` of each one. Layers that are off, frozen or locked are included. With `prompt_user`, the user can pick the point.
+
+**`intersections`:** points of model space where lines, polylines, circles, arcs, ellipses, splines and blocks cross or touch, with the two `handles` of each one.
+
+- The contents of blocks are included. Texts, hatches and dimensions are listed in `skipped`.
+- Two lines along the same line have none, even if they overlap. Entities at different heights do not cross.
+- Up to 200 points are listed, and `count` includes all of them. If too many entities are near each other it fails, and asks for fewer.
+
+**`snap`:** exact points near another one, to draw from them: ends, midpoints and centers of lines, polylines, circles, arcs, ellipses and splines of model space. The nearest is the first, and up to 5 are listed.
+
+- `tolerance` is in drawing units and has no default: 0.5 is half a metre in one drawing and half a millimetre in another.
+- `kinds`: some of `endpoint`, `midpoint` and `center`. All of them by default.
+- It does not look inside blocks.
+
+With a CAD, both work on a temporary DXF copy that the CAD writes. In large drawings that takes some seconds.
 
 **`set_metadata` / `get_metadata`:** custom data saved inside the entity (XDATA of the application `MULTICAD_BIM`), up to about 15,000 characters.
 
