@@ -1014,6 +1014,41 @@ class CADInterface(ABC):
         pass
 
     @abstractmethod
+    def find_intersections(
+        self, handles: Optional[List[str]] = None, layer: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """
+        Find where some entities cross or touch each other.
+
+        Returns:
+            Dict: compared (number of entities), points (point and handles of each one)
+            and skipped (reason -> handles)
+        """
+        pass
+
+    @abstractmethod
+    def find_snap_points(
+        self, x: float, y: float, tolerance: float
+    ) -> List[Dict[str, Any]]:
+        """
+        Return the ends, midpoints and centers near a point, first the nearest ones.
+
+        Returns:
+            List: kind, point, distance and handles of each one
+        """
+        pass
+
+    @abstractmethod
+    def get_plan(self) -> Dict[str, Any]:
+        """
+        Return model space as shapes that a web page can draw.
+
+        Returns:
+            Dict: See adapters.dxf.web_plan.build_plan
+        """
+        pass
+
+    @abstractmethod
     def label_outlines(
         self,
         handles: List[str],

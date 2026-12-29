@@ -166,6 +166,12 @@ class DxfBase:
             raise ValueError("there is no such entity")
         return entity
 
+    def _handles_on_layer(self, layer: str, operation: str) -> List[str]:
+        name = layer.strip().lower()
+        if not self._dxf.layers.has_entry(name):
+            raise CADOperationError(operation, f"there is no layer '{layer}'")
+        return [e.dxf.handle for e in self._model if e.dxf.layer.lower() == name]
+
     def _locked_layers(self) -> Set[str]:
         return {layer.Name.lower() for layer in self.document.Layers if layer.Lock}
 
@@ -186,7 +192,8 @@ class DxfBase:
                     raise ValueError("its layer is locked")
                 done[handle] = action(entity)
             except (ValueError, TypeError, AttributeError, ezdxf.DXFError) as e:
-                logger.warning(f"Entity {handle} skipped: {e}")
+                level = logging.WARNING if editing else logging.DEBUG
+                logger.log(level, f"Entity {handle} skipped: {e}")
                 skipped.setdefault(str(e), []).append(handle)
         return done
 

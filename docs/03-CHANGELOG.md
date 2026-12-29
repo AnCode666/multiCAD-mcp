@@ -32,11 +32,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **What is here** in `manage_entities`: `at` finds the closed outlines around a point, with their area and metadata. Contributed by Jose Manuel Caamaño (#14).
 - **Labels and dimensions of rooms** in `manage_entities`: `label` writes the name and an area that updates itself, and `dimension_outline` adds overall dimensions or one for each side. Contributed by Jose Manuel Caamaño (#15).
 - **DXF files without a CAD**: `--cad dxf` draws, measures, edits and plots DXF files with the same tools and no CAD application, based on the engine by Jose Manuel Caamaño (#7).
+- **Drawing viewer** in the dashboard: shows the drawing with zoom, layers and the area of each room, and downloads it as a single HTML file. Contributed by Jose Manuel Caamaño (#14, #18).
+- **Intersections** in `manage_entities`: `intersections` finds where lines, curves and blocks cross. Contributed by Jose Manuel Caamaño (#18).
+- **Snap points** in `manage_entities`: `snap` finds the exact end, midpoint or center near a point. Contributed by Jose Manuel Caamaño (#18).
 - **Open files** in `manage_files`: `open|C:/drawings/plan.dwg`.
 - **Continuous integration**: Unit tests and type checking on Windows for every pull request.
 
 ### Fixed
 
+- **Installed package**: it now includes the files of the web dashboard.
 - **Multileaders**: `mleader` in shorthand format always failed because its points were not read.
 - **Splines**: `spline` entities failed with a COM argument error. They are now drawn, open or closed. Only cubic splines are supported.
 - **Busy CAD**: Calls that the CAD application rejects while it is busy are now retried for up to 10 seconds. Before, exports could silently contain `Unknown` entities. If the CAD stays busy, the export fails with a clear message.

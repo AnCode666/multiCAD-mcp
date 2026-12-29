@@ -9,6 +9,7 @@ from ezdxf import zoom
 
 from adapters.dxf.base import DxfBase, DxfDocument, unavailable
 from adapters.dxf.plot import write_pdf, write_svg
+from adapters.dxf.web_plan import build_plan
 from adapters.mixins.file_mixin import FileMixin
 from adapters.mixins.plot_mixin import PAPER_SIZES
 from core import CADInterface, CADOperationError, Coordinate
@@ -158,6 +159,10 @@ class DxfFileMixin(DxfBase, FileMixin):
         )
         write_svg(self._dxf, path)
         return {"path": str(path), "data": ""}
+
+    def get_plan(self) -> Dict[str, Any]:
+        """Return the drawing for the web page of the dashboard."""
+        return build_plan(self.document)
 
     def get_screenshot(self) -> Dict[str, str]:
         """Fail: there is no window."""

@@ -24,7 +24,7 @@ def _in_polygon(x: float, y: float, vertices: Sequence[Vertex]) -> bool:
     return inside
 
 
-def _arc_center(start: Vertex, end: Vertex, bulge: float) -> Vertex:
+def arc_center(start: Vertex, end: Vertex, bulge: float) -> Vertex:
     offset = (1 - bulge**2) / (4 * bulge)
     return (
         (start[0] + end[0]) / 2 - (end[1] - start[1]) * offset,
@@ -42,7 +42,7 @@ def _between_chord_and_arc(
     side = dx * (y - start[1]) - dy * (x - start[0])  # Positive at the left
     if side * bulge >= 0:  # A positive bulge is at the right
         return False
-    center_x, center_y = _arc_center(start, end, bulge)
+    center_x, center_y = arc_center(start, end, bulge)
     radius = chord * (1 + bulge**2) / (4 * abs(bulge))
     return math.hypot(x - center_x, y - center_y) < radius
 
@@ -68,7 +68,7 @@ def flatten(vertices: Sequence[Vertex], bulges: Sequence[float]) -> List[Vertex]
         points.append(start)
         if not bulge:
             continue
-        center_x, center_y = _arc_center(start, end, bulge)
+        center_x, center_y = arc_center(start, end, bulge)
         dx, dy = start[0] - center_x, start[1] - center_y
         angle = 4 * math.atan(bulge)
         steps = math.ceil(abs(angle) / _ARC_STEP)

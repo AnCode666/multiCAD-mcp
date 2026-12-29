@@ -28,7 +28,22 @@ The dashboard provides a real-time monitor of the CAD state. You can manually re
 - Active layer information
 - Block library size
 
-### 2. Layers Section
+### 2. Drawing Section ("Plano")
+
+**Drawing Viewer**
+- Shows model space with its colors, texts, blocks and hatches
+- Zoom with the wheel, move by dragging, and "Encuadrar" to see everything
+- Turn layers on and off, only in the viewer
+- Click inside a closed polyline or circle to see its area, perimeter, layer, handle and name (the metadata `name`)
+
+The drawing is loaded when the section is opened, and again with "Refrescar". It is not updated after each change. Layers that are off or frozen, images and the content of external references are not shown.
+
+**Download**
+- "Descargar HTML" saves the drawing and its viewer in a single file, which works without the server or a CAD. It is a copy: it does not change with the drawing.
+
+With a CAD, the viewer uses a temporary DXF copy that the CAD writes. A drawing with 13,000 entities takes 10 to 20 seconds.
+
+### 3. Layers Section
 
 **Layer Management**
 - View all layers in the active drawing
@@ -40,7 +55,7 @@ The dashboard provides a real-time monitor of the CAD state. You can manually re
 - Automatically syncs with CAD application
 - Reflects changes made via API or CAD UI
 
-### 3. Blocks Section
+### 4. Blocks Section
 
 **Block Library**
 - Browse all blocks in active drawing
@@ -48,7 +63,7 @@ The dashboard provides a real-time monitor of the CAD state. You can manually re
 - See block references count
 - Copy block information
 
-### 4. Entities Section
+### 5. Entities Section
 
 **Entity Browser**
 - List all entities in active drawing
@@ -126,6 +141,30 @@ Get entities from active drawing.
       "color": 256
     }
   ]
+}
+```
+
+### GET `/api/cad/plan`
+
+Get the visible part of model space. The paths are SVG, in whole numbers, and the longest side of the drawing is 1,000,000. A `weight` of 0 means that the shape is filled.
+
+```json
+{
+  "success": true,
+  "plan": {
+    "name": "plan.dxf",
+    "units": "m",
+    "metres": 1.0,
+    "size": [1000000, 500000],
+    "background": "#0f172a",
+    "layers": ["ROOMS"],
+    "shapes": [
+      {"layer": "ROOMS", "color": "#ff0000", "weight": 0.25, "paths": ["M0 0l1000000 0"]}
+    ],
+    "outlines": [
+      {"handle": "2F", "layer": "ROOMS", "name": "Hall", "area": 50.0, "perimeter": 30.0, "path": "M0 0L1000000 0L1000000 500000Z"}
+    ]
+  }
 }
 ```
 
