@@ -14,6 +14,7 @@ SHORTHAND FORMAT (one per line):
     list                          → list
     info                          → info
     purge                         → purge
+    template|name                 → template|aeco
 """
 
 import json
@@ -25,6 +26,7 @@ from pydantic import ValidationError
 
 from core.models import CreateLayerRequest
 from mcp_tools.inputs import OperationsInput
+from mcp_tools.layer_templates import LAYER_TEMPLATE_ALIASES, LAYER_TEMPLATES
 from mcp_tools.decorators import cad_tool, get_current_adapter
 from mcp_tools.shorthand import parse_layer_ops_input
 
@@ -246,6 +248,36 @@ def _purge(spec: Dict[str, Any]) -> Dict[str, Any]:
     return {"success": True, **result, "detail": detail}
 
 
+def _template(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Create the layers of a template. Those that exist do not change.
+
+    Args:
+        spec: Operation spec with keys: name (str).
+
+    Returns:
+        Dict with keys: success (bool), detail (str), created, existing and failed
+        (lists of names), layers (dict: name to its use).
+    """
+    name = str(spec["name"]).strip().lower()
+    name = LAYER_TEMPLATE_ALIASES.get(name, name)
+    if name not in LAYER_TEMPLATES:
+        known = ", ".join(LAYER_TEMPLATES)
+        return {"success": False, "error": f"Unknown template '{name}'. Use: {known}"}
+    layers = LAYER_TEMPLATES[name]
+    result = get_current_adapter().create_missing_layers([spec[:3] for spec in layers])
+    detail = f"Created {len(result['created'])} layer(s)"
+    if result["existing"]:
+        detail += f". {len(result['existing'])} already existed and did not change"
+    if result["failed"]:
+        detail += f". {len(result['failed'])} could not be created"
+    return {
+        "success": not result["failed"],
+        "detail": detail,
+        **result,
+        "layers": {layer.name: layer.description for layer in layers},
+    }
+
+
 # Dispatch table: action -> (handler, required_fields)
 LAYER_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "create": (_create, ["name"]),
@@ -258,6 +290,7 @@ LAYER_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "is_on": (_is_on, ["name"]),
     "info": (_info, []),
     "purge": (_purge, []),
+    "template": (_template, ["name"]),
 }
 
 
@@ -306,6 +339,11 @@ def register_layer_tools(mcp):
                 list                          → list
                 info                          → info
                 purge                         → purge (delete all unused layers)
+                template|name                 → template|aeco
+
+                template creates a set of layers with their colors and lineweights:
+                "aeco" (architecture, names in Spanish), "aia" (names in the style of the
+                AIA) or "mep" (services). The layers that exist do not change.
 
                 DEFAULTS: color=white, lineweight=25
 

@@ -569,6 +569,13 @@ class CADInterface(ABC):
         pass
 
     @abstractmethod
+    def create_missing_layers(
+        self, layers: List[Tuple[str, str, int]]
+    ) -> Dict[str, List[str]]:
+        """Create several layers (name, color, lineweight). Existing ones do not change."""
+        pass
+
+    @abstractmethod
     def set_current_layer(self, name: str) -> bool:
         """
         Set the active/current layer.

@@ -453,12 +453,16 @@ LAYER_OP_FIELDS: Dict[str, FieldList] = {
         ("name", True, None),
     ],
     "purge": [],
+    "template": [
+        ("name", True, None),
+    ],
 }
 
 # Action aliases for layers
 LAYER_ACTION_ALIASES = {
     "on": "turn_on",
     "off": "turn_off",
+    "plantilla": "template",
 }
 
 

@@ -8,7 +8,7 @@ import logging
 import time
 import math
 from pathlib import Path
-from typing import Any, Callable, TypeVar, List, Optional, TYPE_CHECKING
+from typing import Any, Callable, Dict, TypeVar, List, Optional, Tuple, TYPE_CHECKING
 from functools import wraps
 from contextlib import contextmanager
 import sys
@@ -179,6 +179,9 @@ class UtilityMixin:
 
         def is_connected(self) -> bool: ...
         def validate_lineweight(self, weight: int) -> int: ...
+        def create_layer(
+            self, name: str, color: str | int = "white", lineweight: int = 0
+        ) -> bool: ...
 
     def _validate_connection(self) -> None:
         """Check if connection is still alive, otherwise reconnect.
@@ -248,6 +251,33 @@ class UtilityMixin:
             )
 
         return self.document
+
+    def create_missing_layers(
+        self, layers: List[Tuple[str, str, int]]
+    ) -> Dict[str, List[str]]:
+        """Create several layers in a single undo step. Those that exist do not change.
+
+        Args:
+            layers: Name, color and lineweight of each one.
+
+        Returns:
+            Dictionary with the names that were ``created``, ``existing`` and ``failed``.
+        """
+        document = self._get_document("create_missing_layers")
+        found = {layer.Name.lower() for layer in document.Layers}
+        result: Dict[str, List[str]] = {"created": [], "existing": [], "failed": []}
+        document.StartUndoMark()
+        try:
+            for name, color, lineweight in layers:
+                if name.lower() in found:
+                    result["existing"].append(name)
+                elif self.create_layer(name, color, lineweight):
+                    result["created"].append(name)
+                else:
+                    result["failed"].append(name)
+        finally:
+            document.EndUndoMark()
+        return result
 
     def _wait_for(
         self,

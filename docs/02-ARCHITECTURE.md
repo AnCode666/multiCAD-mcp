@@ -51,7 +51,7 @@ Entry point that registers **9 unified MCP tools** via FastMCP. These tools act 
 | session.py | `manage_session` | 15 | Connection, view, history, dashboard |
 | drawing.py | `draw_entities` | 10 | Unified entity creation |
 | blocks.py | `manage_blocks` | 6 | Block management & attributes |
-| layers.py | `manage_layers` | 10 | Layer management, queries & purge |
+| layers.py | `manage_layers` | 11 | Layer management, queries, purge & templates |
 | files.py | `manage_files` | 6 | File operations |
 | entities.py | `manage_entities` | 13 | Select, move, rotate, scale, color, find and replace text, audit |
 | export.py | `export_data` | 4 | Data extraction & Excel |
