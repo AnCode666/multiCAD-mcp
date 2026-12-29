@@ -11,7 +11,7 @@
 | `manage_blocks` | list, info, insert, create, get_attrs, set_attrs | Blocks |
 | `manage_layers` | create, delete, rename, on, off, set_color, is_on, list, info, purge | Layers |
 | `manage_files` | save, open, new, close, list, switch | Files |
-| `manage_entities` | select, move, rotate, scale, set_color, set_layer, set_color_bylayer, copy, paste, delete, find_text, replace_text, audit, area, set_metadata, get_metadata, at, intersections, snap, label, dimension_outline, offset, fillet, chamfer, explode, matchprop | Entities |
+| `manage_entities` | select, move, rotate, scale, set_color, set_layer, set_color_bylayer, copy, paste, delete, find_text, replace_text, audit, area, set_metadata, get_metadata, at, intersections, snap, label, dimension_outline, offset, fillet, chamfer, explode, matchprop, trim, extend, join, boundary | Entities |
 | `export_data` | scope=all/selected, format=json/excel | Export |
 | `prompt_user` | point, entity, distance, string | Ask the user |
 
@@ -177,6 +177,10 @@ fillet|handles|radius        → fillet|A1,B2|5
 chamfer|handles|distance1|distance2 → chamfer|A1,B2|5|3
 explode|handles              → explode|A1,B2
 matchprop|source|handles     → matchprop|A1|B2,C3
+trim|handle|limits|x,y       → trim|A1|B2,C3|5,0
+extend|handle|limits|x,y     → extend|A1|B2
+join|handles|tolerance       → join|A1,B2,C3
+boundary|x,y|layer           → boundary|5,5|ROOMS
 ```
 
 **`by`:** `color` | `layer` | `type`
@@ -255,6 +259,24 @@ With a CAD, both work on a temporary DXF copy that the CAD writes. In large draw
 **`explode`:** replaces blocks and polylines by their parts. The arcs stay as arcs, and the visible attributes of a block become texts with their values. The metadata of the original is lost.
 
 **`matchprop`:** gives some entities the layer, color, linetype, linetype scale, lineweight and transparency of `source`.
+
+**`trim` / `extend`:** cut or lengthen a line, an arc or a polyline up to other entities, the `limits`. They can be of any type with lines or curves, also blocks. `trim` accepts circles too, that become arcs.
+
+- In `trim`, the point is on the part to remove. If it is between two limits, two entities are left.
+- In `extend`, the point is near the end to extend. Without it, it is the end closest to a limit. The limits must really be on its way: their prolongation does not count.
+- If no limit cuts or reaches the entity, it is an error and it does not change.
+
+**`join`:** makes one polyline from lines, arcs and open polylines, in any order and direction, and closes it if the ends meet. It has the layer and color of the first one. The others are deleted.
+
+- The ends must touch. `tolerance` allows gaps up to that distance.
+- If an entity does not fit in a single path, the error says which one and nothing changes.
+
+**`boundary`:** draws a closed polyline along the visible lines and arcs around a point of model space, such as the walls of a room, even if they cross or go further than the room. It returns its area.
+
+- It needs no gaps. If there is one, the error says where the loose ends are. If a line ends inside of the outline, it is drawn without it, and `loose_ends` says where.
+- What is inside, such as a column, is not subtracted from the area.
+- Ellipses and splines are followed with short straight sides.
+- It can take several seconds in large drawings.
 
 In both, `layer` is created if needed, and is the current one by default. A locked layer is an error. Each operation is a single undo step.
 

@@ -344,6 +344,24 @@ ENTITY_OP_FIELDS: Dict[str, FieldList] = {
         ("source", True, None),
         ("handles", True, None),
     ],
+    "trim": [
+        ("handle", True, None),
+        ("limits", True, None),
+        ("point", True, None),
+    ],
+    "extend": [
+        ("handle", True, None),
+        ("limits", True, None),
+        ("point", False, None),
+    ],
+    "join": [
+        ("handles", True, None),
+        ("tolerance", False, None),
+    ],
+    "boundary": [
+        ("point", True, None),
+        ("layer", False, None),
+    ],
 }
 
 

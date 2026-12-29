@@ -36,6 +36,7 @@ from .mixins import (
     DxfCopyMixin,
     AnnotationMixin,
     EditMixin,
+    PathMixin,
     com_session,
     SelectionSetManager,
     com_safe,
@@ -75,6 +76,7 @@ class AutoCADAdapter(
     DxfCopyMixin,
     AnnotationMixin,
     EditMixin,
+    PathMixin,
     CADInterface,
 ):
     """Adapter for controlling AutoCAD via COM interface.

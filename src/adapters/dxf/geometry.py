@@ -26,7 +26,7 @@ from adapters.dxf.outlines import (
     polyline_vertices,
 )
 
-_CURVES = ("LINE", "LWPOLYLINE", "POLYLINE", "CIRCLE", "ARC", "ELLIPSE", "SPLINE")
+CURVES = ("LINE", "LWPOLYLINE", "POLYLINE", "CIRCLE", "ARC", "ELLIPSE", "SPLINE")
 
 
 def is_mirrored(entity: Any) -> bool:
@@ -50,7 +50,7 @@ def read_pieces(entity: Any) -> List[Piece]:
             piece
             for copy in copies
             for part in copy.virtual_entities()
-            if part.dxftype() in (*_CURVES, "INSERT")
+            if part.dxftype() in (*CURVES, "INSERT")
             for piece in read_pieces(part)
         ]
     if kind == "LINE":
@@ -136,7 +136,7 @@ class DxfGeometryMixin(DxfBase):
 
         def every() -> Iterator[Tuple[str, SnapPoint]]:
             for entity in self._model:
-                if entity.dxftype() in _CURVES:
+                if entity.dxftype() in CURVES:
                     try:
                         points = list(_snaps(entity))
                     except (ValueError, ezdxf.DXFError):  # Meshes and tilted planes

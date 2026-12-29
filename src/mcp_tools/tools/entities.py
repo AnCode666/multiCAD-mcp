@@ -28,6 +28,10 @@ SHORTHAND FORMAT (one per line):
     chamfer|handle1,handle2|distance1|distance2 → chamfer|A1,B2|5|3
     explode|handles               → explode|A1,B2
     matchprop|source|handles      → matchprop|A1|B2,C3
+    trim|handle|limits|x,y        → trim|A1|B2,C3|5,0 (the point is on the part to remove)
+    extend|handle|limits|x,y      → extend|A1|B2 (the point is optional, near the end to extend)
+    join|handles|tolerance        → join|A1,B2,C3
+    boundary|x,y|layer            → boundary|5,5|ROOMS
 """
 
 import json
@@ -788,6 +792,10 @@ def register_entity_tools(mcp):
                 chamfer|handle1,handle2|distance1|distance2 → chamfer|A1,B2|5|3
                 explode|handles               → explode|A1,B2
                 matchprop|source|handles      → matchprop|A1|B2,C3
+                trim|handle|limits|x,y        → trim|A1|B2,C3|5,0 (the point is on the part to remove)
+                extend|handle|limits|x,y      → extend|A1|B2 (the point is optional, near the end to extend)
+                join|handles|tolerance        → join|A1,B2,C3
+                boundary|x,y|layer            → boundary|5,5|ROOMS
 
                 find_text and replace_text cover TEXT, MTEXT and block attributes in
                 model space and layouts, and ignore case by default. Run find_text
@@ -827,6 +835,14 @@ def register_entity_tools(mcp):
 
                 explode replaces blocks and polylines by their parts. matchprop copies
                 the layer, color, linetype, lineweight and transparency.
+
+                trim and extend change lines, arcs and polylines (and trim, circles) up
+                to other entities, the "limits". join makes one polyline from lines, arcs
+                and polylines whose ends touch, or are closer than "tolerance".
+
+                boundary draws a closed polyline along the visible lines around a point,
+                such as the walls of a room, even if they are longer than the room. It
+                needs no gaps: if there is one, it says where the loose ends are.
 
                 set_metadata stores custom data in the entity, saved with the drawing.
                 An empty value deletes the key. For several keys, use JSON:

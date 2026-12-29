@@ -89,8 +89,8 @@ def box_of(pieces: Iterable[Piece]) -> Box:
     for start, end, bulge in pieces:
         margin = 0.0
         if bulge:
-            # An arc of up to half a circle never leaves the circle of its chord
-            margin = math.dist(start[:2], end[:2]) * max(1.0, abs(bulge))
+            # No point of an arc is further from its chord than its middle
+            margin = math.dist(start[:2], end[:2]) * abs(bulge) / 2 + _TOLERANCE
         xs += (min(start[0], end[0]) - margin, max(start[0], end[0]) + margin)
         ys += (min(start[1], end[1]) - margin, max(start[1], end[1]) + margin)
     return min(xs), min(ys), max(xs), max(ys)
@@ -228,15 +228,26 @@ def split_piece(piece: Piece, points: Iterable[Point]) -> List[Piece]:
     ]
 
 
-def distance_to(piece: Piece, x: float, y: float) -> float:
-    """Return the distance in plan from a point to a piece."""
+def length_of(piece: Piece) -> float:
+    """Return the length in plan of a piece."""
+    chord = math.dist(piece.start[:2], piece.end[:2])
+    if not piece.bulge:
+        return chord
+    return chord * math.atan(piece.bulge) * (1 + piece.bulge**2) / piece.bulge
+
+
+def nearest_on(piece: Piece, x: float, y: float) -> Tuple[float, float]:
+    """Return the distance in plan to a piece, and where the nearest point is.
+
+    That is a fraction of the piece, from 0 at its start to 1 at its end.
+    """
     side = _Side(piece, x, y)
+    nearest = None
     if side.bulge:
         to_center = math.hypot(*side.center)
-        if to_center <= _TOLERANCE:
-            return side.radius
-        scale = 1 - side.radius / to_center
-        nearest = (side.center[0] * scale, side.center[1] * scale)
+        if to_center > _TOLERANCE:
+            scale = 1 - side.radius / to_center
+            nearest = (side.center[0] * scale, side.center[1] * scale)
     elif side.length:
         along = -(side.start[0] * side.vector[0] + side.start[1] * side.vector[1])
         fraction = along / side.length**2
@@ -244,9 +255,36 @@ def distance_to(piece: Piece, x: float, y: float) -> float:
             side.start[0] + fraction * side.vector[0],
             side.start[1] + fraction * side.vector[1],
         )
-    if side.length and side.fraction(*nearest) is not None:
-        return math.hypot(*nearest)
-    return min(math.dist(end[:2], (x, y)) for end in piece[:2])
+    if nearest is not None and side.length:
+        inside = side.fraction(*nearest)
+        if inside is not None:
+            return math.hypot(*nearest), min(1.0, max(0.0, inside))
+    to_start, to_end = (math.dist(end[:2], (x, y)) for end in piece[:2])
+    return (to_start, 0.0) if to_start <= to_end else (to_end, 1.0)
+
+
+def distance_to(piece: Piece, x: float, y: float) -> float:
+    """Return the distance in plan from a point to a piece."""
+    return nearest_on(piece, x, y)[0]
+
+
+def part_of(piece: Piece, since: float, to: float) -> Piece:
+    """Return the part of a piece between two fractions, backwards if needed."""
+
+    def at(fraction: float) -> Point:
+        if fraction in (0.0, 1.0):
+            return piece.end if fraction else piece.start
+        (x1, y1, z1), (x2, y2, z2), bulge = piece
+        z = z1 + fraction * (z2 - z1)
+        if not bulge:
+            return x1 + fraction * (x2 - x1), y1 + fraction * (y2 - y1), z
+        x, y = arc_center((x1, y1), (x2, y2), bulge)
+        angle = 4 * math.atan(bulge) * fraction
+        cos, sin = math.cos(angle), math.sin(angle)
+        dx, dy = x1 - x, y1 - y
+        return x + dx * cos - dy * sin, y + dx * sin + dy * cos, z
+
+    return Piece(at(since), at(to), math.tan(math.atan(piece.bulge) * (to - since)))
 
 
 def crossings(first: Sequence[Piece], second: Sequence[Piece]) -> List[Point]:

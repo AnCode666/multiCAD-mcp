@@ -9,14 +9,13 @@ from functools import wraps
 from typing import Any, Callable, Dict, List, Optional
 
 from adapters.dxf import (
-    DxfAnnotationMixin,
     DxfBlockMixin,
-    DxfEditMixin,
     DxfEntityMixin,
     DxfFileMixin,
     DxfGeometryMixin,
     DxfInspectionMixin,
     DxfLayerMixin,
+    DxfPathMixin,
 )
 from adapters.dxf.base import DxfDocument, unavailable
 from adapters.mixins.utility_mixin import UtilityMixin
@@ -33,13 +32,12 @@ def _one_at_a_time(method: Callable[..., Any]) -> Callable[..., Any]:
 
 
 class EzdxfAdapter(
-    DxfAnnotationMixin,  # With the ones for drawing and data
+    DxfPathMixin,  # With the ones for edits, annotations, drawing and data
     DxfLayerMixin,
     DxfFileMixin,
     DxfEntityMixin,
     DxfBlockMixin,
     DxfGeometryMixin,
-    DxfEditMixin,
     DxfInspectionMixin,
     UtilityMixin,
     CADInterface,

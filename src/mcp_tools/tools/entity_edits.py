@@ -1,6 +1,6 @@
 """Actions of manage_entities that make entities from others."""
 
-from typing import Any, Dict, Optional, Tuple, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 from core import InvalidParameterError
 from mcp_tools.decorators import get_current_adapter
@@ -10,6 +10,9 @@ from mcp_tools.helpers import (
     positive_number,
     required_handles,
 )
+
+_TOUCHING = 1e-6  # Drawing units
+_MAX_LOOSE_ENDS = 20
 
 
 def _required_number(spec: Dict[str, Any], field: str) -> float:
@@ -138,6 +141,101 @@ def matchprop(spec: Dict[str, Any]) -> Dict[str, Any]:
     return _result({}, count, found["skipped"], detail)
 
 
+def _limits(spec: Dict[str, Any]) -> List[str]:
+    try:
+        return required_handles({"handles": spec["limits"]})
+    except ValueError as e:
+        raise ValueError("'limits' is empty") from e
+
+
+def trim(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Remove the part of an entity at a point, up to the limits at both sides.
+
+    Args:
+        spec: Operation spec with keys: handle (str), limits (str or list) and point
+            (str, of the part to remove).
+
+    Returns:
+        Dict with keys: success (bool), count (int), handles (list) and detail (str).
+    """
+    x, y = parse_coordinate(str(spec["point"]))[:2]
+    handles = get_current_adapter().trim_entity(
+        str(spec["handle"]).strip(), _limits(spec), x, y
+    )
+    return {
+        "success": True,
+        "count": len(handles),
+        "handles": handles,
+        "detail": f"Trimmed, {len(handles)} left",
+    }
+
+
+def extend(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Extend an end of an entity up to the first limit that it finds.
+
+    Args:
+        spec: Operation spec with keys: handle (str), limits (str or list) and point
+            (str, optional: near the end to extend).
+
+    Returns:
+        Dict with keys: success (bool), count (int), handle (str) and detail (str).
+    """
+    point = spec.get("point")
+    near = parse_coordinate(str(point))[:2] if point else None
+    handle = get_current_adapter().extend_entity(
+        str(spec["handle"]).strip(), _limits(spec), near
+    )
+    return {"success": True, "count": 1, "handle": handle, "detail": "Extended"}
+
+
+def join(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Join lines, arcs and open polylines into a single polyline.
+
+    Args:
+        spec: Operation spec with keys: handles (str or list) and tolerance (float,
+            optional: largest gap between two ends).
+
+    Returns:
+        Dict with keys: success (bool), count (int), handle (str), closed (bool) and
+        detail (str).
+    """
+    handles = list(dict.fromkeys(item.upper() for item in required_handles(spec)))
+    if len(handles) < 2:
+        raise ValueError("It needs the handles of two entities or more")
+    tolerance = positive_number(spec, "tolerance") or _TOUCHING
+    joined = get_current_adapter().join_entities(handles, tolerance)
+    kind = "a closed" if joined["closed"] else "an open"
+    detail = f"Joined {len(handles)} entities into {kind} polyline"
+    return {"success": True, "count": len(handles), **joined, "detail": detail}
+
+
+def boundary(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Draw a closed polyline along the lines around a point.
+
+    Args:
+        spec: Operation spec with keys: point (str) and layer (str, optional).
+
+    Returns:
+        Dict with keys: success (bool), count (int), handle (str), area (float, in
+        drawing units), loose_ends (list, if any) and detail (str).
+    """
+    x, y = parse_coordinate(str(spec["point"]))[:2]
+    drawn = get_current_adapter().draw_boundary(x, y, layer=spec.get("layer"))
+    result = {
+        "success": True,
+        "count": 1,
+        "handle": drawn["handle"],
+        "area": round(drawn["area"], 4),
+        "detail": "Drew the outline around this point",
+    }
+    if drawn["loose_ends"]:
+        result["loose_ends"] = [
+            [round(value, 6) for value in end[:2]]
+            for end in drawn["loose_ends"][:_MAX_LOOSE_ENDS]
+        ]
+    return result
+
+
 def _result(
     done: Dict[str, Any], count: int, skipped: Dict[str, Any], detail: str
 ) -> Dict[str, Any]:
@@ -155,4 +253,8 @@ EDIT_DISPATCH = {
     "chamfer": (chamfer, ["handles", "distance1"]),
     "explode": (explode, ["handles"]),
     "matchprop": (matchprop, ["source", "handles"]),
+    "trim": (trim, ["handle", "limits", "point"]),
+    "extend": (extend, ["handle", "limits"]),
+    "join": (join, ["handles"]),
+    "boundary": (boundary, ["point"]),
 }

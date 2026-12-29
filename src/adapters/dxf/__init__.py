@@ -8,6 +8,7 @@ from .files import DxfFileMixin
 from .geometry import DxfGeometryMixin
 from .inspection import DxfInspectionMixin
 from .layers import DxfLayerMixin
+from .paths import DxfPathMixin
 
 __all__ = [
     "DxfAnnotationMixin",
@@ -18,4 +19,5 @@ __all__ = [
     "DxfGeometryMixin",
     "DxfInspectionMixin",
     "DxfLayerMixin",
+    "DxfPathMixin",
 ]

@@ -80,7 +80,7 @@ def _side_of(pieces: Sequence[Piece], x: float, y: float) -> int:
             continue
         at_end = ends[1] < ends[0]
         px, py, _ = piece.end if at_end else piece.start
-        ux, uy = _direction(piece, at_end)
+        ux, uy = direction_of(piece, at_end)
         cross = ux * (y - py) - uy * (x - px)
         if abs(cross) <= _TOLERANCE:
             continue
@@ -132,7 +132,7 @@ def offset_path(pieces: Sequence[Piece], distance: float, closed: bool) -> List[
             paths = [path for path in paths if signed_area(path) * area > 0]
     if not paths:
         raise ValueError(NOT_POSSIBLE)
-    return [_joined(path, closed) for path in paths]
+    return [joined_path(path, closed) for path in paths]
 
 
 def _ends_on(piece: Piece, others: Sequence[Piece]) -> List[Point]:
@@ -188,7 +188,7 @@ def _moved(piece: Piece, distance: float) -> Piece:
     return Piece(start, end, bulge if scale * radius > _TOLERANCE else 0.0)
 
 
-def _direction(piece: Piece, at_end: bool) -> Tuple[float, float]:
+def direction_of(piece: Piece, at_end: bool) -> Tuple[float, float]:
     """Return the direction of a side at one of its ends."""
     (x1, y1, _), (x2, y2, _), bulge = piece
     angle = math.atan2(y2 - y1, x2 - x1)
@@ -204,8 +204,8 @@ def _raw_offset(pieces: Sequence[Piece], distance: float, closed: bool) -> Path:
         end, start = raw[index].end, raw[after].start
         if math.dist(end, start) <= _TOLERANCE:
             continue
-        ux, uy = _direction(pieces[index], at_end=True)
-        vx, vy = _direction(pieces[after], at_end=False)
+        ux, uy = direction_of(pieces[index], at_end=True)
+        vx, vy = direction_of(pieces[after], at_end=False)
         turn = math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)
         if turn * distance < 0:  # The sides move away from each other
             corner = _extended_corner(raw[index], raw[after], abs(distance))
@@ -236,7 +236,7 @@ def _extended_corner(first: Piece, second: Piece, distance: float) -> Optional[P
             radius = math.dist((cx, cy), start)
             longer.append(arc_pieces((cx, cy, z), radius, 0, math.tau))
         else:
-            ux, uy = _direction(piece, at_end)
+            ux, uy = direction_of(piece, at_end)
             sign = 1 if at_end else -1
             px, py, _ = piece.end if at_end else piece.start
             longer.append(
@@ -268,7 +268,7 @@ def _with_start(piece: Piece, start: Point) -> Piece:
     return Piece(start, piece.end, -turned.bulge)
 
 
-def _joined(path: Path, closed: bool) -> Path:
+def joined_path(path: Path, closed: bool) -> Path:
     """Join the consecutive parts of a path that are the same line or arc."""
     result: Path = []
     for part in path:
@@ -290,8 +290,8 @@ def _continues(first: Piece, second: Piece) -> bool:
         turn = math.atan(first.bulge) + math.atan(second.bulge)
         if math.dist(*centers) > 10 * _TOLERANCE or abs(turn) >= math.pi / 2 - 0.01:
             return False
-    ux, uy = _direction(first, at_end=True)
-    vx, vy = _direction(second, at_end=False)
+    ux, uy = direction_of(first, at_end=True)
+    vx, vy = direction_of(second, at_end=False)
     return abs(ux * vy - uy * vx) <= _TOLERANCE and ux * vx + uy * vy > 0
 
 
