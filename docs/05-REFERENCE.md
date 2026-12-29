@@ -10,7 +10,7 @@
 | `draw_entities` | line, circle, arc, rect, polyline, spline, text, dimension, leader, mleader, table, hatch | Drawing |
 | `manage_blocks` | list, info, insert, create, get_attrs, set_attrs | Blocks |
 | `manage_layers` | create, delete, rename, on, off, set_color, is_on, list, info, purge | Layers |
-| `manage_files` | save, new, close, list, switch | Files |
+| `manage_files` | save, open, new, close, list, switch | Files |
 | `manage_entities` | select, move, rotate, scale, set_color, set_layer, set_color_bylayer, copy, paste, delete, find_text, replace_text, audit | Entities |
 | `export_data` | scope=all/selected, format=json/excel | Export |
 | `prompt_user` | point, entity, distance, string | Ask the user |
@@ -229,6 +229,7 @@ In both, `layer` is created if needed, and is the current one by default. A lock
 ```
 save|path_or_filename|format|paper  → save|plan.pdf|pdf|A1
 save|filename                 → save|backup.dwg
+open|path                     → open|C:/drawings/plan.dwg
 new                           # create new drawing
 close|save_changes            → close|true
 list                          # list open drawings
@@ -242,6 +243,7 @@ switch|drawing_name           → switch|floor_plan.dwg
 - The PDF has the active space or layout in its current view, scaled to fit the paper. It is not to scale. The page setup of the drawing does not change.
 - A model in a 3D view, as in the BIM template of BricsCAD, is plotted in 3D. Change to a plan view first if you need one.
 - It is written with the PDF plotter of the CAD (`DWG To PDF` or `Print As PDF`). Without one, `Microsoft Print to PDF` is used, which has fewer paper sizes.
+- `open` accepts DWG and DXF files. If the file is already open, it becomes the active drawing.
 - Saving as DXF makes the open drawing that DXF file, as `SAVEAS` does in the CAD.
 
 ---
@@ -275,6 +277,27 @@ string|message               → string|Room name
 **`timeout`:** seconds to wait, from 15 to 600 (default 60). After that the request is cancelled in the CAD.
 
 Without an answer, `success` is `false` and the result has `cancelled` (Esc), `empty` (Enter without a value), `missed` (entity: click on an empty area) or `timed_out`. For an entity, AutoCAD reports Enter as `cancelled`.
+
+---
+
+## DXF files without a CAD
+
+Start the server with `--cad dxf` to work on DXF files with no CAD application. All the tools and the web dashboard work as with one, and any CAD can open the files.
+
+```
+open|C:/drawings/plan.dxf
+save|plan.dxf
+save|plan.pdf|pdf|A1
+```
+
+- Drawings are in memory: what is not saved is lost when the server stops. New ones are in millimetres.
+- DWG files cannot be opened or saved. Save them as DXF in the CAD first.
+- These need a CAD, and fail saying so: `undo`, `redo`, `screenshot`, `set_view_preset`, `set_visual_style`, `reload`, the area of regions and `prompt_user`.
+- `zoom_extents`, `zoom_window` and `zoom_center` set the view that a CAD shows when it opens the file.
+- `export_view` writes an SVG file. The PDF always has model space, fitted to the paper. Images and the content of external references are not drawn.
+- The area that `label` writes is a plain text: it does not change with the outline. Hatches do not follow their boundary either.
+- `draw_entities` draws tables as a block of lines and texts.
+- The area of splines is approximate, with an error below 0.001 %.
 
 ---
 

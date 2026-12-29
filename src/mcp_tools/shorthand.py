@@ -561,6 +561,9 @@ FILE_OP_FIELDS: Dict[str, FieldList] = {
         ("filename", False, None),
         ("format", False, "dwg"),
     ],
+    "open": [
+        ("filepath", True, None),
+    ],
     "new": [],
     "close": [
         ("save_changes", False, False),

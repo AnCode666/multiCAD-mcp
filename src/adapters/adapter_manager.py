@@ -34,6 +34,8 @@ class AdapterRegistry:
         self._adapter: Optional[Any] = None
         # Currently active CAD type name (e.g., "zwcad")
         self._cad_type: Optional[str] = None
+        # The only adapter to use, instead of looking for a CAD
+        self._chosen: Optional[Any] = None
         # Instance-level lock for mutations
         self._instance_lock = threading.Lock()
 
@@ -63,6 +65,11 @@ class AdapterRegistry:
     def get_cad_type(self) -> str:
         """Get the currently active CAD type name, or 'None' if disconnected."""
         return self._cad_type or "None"
+
+    def use_adapter(self, adapter: Any) -> None:
+        """Always use this adapter, even after disconnecting, instead of auto-detecting."""
+        with self._instance_lock:
+            self._chosen = adapter
 
     def get_adapter(self, only_if_running: bool = False) -> Any:
         """
@@ -109,6 +116,12 @@ class AdapterRegistry:
         A CAD is only launched if none is running. A busy one is an error: using the
         next one would draw in the wrong program.
         """
+        if self._chosen is not None:
+            if self._chosen.connect(only_if_running=only_if_running):
+                self._adapter = self._chosen
+                self._cad_type = self._chosen.cad_type
+            return
+
         from adapters import AutoCADAdapter
 
         cad_priorities = ["zwcad", "autocad", "bricscad", "gcad"]
@@ -191,6 +204,11 @@ def set_active_cad_type(cad_type: Optional[str]) -> None:
 def get_adapter(cad_type: Optional[str] = None, only_if_running: bool = False) -> Any:
     """Convenience function - delegates to singleton registry."""
     return _registry.get_adapter(only_if_running=only_if_running)
+
+
+def use_adapter(adapter: Any) -> None:
+    """Convenience function - delegates to singleton registry."""
+    _registry.use_adapter(adapter)
 
 
 def get_cad_instances() -> Dict[str, Any]:

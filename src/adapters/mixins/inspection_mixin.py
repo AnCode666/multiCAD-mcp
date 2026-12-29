@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 
 _DXF_TYPE, _DXF_LAYER = 0, 8
 # DXF name -> names of the CAD objects
-_TYPES = {
+CAD_OBJECT_NAMES = {
     "LINE": ("AcDbLine",),
     "LWPOLYLINE": ("AcDbPolyline",),
     "POLYLINE": (
@@ -110,7 +110,7 @@ def _count_by_filter(document: Any, selection: Any) -> Tuple[Dict, Dict]:
         select_in_model(selection, code, pattern)
         return selection.Count
 
-    types = {kind: count(_DXF_TYPE, kind) for kind in _TYPES}
+    types = {kind: count(_DXF_TYPE, kind) for kind in CAD_OBJECT_NAMES}
     layers = {
         layer.Name: count(_DXF_LAYER, layer_pattern(layer.Name))
         for layer in document.Layers
@@ -119,8 +119,8 @@ def _count_by_filter(document: Any, selection: Any) -> Tuple[Dict, Dict]:
 
 
 def _count_one_by_one(document: Any) -> Tuple[Dict, Dict]:
-    kinds = {name: kind for kind, names in _TYPES.items() for name in names}
-    types: Dict[str, int] = dict.fromkeys(_TYPES, 0)
+    kinds = {name: kind for kind, names in CAD_OBJECT_NAMES.items() for name in names}
+    types: Dict[str, int] = dict.fromkeys(CAD_OBJECT_NAMES, 0)
     layers = {layer.Name: 0 for layer in document.Layers}
     for entity in iter_entities(document.ModelSpace, {}):
         layers[entity.Layer] = layers.get(entity.Layer, 0) + 1

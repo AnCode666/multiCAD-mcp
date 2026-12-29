@@ -62,7 +62,7 @@ def _read_outline(document: Any, entity: Any) -> Outline:
     )
 
 
-def _name(metadata: Dict[str, Any]) -> str:
+def room_name(metadata: Dict[str, Any]) -> str:
     """Return the name of a room as MTEXT."""
     values = {key.lower(): value for key, value in metadata.items()}
     name = str(next((values[key] for key in _NAME_KEYS if values.get(key)), ""))
@@ -80,7 +80,7 @@ def _area_field(entity: Any, metres: Optional[float]) -> str:
     return f"{area} m²" if metres else area
 
 
-def _overall_sides(polygon: List[Vertex]) -> List[Side]:
+def overall_sides(polygon: List[Vertex]) -> List[Side]:
     """Return the bottom and the left of the bounding box, outside at their right."""
     (min_x, min_y), (max_x, max_y) = bounds(polygon)
     return [((min_x, min_y), (max_x, min_y)), ((min_x, max_y), (min_x, min_y))]
@@ -140,7 +140,7 @@ class AnnotationMixin:
         def write(entity: Any, created: List[Any]) -> str:
             handle = str(entity.Handle)
             (x, y), _clearance, z = places[handle]
-            name = _name(metadata.get(handle, {}))
+            name = room_name(metadata.get(handle, {}))
             text = _area_field(entity, metres)
             label = document.ModelSpace.AddMText(
                 _point(x, y, z), 0.0, f"{name}\\P{text}" if name else text
@@ -196,7 +196,7 @@ class AnnotationMixin:
             polygon = flatten(vertices, bulges)
             if label_point(polygon) is None:
                 raise ValueError("it has no area")
-            sides, curved = _overall_sides(polygon), 0
+            sides, curved = overall_sides(polygon), 0
             if by_side:
                 sides, curved = outer_sides(vertices, bulges)
             if not sides:

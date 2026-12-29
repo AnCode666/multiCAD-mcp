@@ -122,7 +122,7 @@ class FileMixin:
             return None
 
     def open_drawing(self, filepath: str) -> bool:
-        """Open a drawing file in the CAD application via COM.
+        """Open a drawing file in the CAD, or go to it if it is already open.
 
         Args:
             filepath: Absolute path to the drawing file to open (e.g. ``C:/drawings/plan.dwg``).
@@ -132,7 +132,18 @@ class FileMixin:
         """
         try:
             application = self._get_application("open_drawing")
-            self.document = application.Documents.Open(filepath)
+            path = Path(filepath).resolve()
+            for document in application.Documents:
+                # AutoCAD would open it twice, the second time as read only
+                if document.FullName and Path(document.FullName).resolve() == path:
+                    document.Activate()
+                    self.document = document
+                    return True
+            opened = application.Documents.Open(filepath)
+            if opened is None:  # BricsCAD does not raise an error
+                logger.error(f"The CAD could not open {filepath}")
+                return False
+            self.document = opened
             logger.info(f"Opened drawing from {filepath}")
             return True
         except Exception as e:
