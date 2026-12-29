@@ -473,6 +473,26 @@ BLOCK_OP_FIELDS: Dict[str, FieldList] = {
         ("handle", True, None),
         ("attributes", True, None),  # JSON string: {"TAG": "value"}
     ],
+    "attach": [
+        ("path", True, None),
+        ("insertion_point", False, "0,0"),
+        ("scale", False, 1.0),
+        ("rotation", False, 0.0),
+        ("name", False, None),
+    ],
+    "attach_image": [
+        ("path", True, None),
+        ("insertion_point", True, None),
+        ("width", True, None),
+        ("rotation", False, 0.0),
+    ],
+    "xrefs": [],
+    "reload": [
+        ("name", True, None),
+    ],
+    "detach": [
+        ("name", True, None),
+    ],
 }
 
 
@@ -505,7 +525,7 @@ def parse_block_op_shorthand(line: str) -> Dict[str, Any]:
             value = parts[value_index]
 
             # Convert numeric fields
-            if field_name in ("scale", "rotation"):
+            if field_name in ("scale", "rotation", "width"):
                 spec[field_name] = _try_number(value)
             elif field_name == "entity_handles":
                 # Keep as list
