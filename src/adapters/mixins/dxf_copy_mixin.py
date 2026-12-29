@@ -10,6 +10,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional, TYPE_CHECKING
 
+from adapters.mixins.entity_data_mixin import drawing_units
 from adapters.mixins.utility_mixin import SelectionSetManager
 from core import CADOperationError
 from mcp_tools.constants import SELECTION_SET_ALL, SS_DXF_COPY
@@ -61,6 +62,16 @@ class DxfCopyMixin:
     ) -> List[Dict[str, Any]]:
         """Return the ends, midpoints and centers of model space near a point."""
         return self._dxf_copy("snap").find_snap_points(x, y, tolerance)
+
+    def measure_envelope(
+        self,
+        handle: str,
+        windows: Optional[str] = None,
+        metres: Optional[float] = None,
+    ) -> Dict[str, Any]:
+        """Measure the sides of a closed outline, and the windows on each one."""
+        metres = metres or drawing_units(self._get_document("envelope"))[1]
+        return self._dxf_copy("envelope").measure_envelope(handle, windows, metres)
 
     def get_plan(self) -> Dict[str, Any]:
         """Return model space for the web page of the dashboard."""

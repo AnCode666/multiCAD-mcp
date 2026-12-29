@@ -358,6 +358,16 @@ ENTITY_OP_FIELDS: Dict[str, FieldList] = {
         ("handles", True, None),
         ("tolerance", False, None),
     ],
+    "envelope": [
+        ("handle", True, None),
+        ("height", True, None),
+        ("windows", False, None),
+        ("window_height", False, None),
+        ("party", False, None),
+        ("north", False, None),
+        ("units", False, None),
+        ("filename", False, None),
+    ],
     "boundary": [
         ("point", True, None),
         ("layer", False, None),

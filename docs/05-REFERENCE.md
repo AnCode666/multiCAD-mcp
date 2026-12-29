@@ -11,7 +11,7 @@
 | `manage_blocks` | list, info, insert, create, get_attrs, set_attrs | Blocks |
 | `manage_layers` | create, delete, rename, on, off, set_color, is_on, list, info, purge, template | Layers |
 | `manage_files` | save, open, new, close, list, switch | Files |
-| `manage_entities` | select, move, rotate, scale, set_color, set_layer, set_color_bylayer, copy, paste, delete, find_text, replace_text, audit, area, set_metadata, get_metadata, at, intersections, snap, label, dimension_outline, offset, fillet, chamfer, explode, matchprop, trim, extend, join, boundary | Entities |
+| `manage_entities` | select, move, rotate, scale, set_color, set_layer, set_color_bylayer, copy, paste, delete, find_text, replace_text, audit, area, set_metadata, get_metadata, at, intersections, snap, label, dimension_outline, offset, fillet, chamfer, explode, matchprop, trim, extend, join, boundary, envelope | Entities |
 | `export_data` | scope=all/selected, format=json/excel | Export |
 | `prompt_user` | point, entity, distance, string | Ask the user |
 | `manage_layouts` | create, list, activate, delete, viewport, titleblock | Sheets to plot |
@@ -181,6 +181,7 @@ set_metadata|handles|key|value → set_metadata|A1|fire|EI60
 get_metadata|handles         → get_metadata|A1
 at|x,y                       → at|10,20
 intersections|handles        → intersections|A1,B2 (or intersections|layer|WALLS)
+envelope|handle|height|windows|window_height|party|north|units|filename → envelope|A1|2.7|WINDOWS|1.2|2,4
 snap|x,y|tolerance|kinds     → snap|10,20|0.5
 label|handles|height|layer   → label|A1,B2
 dimension_outline|handles|mode|offset|height|layer → dimension_outline|A1|sides
@@ -236,6 +237,27 @@ boundary|x,y|layer           → boundary|5,5|ROOMS
 - It does not look inside blocks.
 
 With a CAD, both work on a temporary DXF copy that the CAD writes. In large drawings that takes some seconds.
+
+**`envelope`:** outer walls and windows of a floor, to fill in the CE3X energy certificate. It changes nothing in the drawing.
+
+- `handle`: closed polyline or circle around the heated floor. `boundary` can draw it. The result depends on it, so check it: whether it follows the inner or the outer face of the walls is up to the technician.
+- `height` and `window_height` are in metres. All the windows of the layer `windows` have the same height.
+- `party`: numbers of the sides that touch other buildings, such as `2,4`. Without it, all the sides are facades. Run it once to see the number, `start` and `end` of each side.
+- `north`: angle of the north arrow as the CAD measures it. 90 (up) by default, 0 is to the right.
+- `units`: `mm`, `cm` or `m`, if the drawing has no units or they are wrong. Check `floor_area_m2`.
+- `filename` writes a JSON file in the `data` folder of the output directory.
+
+The result:
+
+- `opacos`: a row for each side, with its orientation (N, NE, E, SE, S, SO, O or NO), length, height and area. `superficie` includes the windows, because CE3X subtracts them.
+- `huecos`: windows, each one on the nearest side, with their `cerramiento` (the wall). What is drawn on the same part of a wall is one window, and its width is measured along the wall. A corner window counts only on one side.
+- `by_orientation`: total areas of facades and windows. Party walls are not included.
+- `skipped`: entities of the layer that are not measured, such as those more than 1 m from the outline.
+- Curved walls are split into parts of up to 45°.
+- The names of the fields are those of [CE3X-MCP-Server](https://github.com/jmcaamanog/CE3X-MCP-Server). It does not import this file: give it the values.
+- The U values and the solar factor are not in the drawing, and roofs and ground floors are not measured.
+
+With a CAD, it works on a temporary DXF copy too.
 
 **`set_metadata` / `get_metadata`:** custom data saved inside the entity (XDATA of the application `MULTICAD_BIM`), up to about 15,000 characters.
 

@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Trim, extend, join and boundary** in `manage_entities`, with a CAD and on DXF files. `boundary` draws the outline of the room around a point. Contributed by Jose Manuel Caamaño (#17).
 - **Sheets to plot**: New `manage_layouts` tool, with a CAD and on DXF files. It creates layouts from A4 to A0 with a frame, a title block and the drawing at a scale. Contributed by Jose Manuel Caamaño (#19).
 - **Layer templates** in `manage_layers`: `template|aeco` creates a set of layers for architecture, `aia` with American names and `mep` for services. Contributed by Jose Manuel Caamaño (#19).
+- **Walls and windows for CE3X** in `manage_entities`: `envelope` measures the facades of a floor by orientation, with their windows, for the energy certificate. Contributed by Jose Manuel Caamaño (#19).
 - **PDF at its real scale**: `save|plan.pdf` plots the active layout on its own sheet. With a paper, such as `save|plan.pdf|pdf|A3`, it is fitted to it as before.
 - **Open files** in `manage_files`: `open|C:/drawings/plan.dwg`.
 - **Continuous integration**: Unit tests and type checking on Windows for every pull request.
