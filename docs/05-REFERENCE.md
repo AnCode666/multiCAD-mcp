@@ -168,6 +168,8 @@ area|handles                 → area|A1,B2 (or area|layer|ROOMS)
 set_metadata|handles|key|value → set_metadata|A1|fire|EI60
 get_metadata|handles         → get_metadata|A1
 at|x,y                       → at|10,20
+label|handles|height|layer   → label|A1,B2
+dimension_outline|handles|mode|offset|height|layer → dimension_outline|A1|sides
 ```
 
 **`by`:** `color` | `layer` | `type`
@@ -203,6 +205,22 @@ at|x,y                       → at|10,20
 - `set_metadata` keeps the other keys. `set_metadata|A1|fire|` deletes one.
 - Use JSON for several keys, numbers or texts with `|`: `[{"action": "set_metadata", "handles": "A1,B2", "metadata": {"fire": "EI60", "u_value": 0.28}}]`.
 - A copy of the entity has the same metadata.
+
+**`label`:** writes the name and the area inside closed polylines and circles of model space.
+
+- The name is the metadata `name` (or `nombre`, `type`, `tipo`) of the outline. Without it, only the area is written.
+- The area is a field: the CAD updates it when the drawing is regenerated after a change. Do not label the outline again, because that adds a second label. The name is plain text.
+- The area is in m² if the drawing has units (`INSUNITS`), and in drawing units if not.
+- By default, `height` depends on the size of the outlines and is the same for all of them.
+
+**`dimension_outline`:** aligned dimensions outside closed polylines and circles of model space.
+
+- `mode`: `overall` (default) gives the width and the height. `sides` gives each straight side: arcs are left out and counted in `arcs_not_dimensioned`.
+- `offset` is the distance to the dimension line, 3 times the text height by default.
+- `height` is the height of the text and scales the arrows too. By default, the dimension style decides.
+- The dimensions do not follow later changes of the outline.
+
+In both, `layer` is created if needed, and is the current one by default. A locked layer is an error. Each operation is a single undo step.
 
 ---
 

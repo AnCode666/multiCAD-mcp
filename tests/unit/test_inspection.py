@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from adapters import AutoCADAdapter
-from adapters.mixins.inspection_mixin import _in_outline
+from adapters.outline_geometry import in_outline
 from core import CADBusyError
 from mcp_tools.tools.entities import register_entity_tools
 from mcp_tools.tools.session import register_session_tools
@@ -32,8 +32,8 @@ ITERATE = "adapters.mixins.inspection_mixin.iter_entities"
     ],
 )
 def test_points_and_arcs(vertices, bulges, inside, outside):
-    assert all(_in_outline(*point, vertices, bulges) for point in inside)
-    assert not any(_in_outline(*point, vertices, bulges) for point in outside)
+    assert all(in_outline(*point, vertices, bulges) for point in inside)
+    assert not any(in_outline(*point, vertices, bulges) for point in outside)
 
 
 class FakeEntity(SimpleNamespace):

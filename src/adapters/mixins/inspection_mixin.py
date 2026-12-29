@@ -20,6 +20,7 @@ from adapters.mixins.entity_data_mixin import (
     select_in_model,
 )
 from adapters.mixins.utility_mixin import SelectionSetManager
+from adapters.outline_geometry import Vertex, in_outline
 from core import CADBusyError
 from mcp_tools.constants import SS_INSPECTION
 
@@ -65,45 +66,6 @@ _TYPES = {
 }
 _OUTLINES = "LWPOLYLINE,POLYLINE,CIRCLE"
 
-Vertex = Tuple[float, float]
-
-
-def _in_polygon(x: float, y: float, vertices: Sequence[Vertex]) -> bool:
-    inside = False
-    for (x1, y1), (x2, y2) in zip(vertices, [*vertices[1:], vertices[0]]):
-        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
-            inside = not inside
-    return inside
-
-
-def _between_chord_and_arc(
-    x: float, y: float, start: Vertex, end: Vertex, bulge: float
-) -> bool:
-    dx, dy = end[0] - start[0], end[1] - start[1]
-    chord = math.hypot(dx, dy)
-    if not bulge or not chord:
-        return False
-    side = dx * (y - start[1]) - dy * (x - start[0])  # Positive at the left
-    if side * bulge >= 0:  # A positive bulge is at the right
-        return False
-    offset = (1 - bulge**2) / (4 * bulge)
-    center_x = (start[0] + end[0]) / 2 - dy * offset
-    center_y = (start[1] + end[1]) / 2 + dx * offset
-    radius = chord * (1 + bulge**2) / (4 * abs(bulge))
-    return math.hypot(x - center_x, y - center_y) < radius
-
-
-def _in_outline(
-    x: float, y: float, vertices: Sequence[Vertex], bulges: Sequence[float]
-) -> bool:
-    """Return whether a point is inside a closed polyline, which can have arcs."""
-    inside = _in_polygon(x, y, vertices)
-    ends = [*vertices[1:], vertices[0]]
-    for start, end, bulge in zip(vertices, ends, bulges):
-        if _between_chord_and_arc(x, y, start, end, bulge):
-            inside = not inside
-    return inside
-
 
 def _is_near(x: float, y: float, vertices: Sequence[Vertex]) -> bool:
     """Discard most outlines without reading more from the CAD."""
@@ -131,7 +93,7 @@ def _contains(entity: Any, x: float, y: float) -> bool:
         return False
     polyline = win32com.client.dynamic.Dispatch(entity.com_object)
     bulges = [polyline.GetBulge(index) for index in range(len(vertices))]
-    return _in_outline(x, y, vertices, bulges)
+    return in_outline(x, y, vertices, bulges)
 
 
 def _can_select_all(document: Any, selection: Any) -> bool:

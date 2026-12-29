@@ -33,6 +33,7 @@ from .mixins import (
     EntityDataMixin,
     XrefMixin,
     InspectionMixin,
+    AnnotationMixin,
     com_session,
     SelectionSetManager,
     com_safe,
@@ -69,6 +70,7 @@ class AutoCADAdapter(
     EntityDataMixin,
     XrefMixin,
     InspectionMixin,
+    AnnotationMixin,
     CADInterface,
 ):
     """Adapter for controlling AutoCAD via COM interface.
