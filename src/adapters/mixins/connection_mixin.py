@@ -5,6 +5,7 @@ Handles connection, disconnection, and validation methods.
 """
 
 import logging
+import os
 import sys
 from typing import TYPE_CHECKING, Any
 
@@ -15,7 +16,8 @@ if sys.platform == "win32":
 else:
     raise ImportError("AutoCAD adapter requires Windows OS with COM support")
 
-from core import CADConnectionError
+from adapters.com_busy import busy_timeouts, retry_while_busy
+from core import CADBusyError, CADConnectionError
 
 if TYPE_CHECKING:
     from core.config import CADConfig
@@ -52,7 +54,24 @@ class ConnectionMixin:
 
         Raises:
             CADConnectionError: If COM initialization fails or the ProgID is invalid.
+            CADBusyError: If the CAD is running but stays busy.
         """
+        busy_before = busy_timeouts()
+        # MULTICAD_NO_LAUNCH=1 -> never launch CAD implicitly, attach only.
+        # Guards against a second, invisible instance being started while
+        # another MCP client is already driving the running one.
+        if os.environ.get("MULTICAD_NO_LAUNCH", "").strip().lower() in (
+            "1",
+            "true",
+            "yes",
+            "on",
+        ):
+            if not only_if_running:
+                logger.info(
+                    "MULTICAD_NO_LAUNCH is set: attaching to a running instance only."
+                )
+            only_if_running = True
+
         try:
             logger.info(f"Connecting to {self.cad_type}...")
 
@@ -64,6 +83,7 @@ class ConnectionMixin:
                 logger.debug(
                     f"CoInitialize: {e} (may already be initialized for thread)"
                 )
+            retry_while_busy()
 
             # Try to get existing instance
             max_retries = 3
@@ -77,6 +97,8 @@ class ConnectionMixin:
                     )
                     break
                 except Exception as e:
+                    if busy_timeouts() > busy_before:
+                        raise  # It is running: do not launch another one
                     if attempt == max_retries - 1:
                         logger.debug(
                             f"GetActiveObject for {self.config.prog_id} failed after {max_retries} attempts: {e}"
@@ -149,10 +171,14 @@ class ConnectionMixin:
             return True
 
         except pywintypes.com_error as e:
+            if busy_timeouts() > busy_before:
+                raise CADBusyError(f"connect to {self.cad_type}") from e
             error_msg = f"COM error: {str(e)}"
             logger.error(f"Failed to connect to {self.cad_type}: {error_msg}")
             raise CADConnectionError(self.cad_type, error_msg)
         except Exception as e:
+            if busy_timeouts() > busy_before:
+                raise CADBusyError(f"connect to {self.cad_type}") from e
             logger.error(f"Failed to connect to {self.cad_type}: {e}")
             raise CADConnectionError(self.cad_type, str(e))
 

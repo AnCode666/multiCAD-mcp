@@ -13,25 +13,40 @@ SHORTHAND FORMAT (one per line):
     set_layer|handles|layer       → set_layer|A1|walls
     copy|handles                  → copy|A1,B2
     delete|handles                → delete|A1,B2
+    find_text|find|layer|case_sensitive|regex → find_text|Hall|A-TEXT
+    replace_text|find|replace|layer|case_sensitive|regex → replace_text|Hall|Lobby
+    area|handles                  → area|A1,B2 (or area|layer|ROOMS)
+    set_metadata|handles|key|value → set_metadata|A1|fire|EI60
+    get_metadata|handles          → get_metadata|A1
+    at|x,y                        → at|10,20
+    label|handles|height|layer    → label|A1,B2
+    dimension_outline|handles|mode|offset|height|layer → dimension_outline|A1|sides
 """
 
 import json
 import logging
+import math
 from typing import Optional, Dict, Any, Callable, List, Tuple
 
 
 from pydantic import ValidationError
 
 from core.models import (
+    FindTextRequest,
     MoveEntityRequest,
+    ReplaceTextRequest,
     RotateEntityRequest,
     ScaleEntityRequest,
 )
+from mcp_tools.inputs import OperationsInput
 from mcp_tools.decorators import cad_tool, get_current_adapter
-from mcp_tools.helpers import parse_handles
+from mcp_tools.helpers import parse_coordinate, parse_handles
 from mcp_tools.shorthand import parse_entity_ops_input
 
 logger = logging.getLogger(__name__)
+
+_MAX_AUDIT_HANDLES = 50
+_MAX_AREAS = 200
 
 
 # ========== Action Handlers ==========
@@ -300,6 +315,333 @@ def _delete(spec: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _text_options(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Return the spec with its handles as a list, ready to validate."""
+    handles = spec.get("handles") or []
+    if isinstance(handles, str):
+        handles = parse_handles(handles)
+    return {**spec, "handles": handles}
+
+
+def _text_result(found: Dict[str, Any], key: str, verb: str) -> Dict[str, Any]:
+    """Build the result of a text search. It fails if every match was skipped."""
+    matches, skipped = found["matches"], found["skipped"]
+    detail = f"{verb} {len(matches)} text(s)"
+    result: Dict[str, Any] = {
+        "success": bool(matches) or not skipped,
+        "count": len(matches),
+        key: matches,
+        "detail": detail,
+    }
+    if skipped:
+        result["skipped"] = skipped
+        result["detail"] = f"{detail}, skipped {len(skipped)}"
+        if not matches:
+            result["error"] = f"{len(skipped)} text(s) skipped, see 'skipped'"
+    return result
+
+
+def _find_text(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Find text in TEXT, MTEXT and block attributes.
+
+    Args:
+        spec: Operation spec with keys: find (str), layer (str, optional),
+            case_sensitive (bool, optional), regex (bool, optional), handles (optional).
+
+    Returns:
+        Dict with keys: success (bool), count (int), matches (list), detail (str),
+        skipped (list, only if some text could not be read).
+    """
+    request = FindTextRequest(**_text_options(spec))
+    found = get_current_adapter().find_text_entities(
+        request.find,
+        layer=request.layer,
+        case_sensitive=request.case_sensitive,
+        use_regex=request.regex,
+        handles=request.handles,
+    )
+    return _text_result(found, "matches", "Found")
+
+
+def _replace_text(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Replace text in TEXT, MTEXT and block attributes.
+
+    Args:
+        spec: Same keys as ``_find_text``, plus replace (str).
+
+    Returns:
+        Dict with keys: success (bool), count (int), replacements (list), detail (str),
+        skipped (list, only if some text was left as it was).
+    """
+    request = ReplaceTextRequest(**_text_options(spec))
+    found = get_current_adapter().replace_text_entities(
+        request.find,
+        request.replace,
+        layer=request.layer,
+        case_sensitive=request.case_sensitive,
+        use_regex=request.regex,
+        handles=request.handles,
+    )
+    return _text_result(found, "replacements", "Changed")
+
+
+def _audit(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Look for common drawing mistakes, without changing anything.
+
+    Args:
+        spec: Operation spec (no required keys).
+
+    Returns:
+        Dict with keys: success (bool), entities (int), detail (str) and, for each
+        check that found something, its count and first handles.
+    """
+    found = get_current_adapter().audit_drawing()
+    entities = found["entities"]
+    checks = {name: items for name, items in found.items() if name != "entities"}
+    summary = ", ".join(f"{name}: {len(items)}" for name, items in checks.items())
+    return {
+        "success": True,
+        "entities": entities,
+        **{
+            name: {"count": len(items), "handles": items[:_MAX_AUDIT_HANDLES]}
+            for name, items in checks.items()
+            if items
+        },
+        "detail": f"Checked {entities} entities. {summary}",
+    }
+
+
+def _handles(spec: Dict[str, Any]) -> List[str]:
+    raw = spec.get("handles") or []
+    handles = (
+        parse_handles(raw)
+        if isinstance(raw, str)
+        else [str(item).strip() for item in raw]
+    )
+    if not handles:
+        raise ValueError("'handles' is empty")
+    return handles
+
+
+def _grouped(skipped: Dict[str, List[str]]) -> Dict[str, Any]:
+    """Return how many entities were skipped for each reason, and the first handles."""
+    return {
+        reason: {"count": len(handles), "handles": handles[:_MAX_AUDIT_HANDLES]}
+        for reason, handles in skipped.items()
+    }
+
+
+def _area(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Measure closed entities.
+
+    Args:
+        spec: Operation spec with key handles (str or list) or layer (str).
+
+    Returns:
+        Dict with keys: success (bool), count (int), total_area and total_perimeter in
+        drawing units, total_area_m2 if the units are known, items (list), skipped
+        (dict, if any) and detail (str).
+    """
+    layer = spec.get("layer")
+    return _area_result(
+        get_current_adapter().measure_areas(
+            handles=None if layer else _handles(spec), layer=layer
+        )
+    )
+
+
+def _area_result(found: Dict[str, Any]) -> Dict[str, Any]:
+    items, units, metres = found["items"], found["units"], found["metres"]
+    total = sum(item["area"] for item in items)
+    result: Dict[str, Any] = {
+        "success": bool(items),
+        "count": len(items),
+        "units": units or "not set in the drawing",
+        "total_area": round(total, 4),
+    }
+    if metres:
+        result["total_area_m2"] = round(total * metres**2, 4)
+    if all(item["perimeter"] is not None for item in items):
+        perimeter = sum(item["perimeter"] for item in items)
+        result["total_perimeter"] = round(perimeter, 4)
+    result["items"] = [
+        {
+            **item,
+            "area": round(item["area"], 4),
+            **({"area_m2": round(item["area"] * metres**2, 4)} if metres else {}),
+            "perimeter": item["perimeter"] and round(item["perimeter"], 4),
+        }
+        for item in items[:_MAX_AREAS]
+    ]
+    if found["skipped"]:
+        result["skipped"] = _grouped(found["skipped"])
+    if not items:
+        result["error"] = "No closed entity to measure"
+        return result
+    shown = (
+        f". Only the first {_MAX_AREAS} are listed" if len(items) > _MAX_AREAS else ""
+    )
+    result["detail"] = f"Measured {len(items)} entities{shown}"
+    return result
+
+
+def _metadata_result(found: Dict[str, Any], verb: str) -> Dict[str, Any]:
+    metadata, skipped = found["metadata"], found["skipped"]
+    result = {
+        "success": bool(metadata),
+        "metadata": metadata,
+        "detail": f"{verb} the metadata of {len(metadata)} entities",
+    }
+    if skipped:
+        result["skipped"] = _grouped(skipped)
+    if not metadata:
+        result["error"] = "; ".join(skipped)
+    return result
+
+
+def _set_metadata(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Add custom data to entities.
+
+    Args:
+        spec: Operation spec with keys: handles (str or list) and either key (str) and
+            value, or metadata (dict). An empty value deletes the key.
+
+    Returns:
+        Dict with keys: success (bool), metadata (handle -> all its data), skipped
+        (dict, if any) and detail (str).
+    """
+    values = spec.get("metadata")
+    if values is None:
+        if not spec.get("key") or "value" not in spec:
+            raise ValueError("'set_metadata' requires 'key' and 'value', or 'metadata'")
+        values = {str(spec["key"]): spec["value"]}
+    if not isinstance(values, dict) or not values:
+        raise ValueError("'metadata' must be an object with at least one key")
+    found = get_current_adapter().set_entity_metadata(_handles(spec), values)
+    return _metadata_result(found, "Updated")
+
+
+def _get_metadata(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Return the custom data of entities.
+
+    Args:
+        spec: Operation spec with key handles (str or list).
+
+    Returns:
+        Dict with keys: success (bool), metadata (handle -> data), skipped (dict, if
+        any) and detail (str).
+    """
+    found = get_current_adapter().get_entity_metadata(_handles(spec))
+    return _metadata_result(found, "Read")
+
+
+def _at(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Find the closed outlines around a point, such as the room at that place.
+
+    Args:
+        spec: Operation spec with key point (str).
+
+    Returns:
+        Same as _area without the totals, with the smallest outline first and the
+        metadata of each item.
+        If there are none, only success (bool), count (int) and detail (str).
+    """
+    adapter = get_current_adapter()
+    x, y = parse_coordinate(str(spec["point"]))[:2]
+    handles = adapter.find_outlines_at(x, y)
+    if not handles:
+        detail = "No closed polyline or circle around this point"
+        return {"success": True, "count": 0, "detail": detail}
+    found = adapter.measure_areas(handles=handles)
+    metadata = adapter.get_entity_metadata(handles)["metadata"]
+    items = [
+        {**item, "metadata": metadata.get(item["handle"], {})}
+        for item in sorted(found["items"], key=lambda item: item["area"])
+    ]
+    result = _area_result({**found, "items": items})
+    # They are usually one inside another, so adding them up means nothing
+    return {key: value for key, value in result.items() if not key.startswith("total")}
+
+
+def _size(spec: Dict[str, Any], field: str) -> Optional[float]:
+    value = spec.get(field)
+    if value is None or value == "":
+        return None
+    try:
+        size = float(value)
+    except (TypeError, ValueError):
+        size = 0.0
+    if not (size > 0 and math.isfinite(size)):
+        raise ValueError(f"'{field}' must be a number greater than 0")
+    return size
+
+
+def _annotation_result(
+    done: Dict[str, Any], skipped: Dict[str, List[str]], key: str, verb: str
+) -> Dict[str, Any]:
+    result: Dict[str, Any] = {
+        "success": bool(done),
+        "count": len(done),
+        key: done,
+        "detail": f"{verb} {len(done)} outline(s)",
+    }
+    if skipped:
+        result["skipped"] = _grouped(skipped)
+    if not done:
+        result["error"] = "; ".join(skipped)
+    return result
+
+
+def _label(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Write the name and the area of closed outlines inside them.
+
+    Args:
+        spec: Operation spec with keys: handles (str or list), height (float, optional),
+            layer (str, optional).
+
+    Returns:
+        Dict with keys: success (bool), count (int), labels (outline -> label), height
+        (float), skipped (dict, if any) and detail (str).
+    """
+    found = get_current_adapter().label_outlines(
+        _handles(spec), height=_size(spec, "height"), layer=spec.get("layer")
+    )
+    result = _annotation_result(found["labels"], found["skipped"], "labels", "Labelled")
+    if found["labels"]:
+        result["height"] = round(found["height"], 4)
+    return result
+
+
+def _dimension_outline(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Dimension closed outlines on their outer side.
+
+    Args:
+        spec: Operation spec with keys: handles (str or list), mode ("overall" or
+            "sides"), offset, height (float) and layer (str), all optional but handles.
+
+    Returns:
+        Dict with keys: success (bool), count (int), dimensions (outline -> handles),
+        arcs_not_dimensioned (outline -> count, if any), skipped (dict, if any) and
+        detail (str).
+    """
+    mode = str(spec.get("mode") or "overall").lower()
+    if mode not in ("overall", "sides"):
+        raise ValueError(f"Unknown mode '{mode}'. Supported: overall, sides")
+    found = get_current_adapter().dimension_outlines(
+        _handles(spec),
+        by_side=mode == "sides",
+        offset=_size(spec, "offset"),
+        height=_size(spec, "height"),
+        layer=spec.get("layer"),
+    )
+    result = _annotation_result(
+        found["dimensions"], found["skipped"], "dimensions", "Dimensioned"
+    )
+    if found["arcs"]:
+        result["arcs_not_dimensioned"] = found["arcs"]
+    return result
+
+
 # Dispatch table: action -> (handler, required_fields)
 ENTITY_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "select": (_select, ["by", "value"]),
@@ -312,6 +654,15 @@ ENTITY_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "copy": (_copy, ["handles"]),
     "paste": (_paste, ["base_point"]),
     "delete": (_delete, ["handles"]),
+    "find_text": (_find_text, ["find"]),
+    "replace_text": (_replace_text, ["find", "replace"]),
+    "audit": (_audit, []),
+    "area": (_area, []),
+    "set_metadata": (_set_metadata, ["handles"]),
+    "get_metadata": (_get_metadata, ["handles"]),
+    "at": (_at, ["point"]),
+    "label": (_label, ["handles"]),
+    "dimension_outline": (_dimension_outline, ["handles"]),
 }
 
 
@@ -342,10 +693,10 @@ def register_entity_tools(mcp):
 
     @cad_tool(mcp, "manage_entities")
     def manage_entities(
-        operations: str,
+        operations: OperationsInput,
     ) -> str:
         """
-        Manage entities: select, transform, restyle, copy/paste.
+        Manage entities: select, transform, restyle, copy/paste, find and replace text.
 
         Args:
             operations: Operations in SHORTHAND format (one per line):
@@ -360,6 +711,44 @@ def register_entity_tools(mcp):
                 copy|handles                  → copy|A1,B2
                 paste|base_point              → paste|100,200
                 delete|handles                → delete|A1,B2
+                find_text|find|layer|case_sensitive|regex → find_text|Hall|A-TEXT
+                replace_text|find|replace|layer|case_sensitive|regex → replace_text|Hall|Lobby
+                audit                         → audit
+                area|handles                  → area|A1,B2 (or area|layer|ROOMS)
+                set_metadata|handles|key|value → set_metadata|A1|fire|EI60
+                get_metadata|handles          → get_metadata|A1
+                at|x,y                        → at|10,20
+                label|handles|height|layer    → label|A1,B2
+                dimension_outline|handles|mode|offset|height|layer → dimension_outline|A1|sides
+
+                find_text and replace_text cover TEXT, MTEXT and block attributes in
+                model space and layouts, and ignore case by default. Run find_text
+                first to preview. For texts with "|", line breaks or outer spaces, or
+                to limit it to some "handles", use JSON:
+                    [{"action": "replace_text", "find": "Hall", "replace": "Lobby",
+                      "handles": "A1,B2"}]
+
+                audit looks for zero-length lines, duplicates and entities on layer 0,
+                without changing anything. It lists up to 50 handles for each check.
+
+                area measures closed entities, in drawing units and, if the drawing has
+                units, in m2. Open ones are listed in "skipped" and not added up.
+
+                at finds the closed polylines and circles around a point, such as the
+                room at that place, with their area and metadata. Smallest first.
+
+                label writes the name and the area inside closed polylines and circles.
+                The name is the metadata "name", set before with set_metadata. The area
+                updates itself when the outline changes, so do not label it again.
+
+                dimension_outline puts dimensions outside closed polylines and circles.
+                "mode" = "overall" (width and height, default) or "sides" (each straight
+                side). Offset, height and layer are optional in both.
+
+                set_metadata stores custom data in the entity, saved with the drawing.
+                An empty value deletes the key. For several keys, use JSON:
+                    [{"action": "set_metadata", "handles": "A1,B2",
+                      "metadata": {"fire": "EI60", "u_value": 0.28}}]
 
                 "handles" = comma-separated entity handles (e.g. "A1B2,C3D4")
                 "by" = "color", "layer", or "type"
