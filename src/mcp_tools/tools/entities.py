@@ -18,6 +18,7 @@ SHORTHAND FORMAT (one per line):
     area|handles                  → area|A1,B2 (or area|layer|ROOMS)
     set_metadata|handles|key|value → set_metadata|A1|fire|EI60
     get_metadata|handles          → get_metadata|A1
+    at|x,y                        → at|10,20
 """
 
 import json
@@ -36,7 +37,7 @@ from core.models import (
 )
 from mcp_tools.inputs import OperationsInput
 from mcp_tools.decorators import cad_tool, get_current_adapter
-from mcp_tools.helpers import parse_handles
+from mcp_tools.helpers import parse_coordinate, parse_handles
 from mcp_tools.shorthand import parse_entity_ops_input
 
 logger = logging.getLogger(__name__)
@@ -439,9 +440,14 @@ def _area(spec: Dict[str, Any]) -> Dict[str, Any]:
         (dict, if any) and detail (str).
     """
     layer = spec.get("layer")
-    found = get_current_adapter().measure_areas(
-        handles=None if layer else _handles(spec), layer=layer
+    return _area_result(
+        get_current_adapter().measure_areas(
+            handles=None if layer else _handles(spec), layer=layer
+        )
     )
+
+
+def _area_result(found: Dict[str, Any]) -> Dict[str, Any]:
     items, units, metres = found["items"], found["units"], found["metres"]
     total = sum(item["area"] for item in items)
     result: Dict[str, Any] = {
@@ -526,6 +532,34 @@ def _get_metadata(spec: Dict[str, Any]) -> Dict[str, Any]:
     return _metadata_result(found, "Read")
 
 
+def _at(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Find the closed outlines around a point, such as the room at that place.
+
+    Args:
+        spec: Operation spec with key point (str).
+
+    Returns:
+        Same as _area without the totals, with the smallest outline first and the
+        metadata of each item.
+        If there are none, only success (bool), count (int) and detail (str).
+    """
+    adapter = get_current_adapter()
+    x, y = parse_coordinate(str(spec["point"]))[:2]
+    handles = adapter.find_outlines_at(x, y)
+    if not handles:
+        detail = "No closed polyline or circle around this point"
+        return {"success": True, "count": 0, "detail": detail}
+    found = adapter.measure_areas(handles=handles)
+    metadata = adapter.get_entity_metadata(handles)["metadata"]
+    items = [
+        {**item, "metadata": metadata.get(item["handle"], {})}
+        for item in sorted(found["items"], key=lambda item: item["area"])
+    ]
+    result = _area_result({**found, "items": items})
+    # They are usually one inside another, so adding them up means nothing
+    return {key: value for key, value in result.items() if not key.startswith("total")}
+
+
 # Dispatch table: action -> (handler, required_fields)
 ENTITY_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "select": (_select, ["by", "value"]),
@@ -544,6 +578,7 @@ ENTITY_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "area": (_area, []),
     "set_metadata": (_set_metadata, ["handles"]),
     "get_metadata": (_get_metadata, ["handles"]),
+    "at": (_at, ["point"]),
 }
 
 
@@ -598,6 +633,7 @@ def register_entity_tools(mcp):
                 area|handles                  → area|A1,B2 (or area|layer|ROOMS)
                 set_metadata|handles|key|value → set_metadata|A1|fire|EI60
                 get_metadata|handles          → get_metadata|A1
+                at|x,y                        → at|10,20
 
                 find_text and replace_text cover TEXT, MTEXT and block attributes in
                 model space and layouts, and ignore case by default. Run find_text
@@ -611,6 +647,9 @@ def register_entity_tools(mcp):
 
                 area measures closed entities, in drawing units and, if the drawing has
                 units, in m2. Open ones are listed in "skipped" and not added up.
+
+                at finds the closed polylines and circles around a point, such as the
+                room at that place, with their area and metadata. Smallest first.
 
                 set_metadata stores custom data in the entity, saved with the drawing.
                 An empty value deletes the key. For several keys, use JSON:

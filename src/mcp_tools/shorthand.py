@@ -299,6 +299,9 @@ ENTITY_OP_FIELDS: Dict[str, FieldList] = {
     "get_metadata": [
         ("handles", True, None),
     ],
+    "at": [
+        ("point", True, None),
+    ],
 }
 
 
@@ -794,6 +797,7 @@ SESSION_OP_FIELDS: Dict[str, FieldList] = {
     "connect": [],
     "disconnect": [],
     "status": [],
+    "summary": [],
     "list_supported": [],
     "check_running": [],
     "zoom_extents": [],

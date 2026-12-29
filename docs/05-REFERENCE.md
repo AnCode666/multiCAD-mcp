@@ -48,6 +48,7 @@ Connection lifecycle, view control, and history.
 connect                          # connect to the running CAD, or launch one
 disconnect                       # release COM connection
 status                           # current connection status
+summary                          # units, size, and entities by type and layer
 check_running                    # detect CAD without launching
 list_supported                   # list available CAD types
 zoom_extents                     # fit view to all entities (short: ze)
@@ -62,6 +63,8 @@ screenshot                       # capture window (includes UI chrome)
 export_view                      # render drawing internally (works obscured)
 open_dashboard                   # open web dashboard in browser
 ```
+
+**`summary`:** describes the drawing without exporting it. `types` (DXF names) and `layers` count the entities of model space. `min`, `max` and `size` are those of the active `space`, in drawing units, and `size_m` is added if the drawing has units.
 
 ---
 
@@ -164,6 +167,7 @@ audit                                                # look for common mistakes
 area|handles                 → area|A1,B2 (or area|layer|ROOMS)
 set_metadata|handles|key|value → set_metadata|A1|fire|EI60
 get_metadata|handles         → get_metadata|A1
+at|x,y                       → at|10,20
 ```
 
 **`by`:** `color` | `layer` | `type`
@@ -191,6 +195,8 @@ get_metadata|handles         → get_metadata|A1
 - `area|layer|ROOMS` measures model space and leaves out the hatches, which usually fill an outline that is already measured. Give their handles to measure them.
 - The CAD does not give the perimeter of ellipses, splines and hatches.
 - Up to 200 entities are listed. The totals include all of them.
+
+**`at`:** closed polylines and circles of model space around a point, such as the room at that place. The result is the same as in `area` without the totals, with the smallest one first and the `metadata` of each one. Layers that are off, frozen or locked are included. With `prompt_user`, the user can pick the point.
 
 **`set_metadata` / `get_metadata`:** custom data saved inside the entity (XDATA of the application `MULTICAD_BIM`), up to about 15,000 characters.
 

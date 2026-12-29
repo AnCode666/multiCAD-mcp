@@ -258,11 +258,53 @@ def _open_dashboard(spec: Dict[str, Any]) -> Dict[str, Any]:
         return {"success": False, "detail": f"Failed to open dashboard: {e}"}
 
 
+_MAX_LAYERS = 100
+
+
+def _summary(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Describe the drawing: units, size and entities by type and layer.
+
+    Args:
+        spec: Operation spec (no required keys).
+
+    Returns:
+        Dict with keys: success (bool), name (str), units (str), space (str), min, max
+        and size (lists, if it is not empty), size_m (list, if the units are known),
+        entities (int), types (dict), layers (dict, those with most entities first),
+        empty_layers (int) and layers_not_listed (int, if any).
+    """
+    found = get_adapter().get_drawing_summary()
+    result: Dict[str, Any] = {
+        "success": True,
+        "name": found["name"],
+        "units": found["units"] or "not set in the drawing",
+        "space": found["space"],
+    }
+    if found["extents"]:
+        low, high = found["extents"]
+        size = [b - a for a, b in zip(low, high)]
+        result["min"] = [round(value, 4) for value in low]
+        result["max"] = [round(value, 4) for value in high]
+        result["size"] = [round(value, 4) for value in size]
+        if found["metres"]:
+            result["size_m"] = [round(value * found["metres"], 4) for value in size]
+    used = [item for item in found["layers"].items() if item[1]]
+    used.sort(key=lambda item: -item[1])
+    result["entities"] = found["entities"]
+    result["types"] = found["types"]
+    result["layers"] = dict(used[:_MAX_LAYERS])
+    if len(used) > _MAX_LAYERS:
+        result["layers_not_listed"] = len(used) - _MAX_LAYERS
+    result["empty_layers"] = len(found["layers"]) - len(used)
+    return result
+
+
 # Dispatch table: action -> (handler, required_fields)
 SESSION_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "connect": (_connect, []),
     "disconnect": (_disconnect, []),
     "status": (_status, []),
+    "summary": (_summary, []),
     "list_supported": (_list_supported, []),
     "check_running": (_check_running, []),
     "zoom_extents": (_zoom_extents, []),
@@ -320,6 +362,8 @@ def register_session_tools(mcp):
                 - connect:        (no fields) — launches and connects to auto-detected CAD
                 - disconnect:     (no fields) — disconnects from CAD
                 - status:         (no fields) — shows connection status
+                - summary:        (no fields) — describes the drawing: units, size and
+                                  entities by type and layer. Use it first to get oriented
                 - list_supported: (no fields) — lists available CAD applications
                 - check_running:  (no fields) — checks for running CAD without launching
 

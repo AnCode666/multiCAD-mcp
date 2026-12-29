@@ -40,7 +40,7 @@ _PERIMETER_PROPERTY = {
     "AcDbCircle": "Circumference",
     "AcDbRegion": "Perimeter",
 }
-_COORDINATES_PER_VERTEX = {"AcDbPolyline": 2, "AcDb2dPolyline": 3}
+COORDINATES_PER_VERTEX = {"AcDbPolyline": 2, "AcDb2dPolyline": 3}
 _WITH_AREA = {*_PERIMETER_PROPERTY, "AcDbEllipse", "AcDbSpline", "AcDbHatch"}
 
 _APP_NAME = "MULTICAD_BIM"
@@ -49,13 +49,36 @@ _XDATA_CHUNK = 250  # Older formats allow 255 characters for each text
 _MAX_METADATA = 15000  # An entity holds 16 KB, shared with other applications
 
 
-def _is_closed(entity: Any, kind: str) -> bool:
+def drawing_units(document: Any) -> Tuple[Optional[str], Optional[float]]:
+    """Return the name and the length in metres of the drawing units, if known."""
+    return _UNITS.get(document.GetVariable("INSUNITS"), (None, None))
+
+
+def layer_pattern(name: str) -> str:
+    """Return a selection filter that only matches this layer."""
+    return re.sub(r"([#@.*?~\[\],`-])", r"`\1", name)
+
+
+def select_in_model(selection: Any, code: int, pattern: str) -> None:
+    """Add to a selection set the entities of model space that match a DXF code."""
+    origin = _array(pythoncom.VT_R8, [0.0, 0.0, 0.0])
+    selection.Select(
+        SELECTION_SET_ALL,
+        origin,
+        origin,
+        _array(pythoncom.VT_I2, [code, _DXF_LAYOUT]),
+        _array(pythoncom.VT_VARIANT, [pattern, "Model"]),
+    )
+
+
+def is_closed(entity: Any, kind: str) -> bool:
+    """Return whether an entity with area is closed."""
     if kind == "AcDbEllipse":
         turn = abs(entity.EndAngle - entity.StartAngle)
         return abs(turn - 2 * math.pi) < _TOLERANCE
     if kind == "AcDbSpline":
         return bool(entity.Closed)
-    size = _COORDINATES_PER_VERTEX.get(kind)
+    size = COORDINATES_PER_VERTEX.get(kind)
     if size is None or entity.Closed:
         return True
     # Often drawn back to the first point without closing it
@@ -90,7 +113,6 @@ class EntityDataMixin:
     if TYPE_CHECKING:
 
         def _get_document(self, operation: str = "operation") -> Any: ...
-        def _to_variant_array(self, point: Any) -> Any: ...
 
     def measure_areas(
         self, handles: Optional[List[str]] = None, layer: Optional[str] = None
@@ -113,7 +135,7 @@ class EntityDataMixin:
         """
         document = self._get_document("area")
         busy_before = busy_timeouts()
-        units, metres = _UNITS.get(document.GetVariable("INSUNITS"), (None, None))
+        units, metres = drawing_units(document)
         items: List[Dict[str, Any]] = []
         skipped: Dict[str, List[str]] = {}
 
@@ -134,7 +156,7 @@ class EntityDataMixin:
                     reason = "it has no area"
                 elif layer and kind == "AcDbHatch":
                     reason = "hatch, measured only by handle"
-                elif not _is_closed(entity, kind):
+                elif not is_closed(entity, kind):
                     reason = "it is open"
                 else:
                     perimeter = _PERIMETER_PROPERTY.get(kind)
@@ -260,15 +282,7 @@ class EntityDataMixin:
                     yield entity.Handle, entity
             return
 
-        pattern = re.sub(r"([#@.*?~\[\],`-])", r"`\1", found.Name)
-        origin = self._to_variant_array((0.0, 0.0, 0.0))
         with SelectionSetManager(document, SS_AREA) as selection:
-            selection.Select(
-                SELECTION_SET_ALL,
-                origin,
-                origin,
-                _array(pythoncom.VT_I2, [_DXF_LAYER, _DXF_LAYOUT]),
-                _array(pythoncom.VT_VARIANT, [pattern, "Model"]),
-            )
+            select_in_model(selection, _DXF_LAYER, layer_pattern(found.Name))
             for entity in iter_entities(selection, {}, batch_size=1):
                 yield entity.Handle, entity
