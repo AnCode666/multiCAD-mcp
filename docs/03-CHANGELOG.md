@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **PDF plotting**: `save|plan.pdf|pdf|A1` writes a vector PDF with the plotter of the CAD, from A4 to A0. Contributed by Jose Manuel Caamaño (#11).
 - **Areas** in `manage_entities`: `area` measures closed entities, by handle or by layer, in drawing units and m². Contributed by Jose Manuel Caamaño (#12).
 - **Metadata** in `manage_entities`: `set_metadata` and `get_metadata` keep custom data, such as fire resistance or a cost code, inside the entities of the drawing. Contributed by Jose Manuel Caamaño (#12).
+- **External references and images** in `manage_blocks`: `attach`, `attach_image`, `xrefs`, `reload` and `detach`. Contributed by Jose Manuel Caamaño (#13).
 - **Continuous integration**: Unit tests and type checking on Windows for every pull request.
 
 ### Fixed

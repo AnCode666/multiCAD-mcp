@@ -929,6 +929,69 @@ class CADInterface(ABC):
         pass
 
     @abstractmethod
+    def attach_xref(
+        self,
+        filepath: str,
+        insertion_point: Coordinate,
+        scale: float = 1.0,
+        rotation: float = 0.0,
+        name: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """
+        Attach a DWG file as an external reference.
+
+        Returns:
+            Dict: name, path and handle of the insertion
+        """
+        pass
+
+    @abstractmethod
+    def attach_image(
+        self,
+        filepath: str,
+        insertion_point: Coordinate,
+        width: float,
+        rotation: float = 0.0,
+    ) -> Dict[str, Any]:
+        """
+        Attach an image file, with its width in drawing units.
+
+        Returns:
+            Dict: path, handle, width and height
+        """
+        pass
+
+    @abstractmethod
+    def list_xrefs(self) -> List[Dict[str, Any]]:
+        """
+        Return the external references of the drawing.
+
+        Returns:
+            List: name, path, file_found and loaded of each one
+        """
+        pass
+
+    @abstractmethod
+    def reload_xref(self, name: str) -> Dict[str, Any]:
+        """
+        Read the file of an external reference again.
+
+        Returns:
+            Dict: Its state, as in list_xrefs
+        """
+        pass
+
+    @abstractmethod
+    def detach_xref(self, name: str) -> str:
+        """
+        Remove an external reference and all its insertions.
+
+        Returns:
+            str: Its name
+        """
+        pass
+
+    @abstractmethod
     def measure_areas(
         self, handles: Optional[List[str]] = None, layer: Optional[str] = None
     ) -> Dict[str, Any]:

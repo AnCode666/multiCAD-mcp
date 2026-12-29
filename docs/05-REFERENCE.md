@@ -124,9 +124,24 @@ insert|name|point|scale|rotation|layer|color  → insert|Door|10,20|1.5|90|walls
 create|name|handles|point|description         → create|MyBlock|A1,B2|0,0|Desc
 get_attrs|handle                              → get_attrs|A1B2C3
 set_attrs|handle|{"TAG": "value"}             → set_attrs|A1B2C3|{"POLOS": "4P"}
+attach|path|point|scale|rotation|name         → attach|C:/work/site.dwg|0,0
+attach_image|path|point|width|rotation        → attach_image|C:/work/photo.jpg|0,0|500
+xrefs                                         → xrefs
+reload|name                                   → reload|site
+detach|name                                   → detach|site
 ```
 
 **`include`:** `info` (default) | `references` | `both`
+
+**External references (xrefs):** `attach` links another DWG, which keeps its own file.
+
+- A relative path starts at the folder of the drawing, which must be saved. The full path is stored.
+- `name` is the name of the file by default. Attaching the same file again adds another insertion.
+- `xrefs` lists each reference with its `path`, and says if the file is found (`file_found`) and `loaded`.
+- `reload` reads the file again after it has changed. If the file is missing, it fails and changes nothing.
+- `detach` removes the reference and **all its insertions**.
+
+**`attach_image`:** `point` is the bottom left corner and `width` is in drawing units. The height keeps the proportions. World files are not read. An image is an entity: use its `handle` to move or delete it.
 
 ---
 
