@@ -302,6 +302,18 @@ ENTITY_OP_FIELDS: Dict[str, FieldList] = {
     "at": [
         ("point", True, None),
     ],
+    "label": [
+        ("handles", True, None),
+        ("height", False, None),
+        ("layer", False, None),
+    ],
+    "dimension_outline": [
+        ("handles", True, None),
+        ("mode", False, "overall"),
+        ("offset", False, None),
+        ("height", False, None),
+        ("layer", False, None),
+    ],
 }
 
 

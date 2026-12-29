@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **External references and images** in `manage_blocks`: `attach`, `attach_image`, `xrefs`, `reload` and `detach`. Contributed by Jose Manuel Caamaño (#13).
 - **Drawing summary** in `manage_session`: `summary` gives the units, the size and the entities by type and layer. Contributed by Jose Manuel Caamaño (#14).
 - **What is here** in `manage_entities`: `at` finds the closed outlines around a point, with their area and metadata. Contributed by Jose Manuel Caamaño (#14).
+- **Labels and dimensions of rooms** in `manage_entities`: `label` writes the name and an area that updates itself, and `dimension_outline` adds overall dimensions or one for each side. Contributed by Jose Manuel Caamaño (#15).
 - **Continuous integration**: Unit tests and type checking on Windows for every pull request.
 
 ### Fixed

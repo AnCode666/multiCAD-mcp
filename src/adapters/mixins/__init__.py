@@ -23,6 +23,7 @@ from .plot_mixin import PlotMixin
 from .entity_data_mixin import EntityDataMixin
 from .xref_mixin import XrefMixin
 from .inspection_mixin import InspectionMixin
+from .annotation_mixin import AnnotationMixin
 
 
 @runtime_checkable
@@ -118,6 +119,7 @@ __all__ = [
     "EntityDataMixin",
     "XrefMixin",
     "InspectionMixin",
+    "AnnotationMixin",
     # Helper classes and functions
     "com_session",
     "SelectionSetManager",

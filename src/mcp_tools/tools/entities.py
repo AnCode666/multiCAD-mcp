@@ -19,10 +19,13 @@ SHORTHAND FORMAT (one per line):
     set_metadata|handles|key|value → set_metadata|A1|fire|EI60
     get_metadata|handles          → get_metadata|A1
     at|x,y                        → at|10,20
+    label|handles|height|layer    → label|A1,B2
+    dimension_outline|handles|mode|offset|height|layer → dimension_outline|A1|sides
 """
 
 import json
 import logging
+import math
 from typing import Optional, Dict, Any, Callable, List, Tuple
 
 
@@ -560,6 +563,85 @@ def _at(spec: Dict[str, Any]) -> Dict[str, Any]:
     return {key: value for key, value in result.items() if not key.startswith("total")}
 
 
+def _size(spec: Dict[str, Any], field: str) -> Optional[float]:
+    value = spec.get(field)
+    if value is None or value == "":
+        return None
+    try:
+        size = float(value)
+    except (TypeError, ValueError):
+        size = 0.0
+    if not (size > 0 and math.isfinite(size)):
+        raise ValueError(f"'{field}' must be a number greater than 0")
+    return size
+
+
+def _annotation_result(
+    done: Dict[str, Any], skipped: Dict[str, List[str]], key: str, verb: str
+) -> Dict[str, Any]:
+    result: Dict[str, Any] = {
+        "success": bool(done),
+        "count": len(done),
+        key: done,
+        "detail": f"{verb} {len(done)} outline(s)",
+    }
+    if skipped:
+        result["skipped"] = _grouped(skipped)
+    if not done:
+        result["error"] = "; ".join(skipped)
+    return result
+
+
+def _label(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Write the name and the area of closed outlines inside them.
+
+    Args:
+        spec: Operation spec with keys: handles (str or list), height (float, optional),
+            layer (str, optional).
+
+    Returns:
+        Dict with keys: success (bool), count (int), labels (outline -> label), height
+        (float), skipped (dict, if any) and detail (str).
+    """
+    found = get_current_adapter().label_outlines(
+        _handles(spec), height=_size(spec, "height"), layer=spec.get("layer")
+    )
+    result = _annotation_result(found["labels"], found["skipped"], "labels", "Labelled")
+    if found["labels"]:
+        result["height"] = round(found["height"], 4)
+    return result
+
+
+def _dimension_outline(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Dimension closed outlines on their outer side.
+
+    Args:
+        spec: Operation spec with keys: handles (str or list), mode ("overall" or
+            "sides"), offset, height (float) and layer (str), all optional but handles.
+
+    Returns:
+        Dict with keys: success (bool), count (int), dimensions (outline -> handles),
+        arcs_not_dimensioned (outline -> count, if any), skipped (dict, if any) and
+        detail (str).
+    """
+    mode = str(spec.get("mode") or "overall").lower()
+    if mode not in ("overall", "sides"):
+        raise ValueError(f"Unknown mode '{mode}'. Supported: overall, sides")
+    found = get_current_adapter().dimension_outlines(
+        _handles(spec),
+        by_side=mode == "sides",
+        offset=_size(spec, "offset"),
+        height=_size(spec, "height"),
+        layer=spec.get("layer"),
+    )
+    result = _annotation_result(
+        found["dimensions"], found["skipped"], "dimensions", "Dimensioned"
+    )
+    if found["arcs"]:
+        result["arcs_not_dimensioned"] = found["arcs"]
+    return result
+
+
 # Dispatch table: action -> (handler, required_fields)
 ENTITY_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "select": (_select, ["by", "value"]),
@@ -579,6 +661,8 @@ ENTITY_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "set_metadata": (_set_metadata, ["handles"]),
     "get_metadata": (_get_metadata, ["handles"]),
     "at": (_at, ["point"]),
+    "label": (_label, ["handles"]),
+    "dimension_outline": (_dimension_outline, ["handles"]),
 }
 
 
@@ -634,6 +718,8 @@ def register_entity_tools(mcp):
                 set_metadata|handles|key|value → set_metadata|A1|fire|EI60
                 get_metadata|handles          → get_metadata|A1
                 at|x,y                        → at|10,20
+                label|handles|height|layer    → label|A1,B2
+                dimension_outline|handles|mode|offset|height|layer → dimension_outline|A1|sides
 
                 find_text and replace_text cover TEXT, MTEXT and block attributes in
                 model space and layouts, and ignore case by default. Run find_text
@@ -650,6 +736,14 @@ def register_entity_tools(mcp):
 
                 at finds the closed polylines and circles around a point, such as the
                 room at that place, with their area and metadata. Smallest first.
+
+                label writes the name and the area inside closed polylines and circles.
+                The name is the metadata "name", set before with set_metadata. The area
+                updates itself when the outline changes, so do not label it again.
+
+                dimension_outline puts dimensions outside closed polylines and circles.
+                "mode" = "overall" (width and height, default) or "sides" (each straight
+                side). Offset, height and layer are optional in both.
 
                 set_metadata stores custom data in the entity, saved with the drawing.
                 An empty value deletes the key. For several keys, use JSON:

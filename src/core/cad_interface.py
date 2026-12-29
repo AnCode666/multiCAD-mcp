@@ -1012,6 +1012,39 @@ class CADInterface(ABC):
         pass
 
     @abstractmethod
+    def label_outlines(
+        self,
+        handles: List[str],
+        height: Optional[float] = None,
+        layer: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """
+        Write the name and the area of closed outlines inside them.
+
+        Returns:
+            Dict: labels (outline -> handle), height and skipped (reason -> handles)
+        """
+        pass
+
+    @abstractmethod
+    def dimension_outlines(
+        self,
+        handles: List[str],
+        by_side: bool = False,
+        offset: Optional[float] = None,
+        height: Optional[float] = None,
+        layer: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """
+        Dimension the overall size or each straight side of closed outlines.
+
+        Returns:
+            Dict: dimensions (outline -> handles), arcs (outline -> sides left out) and
+            skipped (reason -> handles)
+        """
+        pass
+
+    @abstractmethod
     def measure_areas(
         self, handles: Optional[List[str]] = None, layer: Optional[str] = None
     ) -> Dict[str, Any]:
