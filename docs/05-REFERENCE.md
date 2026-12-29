@@ -9,7 +9,7 @@
 | `manage_session` | connect, disconnect, status, zoom_extents, zoom_window, zoom_center, set_view_preset, set_visual_style, undo, redo, screenshot, export_view, check_running, open_dashboard, list_supported | Connection & Control |
 | `draw_entities` | line, circle, arc, rect, polyline, spline, text, dimension, leader, mleader, table, hatch | Drawing |
 | `manage_blocks` | list, info, insert, create, get_attrs, set_attrs | Blocks |
-| `manage_layers` | create, delete, rename, on, off, set_color, is_on, list, info, purge | Layers |
+| `manage_layers` | create, delete, rename, on, off, set_color, is_on, list, info, purge, template | Layers |
 | `manage_files` | save, open, new, close, list, switch | Files |
 | `manage_entities` | select, move, rotate, scale, set_color, set_layer, set_color_bylayer, copy, paste, delete, find_text, replace_text, audit, area, set_metadata, get_metadata, at, intersections, snap, label, dimension_outline, offset, fillet, chamfer, explode, matchprop, trim, extend, join, boundary | Entities |
 | `export_data` | scope=all/selected, format=json/excel | Export |
@@ -111,11 +111,22 @@ is_on|name                       → is_on|walls
 list                             # list all layer names
 info                             # full layer details (color, locked, frozen)
 purge                            # delete all unused layers
+template|name                    → template|aeco
 ```
 
 **DEFAULTS:** `color=white`, `lineweight=25`
 
 **`purge`:** the CAD decides which layers are unused. It keeps the current one and those used in model space, layouts or block definitions, and `kept` gives the reason. `0`, `Defpoints` and the layers of external references (`xref|layer`) are never deleted. One `undo` brings them all back.
+
+**`template`:** creates a set of layers with their colors and lineweights, and says what each one is for. The layers that exist do not change. One `undo` removes them all.
+
+| Template | Layers |
+|----------|--------|
+| `aeco` (or `arquitectura`, `edificacion`) | `A-MURO-ESTR`, `A-TABI-PART`, `A-CARP-EXTE`, `A-CARP-INTE`, `A-MOBI-SANI`, `A-COTA-ALIN`, `A-TEXT-ESTA`, `A-PAVI-TRAM`, `E-INST-ELEC`, `E-INST-FONT` |
+| `aia` (or `us`) | `A-WALL-FULL`, `A-WALL-PRTN`, `A-DOOR`, `A-GLAZ`, `A-FLOR-FIXT`, `A-ANNO-DIMS`, `A-ANNO-TEXT` |
+| `mep` (or `instalaciones`) | `M-HVAC-DUCT`, `P-PLUM-PIPE`, `E-POWR-CBLT`, `F-PROT-EQPM` |
+
+The names follow the style of the usual standards, but none of them is an official list.
 
 ---
 
