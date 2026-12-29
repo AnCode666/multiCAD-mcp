@@ -33,6 +33,9 @@ SS_LAYER_SELECT = "_layer_select_ss"
 SS_TYPE_SELECT = "_type_select_ss"
 SS_COPY = "_copy_ss"
 SS_SELECTION_GET = "_selection_get"
+SS_TEXT_SEARCH = "_text_search_ss"
+SS_AREA = "_area_ss"
+SS_INSPECTION = "_inspection_ss"
 
 # ========== AutoCAD Window Classes ==========
 
@@ -40,11 +43,13 @@ AUTOCAD_WINDOW_CLASSES = [
     "AutoCAD Main Window",
     "ACAD:Main",
     "AutoCADMainFrame",
+    "AfxMDIFrame",  # AutoCAD 2023/2027 MFC 主窗口类 (如 AfxMDIFrame140u)
 ]
 
 # ========== Selection Set Modes ==========
 
 SELECTION_SET_IMPLIED = 3  # acSelectionSetImplied
+SELECTION_SET_ALL = 5  # acSelectionSetAll
 
 # ========== DXF Filter Codes ==========
 

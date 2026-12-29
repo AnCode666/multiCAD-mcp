@@ -4,7 +4,7 @@ Pydantic models for data validation in multiCAD-MCP.
 Provides runtime validation for coordinates, colors, layers, and drawing requests.
 """
 
-from typing import Tuple, Optional, Union, List
+from typing import Literal, Tuple, Optional, Union, List
 from pydantic import BaseModel, Field, field_validator, model_validator
 from mcp_tools.constants import COLOR_MAP
 
@@ -327,7 +327,7 @@ class DrawSplineRequest(BaseModel):
 
     points: List[Tuple[float, float] | Tuple[float, float, float]] = Field(min_length=2)
     closed: bool = False
-    degree: int = Field(default=3, ge=1, le=3, description="Spline degree (1-3)")
+    degree: int = Field(default=3, ge=3, le=3, description="Spline degree (cubic)")
     layer: str = "0"
     color: Union[str, int] = "white"
     lineweight: int = 25
@@ -342,6 +342,58 @@ class DrawSplineRequest(BaseModel):
         ColorValidator(color=self.color)
         LayerValidator(layer=self.layer)
         LineWeightValidator(lineweight=self.lineweight)
+        return self
+
+
+class DrawHatchRequest(BaseModel):
+    """Request model for filling an area with a hatch pattern."""
+
+    boundary: Union[List[Tuple[float, float] | Tuple[float, float, float]], str]
+    pattern: str = Field(min_length=1, default="SOLID")
+    scale: float = Field(gt=0, default=1.0)
+    angle: float = 0.0
+    layer: str = "0"
+    color: Union[str, int] = "white"
+
+    @model_validator(mode="after")
+    def validate_all(self) -> "DrawHatchRequest":
+        """Validate all fields."""
+        if isinstance(self.boundary, str):
+            EntityHandleValidator(handle=self.boundary)
+        else:
+            if len(self.boundary) < 3:
+                raise ValueError("A hatch needs at least 3 points")
+            for point in self.boundary:
+                CoordinateModel.from_tuple(point)
+
+        ColorValidator(color=self.color)
+        LayerValidator(layer=self.layer)
+        return self
+
+
+# ========== Interaction Request Models ==========
+
+
+class PromptUserRequest(BaseModel):
+    """Request model for asking the person at the CAD."""
+
+    action: Literal["point", "entity", "distance", "string"]
+    prompt: str = ""
+    base_point: Optional[Tuple[float, float] | Tuple[float, float, float]] = None
+
+    @field_validator("prompt")
+    @classmethod
+    def format_prompt(cls, prompt: str) -> str:
+        """Leave the message in one line that ends like the CAD's own prompts."""
+        return " ".join(prompt.split()).rstrip(":") + ": "
+
+    @model_validator(mode="after")
+    def validate_base_point(self) -> "PromptUserRequest":
+        """Validate that the base point is used where it makes sense."""
+        if self.base_point is not None:
+            if self.action not in ("point", "distance"):
+                raise ValueError("base_point is only for point and distance")
+            CoordinateModel.from_tuple(self.base_point)
         return self
 
 
@@ -407,6 +459,29 @@ class EntityHandleValidator(BaseModel):
             raise ValueError(f"Entity handle must be hexadecimal, got '{v}'")
 
         return v
+
+
+class FindTextRequest(BaseModel):
+    """Request model for finding text."""
+
+    find: str = Field(min_length=1)
+    layer: Optional[str] = None
+    case_sensitive: bool = False
+    regex: bool = False
+    handles: List[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_handles(self) -> "FindTextRequest":
+        """Validate the handles."""
+        for handle in self.handles:
+            EntityHandleValidator(handle=handle)
+        return self
+
+
+class ReplaceTextRequest(FindTextRequest):
+    """Request model for replacing text. An empty ``replace`` deletes it."""
+
+    replace: str
 
 
 class MoveEntityRequest(BaseModel):
