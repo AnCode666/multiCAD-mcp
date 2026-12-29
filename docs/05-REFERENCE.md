@@ -11,7 +11,7 @@
 | `manage_blocks` | list, info, insert, create, get_attrs, set_attrs | Blocks |
 | `manage_layers` | create, delete, rename, on, off, set_color, is_on, list, info, purge | Layers |
 | `manage_files` | save, open, new, close, list, switch | Files |
-| `manage_entities` | select, move, rotate, scale, set_color, set_layer, set_color_bylayer, copy, paste, delete, find_text, replace_text, audit, area, set_metadata, get_metadata, at, intersections, snap, label, dimension_outline | Entities |
+| `manage_entities` | select, move, rotate, scale, set_color, set_layer, set_color_bylayer, copy, paste, delete, find_text, replace_text, audit, area, set_metadata, get_metadata, at, intersections, snap, label, dimension_outline, offset, fillet, chamfer, explode, matchprop | Entities |
 | `export_data` | scope=all/selected, format=json/excel | Export |
 | `prompt_user` | point, entity, distance, string | Ask the user |
 
@@ -172,6 +172,11 @@ intersections|handles        → intersections|A1,B2 (or intersections|layer|WAL
 snap|x,y|tolerance|kinds     → snap|10,20|0.5
 label|handles|height|layer   → label|A1,B2
 dimension_outline|handles|mode|offset|height|layer → dimension_outline|A1|sides
+offset|handle|distance|side  → offset|A1|0.3|out (or in, or a point: offset|A1|0.3|5,5)
+fillet|handles|radius        → fillet|A1,B2|5
+chamfer|handles|distance1|distance2 → chamfer|A1,B2|5|3
+explode|handles              → explode|A1,B2
+matchprop|source|handles     → matchprop|A1|B2,C3
 ```
 
 **`by`:** `color` | `layer` | `type`
@@ -235,6 +240,21 @@ With a CAD, both work on a temporary DXF copy that the CAD writes. In large draw
 - `offset` is the distance to the dimension line, 3 times the text height by default.
 - `height` is the height of the text and scales the arrows too. By default, the dimension style decides.
 - The dimensions do not follow later changes of the outline.
+
+**`offset`:** draws a parallel line, arc, circle or polyline, with the same layer and color. The original stays.
+
+- `side`: `out` or `in` for closed entities and arcs, or a point of that side. Lines and open polylines always need a point.
+- A polyline can give several, for example when a narrow part disappears. If there is no room at that distance, it is an error.
+
+**`fillet` / `chamfer`:** trim or extend two lines to their corner, and join them with an arc or with a straight cut. The longest part of each line, from the corner, is the one that stays.
+
+- `radius` 0, the default, leaves a sharp corner. `distance2` is the same as `distance1` by default.
+- The new arc or line takes the layer and color of the first line.
+- If the lines are parallel or too short, it is an error and they do not change.
+
+**`explode`:** replaces blocks and polylines by their parts. The arcs stay as arcs, and the visible attributes of a block become texts with their values. The metadata of the original is lost.
+
+**`matchprop`:** gives some entities the layer, color, linetype, linetype scale, lineweight and transparency of `source`.
 
 In both, `layer` is created if needed, and is the current one by default. A locked layer is an error. Each operation is a single undo step.
 
@@ -313,6 +333,7 @@ save|plan.pdf|pdf|A1
 - `export_view` writes an SVG file. The PDF always has model space, fitted to the paper. Images and the content of external references are not drawn.
 - The area that `label` writes is a plain text: it does not change with the outline. Hatches do not follow their boundary either.
 - `draw_entities` draws tables as a block of lines and texts.
+- `offset` does not work on polylines with sides of different width, and `explode` only works on blocks and polylines.
 - The area of splines is approximate, with an error below 0.001 %.
 
 ---

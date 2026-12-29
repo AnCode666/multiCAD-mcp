@@ -66,6 +66,12 @@ def arc_pieces(center: Point, radius: float, start: float, turn: float) -> List[
     ]
 
 
+def mirrored(piece: Piece) -> Piece:
+    """Return a piece seen from below, as the CAD stores the mirrored entities."""
+    (x1, y1, z1), (x2, y2, z2), bulge = piece
+    return Piece((-x1, y1, -z1), (-x2, y2, -z2), -bulge)
+
+
 def middle(piece: Piece) -> Point:
     """Return the point halfway along a piece."""
     (x1, y1, z1), (x2, y2, z2), bulge = piece
@@ -199,6 +205,48 @@ def _piece_crossings(a: Piece, b: Piece) -> Iterator[Point]:
         height = first.z + t * first.rise
         if abs(height - second.z - u * second.rise) <= _TOLERANCE:
             yield px + x, py + y, height
+
+
+def split_piece(piece: Piece, points: Iterable[Point]) -> List[Piece]:
+    """Cut a piece at some of its points. The ends of the piece do not cut it."""
+    x, y, _ = piece.start
+    side = _Side(piece, x, y)
+    cuts = {0.0: piece.start, 1.0: piece.end}
+    for point in points:
+        fraction = side.fraction(point[0] - x, point[1] - y)
+        ends = (piece.start, piece.end)
+        if fraction is not None and all(
+            math.dist(point[:2], end[:2]) > 2 * _TOLERANCE for end in ends
+        ):
+            cuts[fraction] = point
+    ordered = sorted(cuts.items())
+    turn = 4 * math.atan(piece.bulge)
+    return [
+        Piece(start, end, math.tan(turn * (to - since) / 4))
+        for (since, start), (to, end) in zip(ordered, ordered[1:])
+        if math.dist(start, end) > 2 * _TOLERANCE
+    ]
+
+
+def distance_to(piece: Piece, x: float, y: float) -> float:
+    """Return the distance in plan from a point to a piece."""
+    side = _Side(piece, x, y)
+    if side.bulge:
+        to_center = math.hypot(*side.center)
+        if to_center <= _TOLERANCE:
+            return side.radius
+        scale = 1 - side.radius / to_center
+        nearest = (side.center[0] * scale, side.center[1] * scale)
+    elif side.length:
+        along = -(side.start[0] * side.vector[0] + side.start[1] * side.vector[1])
+        fraction = along / side.length**2
+        nearest = (
+            side.start[0] + fraction * side.vector[0],
+            side.start[1] + fraction * side.vector[1],
+        )
+    if side.length and side.fraction(*nearest) is not None:
+        return math.hypot(*nearest)
+    return min(math.dist(end[:2], (x, y)) for end in piece[:2])
 
 
 def crossings(first: Sequence[Piece], second: Sequence[Piece]) -> List[Point]:

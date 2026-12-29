@@ -4,7 +4,7 @@ Defines the common interface that all CAD adapters must implement.
 """
 
 from abc import ABC, abstractmethod
-from typing import Optional, Dict, Any, List, Tuple
+from typing import Optional, Dict, Any, List, Tuple, Union
 from enum import Enum
 
 
@@ -1045,6 +1045,66 @@ class CADInterface(ABC):
 
         Returns:
             Dict: See adapters.dxf.web_plan.build_plan
+        """
+        pass
+
+    @abstractmethod
+    def offset_entity(
+        self, handle: str, distance: float, side: Union[str, Tuple[float, float]]
+    ) -> List[str]:
+        """
+        Draw a parallel line, arc, circle or polyline.
+
+        Args:
+            handle: Entity to follow
+            distance: Distance to it
+            side: "in" or "out" for closed entities and arcs, or a point of that side
+
+        Returns:
+            List[str]: Handles of the new entities
+        """
+        pass
+
+    @abstractmethod
+    def connect_lines(
+        self,
+        first: str,
+        second: str,
+        radius: float = 0.0,
+        distances: Optional[Tuple[float, float]] = None,
+    ) -> Optional[str]:
+        """
+        Trim or extend two lines to their corner, and round it or cut it.
+
+        Args:
+            first: Handle of a line
+            second: Handle of the other line
+            radius: Radius of the arc, 0 for a sharp corner
+            distances: Distance to the cut in each line, instead of an arc
+
+        Returns:
+            Optional[str]: Handle of the new arc or line, if any
+        """
+        pass
+
+    @abstractmethod
+    def explode_entities(self, handles: List[str]) -> Dict[str, Any]:
+        """
+        Replace blocks and polylines by their parts.
+
+        Returns:
+            Dict: exploded (handle -> handles of its parts) and skipped (reason ->
+                handles)
+        """
+        pass
+
+    @abstractmethod
+    def match_properties(self, source: str, targets: List[str]) -> Dict[str, Any]:
+        """
+        Give some entities the layer, color, linetype and lineweight of another.
+
+        Returns:
+            Dict: changed (handles) and skipped (reason -> handles)
         """
         pass
 

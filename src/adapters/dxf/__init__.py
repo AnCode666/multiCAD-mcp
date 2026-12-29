@@ -2,6 +2,7 @@
 
 from .annotation import DxfAnnotationMixin
 from .blocks import DxfBlockMixin
+from .edits import DxfEditMixin
 from .entities import DxfEntityMixin
 from .files import DxfFileMixin
 from .geometry import DxfGeometryMixin
@@ -11,6 +12,7 @@ from .layers import DxfLayerMixin
 __all__ = [
     "DxfAnnotationMixin",
     "DxfBlockMixin",
+    "DxfEditMixin",
     "DxfEntityMixin",
     "DxfFileMixin",
     "DxfGeometryMixin",

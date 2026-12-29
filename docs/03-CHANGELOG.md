@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Drawing viewer** in the dashboard: shows the drawing with zoom, layers and the area of each room, and downloads it as a single HTML file. Contributed by Jose Manuel Caamaño (#14, #18).
 - **Intersections** in `manage_entities`: `intersections` finds where lines, curves and blocks cross. Contributed by Jose Manuel Caamaño (#18).
 - **Snap points** in `manage_entities`: `snap` finds the exact end, midpoint or center near a point. Contributed by Jose Manuel Caamaño (#18).
+- **Offset, fillet, chamfer, explode and match properties** in `manage_entities`, with a CAD and on DXF files. Contributed by Jose Manuel Caamaño (#16).
 - **Open files** in `manage_files`: `open|C:/drawings/plan.dwg`.
 - **Continuous integration**: Unit tests and type checking on Windows for every pull request.
 

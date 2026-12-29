@@ -23,11 +23,15 @@ SHORTHAND FORMAT (one per line):
     snap|x,y|tolerance|kinds      → snap|10,20|0.5
     label|handles|height|layer    → label|A1,B2
     dimension_outline|handles|mode|offset|height|layer → dimension_outline|A1|sides
+    offset|handle|distance|side   → offset|A1|0.3|out (or in, or a point: offset|A1|0.3|5,5)
+    fillet|handle1,handle2|radius → fillet|A1,B2|5 (0 or nothing = sharp corner)
+    chamfer|handle1,handle2|distance1|distance2 → chamfer|A1,B2|5|3
+    explode|handles               → explode|A1,B2
+    matchprop|source|handles      → matchprop|A1|B2,C3
 """
 
 import json
 import logging
-import math
 from typing import Optional, Dict, Any, Callable, List, Tuple
 
 
@@ -43,12 +47,19 @@ from core.models import (
 )
 from mcp_tools.inputs import OperationsInput
 from mcp_tools.decorators import cad_tool, get_current_adapter
-from mcp_tools.helpers import parse_coordinate, parse_handles
+from mcp_tools.helpers import (
+    MAX_LISTED_HANDLES,
+    grouped_handles,
+    parse_coordinate,
+    parse_handles,
+    positive_number,
+    required_handles,
+)
 from mcp_tools.shorthand import parse_entity_ops_input
+from mcp_tools.tools.entity_edits import EDIT_DISPATCH
 
 logger = logging.getLogger(__name__)
 
-_MAX_AUDIT_HANDLES = 50
 _MAX_AREAS = 200
 _MAX_CROSSINGS = 200
 _MAX_SNAPS = 5
@@ -408,31 +419,11 @@ def _audit(spec: Dict[str, Any]) -> Dict[str, Any]:
         "success": True,
         "entities": entities,
         **{
-            name: {"count": len(items), "handles": items[:_MAX_AUDIT_HANDLES]}
+            name: {"count": len(items), "handles": items[:MAX_LISTED_HANDLES]}
             for name, items in checks.items()
             if items
         },
         "detail": f"Checked {entities} entities. {summary}",
-    }
-
-
-def _handles(spec: Dict[str, Any]) -> List[str]:
-    raw = spec.get("handles") or []
-    handles = (
-        parse_handles(raw)
-        if isinstance(raw, str)
-        else [str(item).strip() for item in raw]
-    )
-    if not handles:
-        raise ValueError("'handles' is empty")
-    return handles
-
-
-def _grouped(skipped: Dict[str, List[str]]) -> Dict[str, Any]:
-    """Return how many entities were skipped for each reason, and the first handles."""
-    return {
-        reason: {"count": len(handles), "handles": handles[:_MAX_AUDIT_HANDLES]}
-        for reason, handles in skipped.items()
     }
 
 
@@ -450,7 +441,7 @@ def _area(spec: Dict[str, Any]) -> Dict[str, Any]:
     layer = spec.get("layer")
     return _area_result(
         get_current_adapter().measure_areas(
-            handles=None if layer else _handles(spec), layer=layer
+            handles=None if layer else required_handles(spec), layer=layer
         )
     )
 
@@ -479,7 +470,7 @@ def _area_result(found: Dict[str, Any]) -> Dict[str, Any]:
         for item in items[:_MAX_AREAS]
     ]
     if found["skipped"]:
-        result["skipped"] = _grouped(found["skipped"])
+        result["skipped"] = grouped_handles(found["skipped"])
     if not items:
         result["error"] = "No closed entity to measure"
         return result
@@ -498,7 +489,7 @@ def _metadata_result(found: Dict[str, Any], verb: str) -> Dict[str, Any]:
         "detail": f"{verb} the metadata of {len(metadata)} entities",
     }
     if skipped:
-        result["skipped"] = _grouped(skipped)
+        result["skipped"] = grouped_handles(skipped)
     if not metadata:
         result["error"] = "; ".join(skipped)
     return result
@@ -522,7 +513,7 @@ def _set_metadata(spec: Dict[str, Any]) -> Dict[str, Any]:
         values = {str(spec["key"]): spec["value"]}
     if not isinstance(values, dict) or not values:
         raise ValueError("'metadata' must be an object with at least one key")
-    found = get_current_adapter().set_entity_metadata(_handles(spec), values)
+    found = get_current_adapter().set_entity_metadata(required_handles(spec), values)
     return _metadata_result(found, "Updated")
 
 
@@ -536,7 +527,7 @@ def _get_metadata(spec: Dict[str, Any]) -> Dict[str, Any]:
         Dict with keys: success (bool), metadata (handle -> data), skipped (dict, if
         any) and detail (str).
     """
-    found = get_current_adapter().get_entity_metadata(_handles(spec))
+    found = get_current_adapter().get_entity_metadata(required_handles(spec))
     return _metadata_result(found, "Read")
 
 
@@ -568,19 +559,6 @@ def _at(spec: Dict[str, Any]) -> Dict[str, Any]:
     return {key: value for key, value in result.items() if not key.startswith("total")}
 
 
-def _size(spec: Dict[str, Any], field: str) -> Optional[float]:
-    value = spec.get(field)
-    if value is None or value == "":
-        return None
-    try:
-        size = float(value)
-    except (TypeError, ValueError):
-        size = 0.0
-    if not (size > 0 and math.isfinite(size)):
-        raise ValueError(f"'{field}' must be a number greater than 0")
-    return size
-
-
 def _intersections(spec: Dict[str, Any]) -> Dict[str, Any]:
     """Find where some entities cross or touch each other.
 
@@ -593,14 +571,14 @@ def _intersections(spec: Dict[str, Any]) -> Dict[str, Any]:
     """
     layer = spec.get("layer")
     found = get_current_adapter().find_intersections(
-        handles=None if layer else _handles(spec), layer=layer
+        handles=None if layer else required_handles(spec), layer=layer
     )
     compared, points = found["compared"], found["points"]
     result: Dict[str, Any] = {"success": compared > 1, "count": len(points)}
     if points:
         result["points"] = [_rounded(item) for item in points[:_MAX_CROSSINGS]]
     if found["skipped"]:
-        result["skipped"] = _grouped(found["skipped"])
+        result["skipped"] = grouped_handles(found["skipped"])
     if compared < 2:
         result["error"] = "It needs at least two lines, curves or blocks"
         return result
@@ -629,7 +607,7 @@ def _snap(spec: Dict[str, Any]) -> Dict[str, Any]:
         distance and handles, first the nearest ones) and detail (str).
     """
     x, y = parse_coordinate(str(spec["point"]))[:2]
-    tolerance = _size(spec, "tolerance")
+    tolerance = positive_number(spec, "tolerance")
     if tolerance is None:
         raise ValueError("'tolerance' is empty")
     kinds = parse_handles(str(spec.get("kinds") or ",".join(SNAP_KINDS)).lower())
@@ -666,7 +644,7 @@ def _annotation_result(
         "detail": f"{verb} {len(done)} outline(s)",
     }
     if skipped:
-        result["skipped"] = _grouped(skipped)
+        result["skipped"] = grouped_handles(skipped)
     if not done:
         result["error"] = "; ".join(skipped)
     return result
@@ -684,7 +662,7 @@ def _label(spec: Dict[str, Any]) -> Dict[str, Any]:
         (float), skipped (dict, if any) and detail (str).
     """
     found = get_current_adapter().label_outlines(
-        _handles(spec), height=_size(spec, "height"), layer=spec.get("layer")
+        required_handles(spec), height=positive_number(spec, "height"), layer=spec.get("layer")
     )
     result = _annotation_result(found["labels"], found["skipped"], "labels", "Labelled")
     if found["labels"]:
@@ -708,10 +686,10 @@ def _dimension_outline(spec: Dict[str, Any]) -> Dict[str, Any]:
     if mode not in ("overall", "sides"):
         raise ValueError(f"Unknown mode '{mode}'. Supported: overall, sides")
     found = get_current_adapter().dimension_outlines(
-        _handles(spec),
+        required_handles(spec),
         by_side=mode == "sides",
-        offset=_size(spec, "offset"),
-        height=_size(spec, "height"),
+        offset=positive_number(spec, "offset"),
+        height=positive_number(spec, "height"),
         layer=spec.get("layer"),
     )
     result = _annotation_result(
@@ -745,6 +723,7 @@ ENTITY_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "snap": (_snap, ["point", "tolerance"]),
     "label": (_label, ["handles"]),
     "dimension_outline": (_dimension_outline, ["handles"]),
+    **EDIT_DISPATCH,
 }
 
 
@@ -804,6 +783,11 @@ def register_entity_tools(mcp):
                 snap|x,y|tolerance|kinds      → snap|10,20|0.5 (or snap|10,20|0.5|endpoint)
                 label|handles|height|layer    → label|A1,B2
                 dimension_outline|handles|mode|offset|height|layer → dimension_outline|A1|sides
+                offset|handle|distance|side   → offset|A1|0.3|out (or in, or a point: offset|A1|0.3|5,5)
+                fillet|handle1,handle2|radius → fillet|A1,B2|5 (0 or nothing = sharp corner)
+                chamfer|handle1,handle2|distance1|distance2 → chamfer|A1,B2|5|3
+                explode|handles               → explode|A1,B2
+                matchprop|source|handles      → matchprop|A1|B2,C3
 
                 find_text and replace_text cover TEXT, MTEXT and block attributes in
                 model space and layouts, and ignore case by default. Run find_text
@@ -835,6 +819,14 @@ def register_entity_tools(mcp):
                 dimension_outline puts dimensions outside closed polylines and circles.
                 "mode" = "overall" (width and height, default) or "sides" (each straight
                 side). Offset, height and layer are optional in both.
+
+                offset draws a parallel line, arc, circle or polyline. "side" = "out" or
+                "in" for closed entities and arcs, or a point of that side, which open
+                ones need. fillet and chamfer trim or extend two lines to their corner,
+                keeping the longest part of each one.
+
+                explode replaces blocks and polylines by their parts. matchprop copies
+                the layer, color, linetype, lineweight and transparency.
 
                 set_metadata stores custom data in the entity, saved with the drawing.
                 An empty value deletes the key. For several keys, use JSON:
