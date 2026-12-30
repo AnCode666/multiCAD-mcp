@@ -4,8 +4,8 @@ Defines the common interface that all CAD adapters must implement.
 """
 
 from abc import ABC, abstractmethod
-from typing import Optional, Dict, Any, List, Tuple, Union
 from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 
 class LineWeight(Enum):
@@ -882,9 +882,7 @@ class CADInterface(ABC):
         Capture a screenshot of the CAD application window.
 
         Returns:
-            dict: Dictionary with keys:
-                - path: Path to the temporary screenshot file
-                - data: Base64 encoded image data (for embedding)
+            Dictionary with ``path``, where the image is
         """
         pass
 
@@ -1422,30 +1420,11 @@ class CADInterface(ABC):
         Select all entities of a specific type.
 
         Args:
-            entity_type: Entity type (line, circle, etc.)
+            entity_type: Types separated by commas: DXF names (LWPOLYLINE), CAD names
+                (AcDbPolyline) or common names (polyline)
 
         Returns:
             List[str]: List of entity handles
-        """
-        pass
-
-    @abstractmethod
-    def get_selected_entities(self) -> List[str]:
-        """
-        Get list of currently selected entities.
-
-        Returns:
-            List[str]: List of entity handles
-        """
-        pass
-
-    @abstractmethod
-    def clear_selection(self) -> bool:
-        """
-        Clear current selection.
-
-        Returns:
-            bool: True if successful
         """
         pass
 

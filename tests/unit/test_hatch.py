@@ -145,7 +145,9 @@ def test_draw_entities_accepts_points_or_a_handle(entity, boundary):
     register_drawing_tools(mcp)
     tool = mcp.tool.return_value.call_args.args[0]
     with patch("adapters.adapter_manager.get_adapter", return_value=adapter):
-        result = json.loads(tool(entity if isinstance(entity, str) else json.dumps(entity)))
+        result = json.loads(
+            tool(entity if isinstance(entity, str) else json.dumps(entity))
+        )
     assert result["created"] == 1, result
     drawn = adapter.draw_hatch.call_args.args[0]
     if isinstance(boundary, str):

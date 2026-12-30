@@ -6,7 +6,7 @@ The CAD has no functions for it, only commands that can stop to ask something.
 """
 
 import logging
-from typing import Any, Dict, List, Optional, Sequence, Tuple, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Sequence, Tuple
 
 import pythoncom
 import win32com.client
@@ -15,11 +15,11 @@ from adapters.corners import arc_of
 from adapters.crossings import Piece, mirrored
 from adapters.mixins.edit_mixin import (
     check_unlocked,
+    com_point,
     copy_style,
     is_mirrored,
     locked_layers,
     only_result,
-    com_point,
     read_path,
     set_ends,
     space_of,

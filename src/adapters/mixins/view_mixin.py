@@ -5,14 +5,14 @@ Handles view operations (zoom, refresh, undo, redo).
 """
 
 import logging
-import base64
 import math
 import os
-import time
 import re
-import win32gui
-import win32con
+import time
 from typing import TYPE_CHECKING, Any, Dict, Optional
+
+import win32con
+import win32gui
 from PIL import ImageGrab
 
 from core import CADOperationError, Coordinate, InvalidParameterError
@@ -91,54 +91,15 @@ class ViewMixin:
         return user_input
 
     def _find_cad_window(self) -> int:
-        """Find CAD application window with strict matching.
-
-        Uses both window title and class name matching to avoid VBA and other windows.
-        Returns the handle of the main CAD window.
-
-        Returns:
-            int: Window handle (HWND) of the CAD application, 0 if not found
-
-        Raises:
-            Exception: If CAD window cannot be found
-        """
-        from mcp_tools.constants import CAD_WINDOW_SEARCH_TERMS, AUTOCAD_WINDOW_CLASSES
-
-        search_term = CAD_WINDOW_SEARCH_TERMS.get(self.cad_type, "")
-        hwnd = 0
-
-        def enum_windows_callback(h, result):
-            nonlocal hwnd
-            if hwnd or not win32gui.IsWindowVisible(h):
-                return
-
-            title = win32gui.GetWindowText(h)
-            class_name = win32gui.GetClassName(h)
-
-            # Matching: title contains search term AND class is a CAD window class
-            title_match = search_term.lower() in title.lower()
-            class_match = any(p in class_name for p in AUTOCAD_WINDOW_CLASSES)
-
-            # Exclude VBA editor and other non-main windows
-            if title_match and class_match and "VBA" not in title:
-                hwnd = h
-                logger.debug(
-                    f"Found CAD window: title='{title}', class='{class_name}', hwnd={h}"
-                )
-
-        win32gui.EnumWindows(enum_windows_callback, None)
-
-        if not hwnd:
-            raise Exception(f"Could not find window for {self.cad_type}")
-
-        return hwnd
+        """Return the handle of the main window of the CAD."""
+        return int(self._get_application("window").HWND)
 
     def get_screenshot(self) -> Dict[str, str]:
         """
         Capture a screenshot of the CAD application window.
 
         Returns:
-            dict: Dictionary with 'path' and 'data' (base64)
+            dict: Dictionary with 'path'
 
         Raises:
             Exception: If screenshot fails
@@ -149,23 +110,16 @@ class ViewMixin:
             # Find the CAD window using strict matching
             hwnd = self._find_cad_window()
 
-            # Bring to front (optional, but good for clean screenshot)
-            # Handle minimized state
-            if win32gui.IsIconic(hwnd):
-                win32gui.ShowWindow(hwnd, win32con.SW_RESTORE)
-
+            minimised = win32gui.IsIconic(hwnd)
+            if minimised:
+                win32gui.ShowWindow(hwnd, win32con.SW_SHOWNOACTIVATE)
+                time.sleep(1)  # Until it is drawn again
             try:
-                win32gui.SetForegroundWindow(hwnd)
-            except Exception as e:
-                logger.warning(f"Could not bring window to front: {e}")
-
-            # Get window bounds
-            rect = win32gui.GetWindowRect(hwnd)
-            x, y, w, h = rect[0], rect[1], rect[2] - rect[0], rect[3] - rect[1]
-            logger.debug(f"Capturing screenshot for HWND {hwnd} at {x},{y} {w}x{h}")
-
-            # Capture
-            image = ImageGrab.grab(bbox=(x, y, x + w, y + h), all_screens=True)
+                # Only this window, or a picture of the screen would show those over it
+                image = ImageGrab.grab(window=hwnd)
+            finally:
+                if minimised:
+                    win32gui.ShowWindow(hwnd, win32con.SW_SHOWMINNOACTIVE)
 
             # Prepare filename and resolve path using centralized utility
             filename = f"cad_screenshot_{os.getpid()}.png"
@@ -173,13 +127,9 @@ class ViewMixin:
 
             image.save(filepath, "PNG")
 
-            # Convert to base64
-            with open(filepath, "rb") as image_file:
-                encoded_string = base64.b64encode(image_file.read()).decode("utf-8")
-
             logger.info(f"Screenshot saved to {filepath}")
 
-            return {"path": filepath, "data": encoded_string}
+            return {"path": filepath}
 
         except Exception as e:
             logger.error(f"Screenshot failed: {e}")
@@ -195,7 +145,7 @@ class ViewMixin:
         - Uses the CAD application's internal rendering
 
         Returns:
-            Dictionary with 'path' and 'data' (base64 encoded image)
+            Dictionary with 'path'
 
         Raises:
             Exception: If export fails
@@ -258,13 +208,9 @@ class ViewMixin:
             if not os.path.exists(filepath):
                 raise Exception(f"Export file was not created at {filepath}")
 
-            # Convert to base64
-            with open(filepath, "rb") as image_file:
-                encoded_string = base64.b64encode(image_file.read()).decode("utf-8")
-
             logger.info(f"View exported to {filepath}")
 
-            return {"path": filepath, "data": encoded_string}
+            return {"path": filepath}
 
         except Exception as e:
             logger.error(f"Export view failed: {e}")

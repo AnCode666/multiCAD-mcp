@@ -95,7 +95,6 @@ multiCAD-mcp/
 │   │   ├── shorthand.py       # Command parsing logic
 │   │   ├── validator.py       # Spec validation and correction
 │   │   └── tools/             # 9 unified tools
-│   ├── ui/                    # UI resources and templates
 │   └── web/                   # Web dashboard API and static files
 ├── tests/                     # 181 pytest tests
 ├── docs/                      # Documentation
@@ -107,8 +106,8 @@ multiCAD-mcp/
 ```powershell
 uv run pytest tests/ -v                    # Run tests
 uv run mypy src/                           # Type check
-uv run ruff check src/                     # Lint code
-uv run ruff format src/                    # Format code
+uv run ruff check src tests                # Lint code (CI checks it)
+uv run ruff format src tests               # Format code (CI checks it)
 npx -y @modelcontextprotocol/inspector uv run python src/server.py  # MCP Inspector
 ```
 

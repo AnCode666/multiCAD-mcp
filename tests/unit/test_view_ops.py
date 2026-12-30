@@ -180,3 +180,21 @@ def test_manage_session_runs_shorthand_and_reports_errors(adapter):
     assert "sw_iso" in result["results"][1]["error"]
     assert "center" in result["results"][2]["error"]
     assert json.loads(manage_session("[{bad"))["success"] is False
+
+
+@pytest.mark.parametrize("minimised", [False, True])
+def test_a_screenshot_only_shows_the_cad(tmp_path, minimised):
+    adapter = AutoCADAdapter("autocad")
+    adapter._validate_connection = MagicMock()
+    adapter._get_application = MagicMock(return_value=MagicMock(HWND=42))
+    path = str(tmp_path / "cad.png")
+    adapter.resolve_export_path = MagicMock(return_value=path)
+    with (
+        patch("adapters.mixins.view_mixin.win32gui.IsIconic", return_value=minimised),
+        patch("adapters.mixins.view_mixin.win32gui.ShowWindow") as show,
+        patch("adapters.mixins.view_mixin.time.sleep"),
+        patch("adapters.mixins.view_mixin.ImageGrab.grab") as grab,
+    ):
+        assert adapter.get_screenshot() == {"path": path}
+    grab.assert_called_once_with(window=42)
+    assert show.call_count == (2 if minimised else 0)

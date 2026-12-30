@@ -5,7 +5,7 @@ Handles entity manipulation operations (move, rotate, scale, copy, paste, arrays
 """
 
 import logging
-from typing import Any, Dict, List, Tuple, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Dict, List, Tuple
 
 import win32com.client
 
@@ -20,7 +20,7 @@ class ManipulationMixin:
 
     if TYPE_CHECKING:
         # Tell type checker this mixin is used with CADAdapterProtocol
-        from core import Point, Coordinate
+        from core import Coordinate, Point
 
         _clipboard: Tuple[Tuple[str, str], List[str]]  # Drawing and handles
 

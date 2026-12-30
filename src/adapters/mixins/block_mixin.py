@@ -6,9 +6,15 @@ Handles block creation and management operations.
 
 import logging
 import math
-from typing import List, Any, Dict, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Dict, List
 
-from core import CADInterface, CADOperationError, InvalidParameterError, Coordinate
+from adapters.mixins.inspection_mixin import (
+    DXF_TYPE,
+    count_blocks,
+    dxf_type,
+    matching_entities,
+)
+from core import CADInterface, CADOperationError, Coordinate, InvalidParameterError
 
 if TYPE_CHECKING:
     from core import Point
@@ -420,64 +426,9 @@ class BlockMixin:
         Returns:
             Dictionary mapping block names to insertion counts
         """
-        import time
-        import pythoncom
-        import win32com.client
-        from contextlib import contextmanager
-
-        try:
-            self._validate_connection()
-            document = self._get_document("get_block_counts")
-
-            if block_names is None:
-                block_names = self.list_blocks()
-
-            block_counts = {}
-            perf_start = time.perf_counter()
-
-            @contextmanager
-            def _temp_ss(doc, name):
-                try:
-                    doc.SelectionSets.Item(name).Delete()
-                except Exception:
-                    pass
-                ss = doc.SelectionSets.Add(name)
-                try:
-                    yield ss
-                finally:
-                    try:
-                        ss.Delete()
-                    except Exception:
-                        pass
-
-            def to_variant_array(types, values):
-                return win32com.client.VARIANT(types, values)
-
-            # Filter by 0="INSERT" and 2="BlockName"
-            ft = to_variant_array(pythoncom.VT_ARRAY | pythoncom.VT_I2, [0, 2])
-
-            with _temp_ss(document, "MCP_BLOCK_COUNTS") as ss:
-                for bname in block_names:
-                    fd = to_variant_array(
-                        pythoncom.VT_ARRAY | pythoncom.VT_VARIANT, ["INSERT", bname]
-                    )
-                    try:
-                        ss.Clear()
-                        ss.Select(5, None, None, ft, fd)  # 5 = acSelectionSetAll
-                        count = ss.Count
-                        if count > 0:
-                            block_counts[bname] = count
-                    except Exception as e:
-                        logger.debug(f"Failed to count block {bname}: {e}")
-
-            elapsed = time.perf_counter() - perf_start
-            logger.info(f"[PERF] Block counting via SelectionSets took {elapsed:.3f}s")
-
-            return block_counts
-
-        except Exception as e:
-            logger.error(f"Failed to get block counts: {e}")
-            return {}
+        document = self._get_document("get_block_counts")
+        names = self.list_blocks() if block_names is None else block_names
+        return {k: n for k, n in count_blocks(document, names).items() if n}
 
     def get_block_info(self, block_name: str) -> Dict[str, Any]:
         """Get detailed information about a block definition.
@@ -545,66 +496,25 @@ class BlockMixin:
             - Rotation: Rotation angle in degrees
             - Layer: Layer name
         """
-        try:
-            document = self._get_document("get_block_references")
-            references: List[Dict[str, Any]] = []
-
-            # Iterate through all entities in ModelSpace
-            for entity in document.ModelSpace:
-                try:
-                    # Check if entity is a block reference
-                    if entity.ObjectName == "AcDbBlockReference":
-                        # Check if it's the block we're looking for
-                        if entity.Name == block_name:
-                            # Get insertion point
-                            try:
-                                ins_point = entity.InsertionPoint
-                                insertion_point = (
-                                    ins_point[0],
-                                    ins_point[1],
-                                    ins_point[2],
-                                )
-                            except Exception:
-                                insertion_point = (0, 0, 0)
-
-                            # Get scale factors
-                            scale_x = self._safe_get_property(
-                                entity, "XScaleFactor", 1.0
-                            )
-                            scale_y = self._safe_get_property(
-                                entity, "YScaleFactor", 1.0
-                            )
-                            scale_z = self._safe_get_property(
-                                entity, "ZScaleFactor", 1.0
-                            )
-
-                            # Get rotation (convert from radians to degrees)
-                            rotation_rad = self._safe_get_property(
-                                entity, "Rotation", 0.0
-                            )
-                            rotation_deg = rotation_rad * 180.0 / math.pi
-
-                            ref_info = {
-                                "Handle": str(entity.Handle),
-                                "InsertionPoint": insertion_point,
-                                "ScaleFactors": (scale_x, scale_y, scale_z),
-                                "Rotation": round(rotation_deg, 2),
-                                "Layer": str(
-                                    self._safe_get_property(entity, "Layer", "0")
-                                ),
-                            }
-                            references.append(ref_info)
-
-                except Exception as e:
-                    logger.debug(f"Error processing entity: {e}")
-                    continue
-
-            logger.info(f"Found {len(references)} references of block '{block_name}'")
-            return references
-
-        except Exception as e:
-            logger.error(f"Failed to get block references for '{block_name}': {e}")
-            return []
+        document = self._get_document("get_block_references")
+        inserts = matching_entities(
+            document, DXF_TYPE, "INSERT", lambda e: dxf_type(e.ObjectName) == "INSERT"
+        )
+        return [
+            {
+                "Handle": entity.Handle,
+                "InsertionPoint": tuple(entity.InsertionPoint),
+                "ScaleFactors": (
+                    entity.XScaleFactor,
+                    entity.YScaleFactor,
+                    entity.ZScaleFactor,
+                ),
+                "Rotation": round(math.degrees(entity.Rotation), 2),
+                "Layer": entity.Layer,
+            }
+            for entity in inserts
+            if entity.Name.lower() == block_name.lower()
+        ]
 
     def get_block_attributes(self, handle: str) -> Dict[str, str]:
         """Get all attributes from a block reference.

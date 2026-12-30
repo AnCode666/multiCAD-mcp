@@ -8,7 +8,7 @@ import ctypes
 import logging
 import threading
 from ctypes import wintypes
-from typing import Any, Callable, Dict, List, Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional
 
 import pythoncom
 import win32com.client.dynamic

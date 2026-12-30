@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from adapters import AutoCADAdapter
+from adapters.mixins.inspection_mixin import count_blocks
 from adapters.outline_geometry import in_outline
 from core import CADBusyError
 from mcp_tools.tools.entities import register_entity_tools
@@ -190,3 +191,22 @@ def test_summary_of_an_empty_drawing_without_units():
     result = summary((1e20,) * 3, (-1e20,) * 3, units=0)
     assert result["units"] == "not set in the drawing"
     assert not {"min", "max", "size", "size_m"} & set(result)
+
+
+@pytest.mark.parametrize("complete", [True, False])
+def test_blocks_are_counted_in_every_layout(complete):
+    door = FakeEntity(ObjectName="AcDbBlockReference", Name="Door#1")
+    layouts = [
+        SimpleNamespace(Block=[door, square("A", 1)]),
+        SimpleNamespace(Block=[door]),
+    ]
+    document = MagicMock(Layouts=layouts, ModelSpace=MagicMock(Count=9))
+    selection = document.SelectionSets.Add.return_value
+    numbers = {"*": 9 if complete else 1, "Door`#1": 2}
+    selection.Select.side_effect = lambda *arguments: setattr(
+        selection,
+        "Count",
+        next((numbers[v] for v in arguments[4].value if v in numbers), 0),
+    )
+    with patch(ITERATE, lambda block, _ids: iter(block)):
+        assert count_blocks(document, ["Door#1", "x"]) == {"Door#1": 2, "x": 0}

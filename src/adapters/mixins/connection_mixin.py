@@ -10,9 +10,9 @@ import sys
 from typing import TYPE_CHECKING, Any
 
 if sys.platform == "win32":
-    import win32com.client
     import pythoncom
     import pywintypes
+    import win32com.client
 else:
     raise ImportError("AutoCAD adapter requires Windows OS with COM support")
 
@@ -85,32 +85,8 @@ class ConnectionMixin:
                 )
             retry_while_busy()
 
-            # Try to get existing instance
-            max_retries = 3
-            for attempt in range(max_retries):
-                try:
-                    self.application = win32com.client.GetActiveObject(
-                        self.config.prog_id
-                    )
-                    logger.info(
-                        f"{self.cad_type} instance found (active via GetActiveObject)"
-                    )
-                    break
-                except Exception as e:
-                    if busy_timeouts() > busy_before:
-                        raise  # It is running: do not launch another one
-                    if attempt == max_retries - 1:
-                        logger.debug(
-                            f"GetActiveObject for {self.config.prog_id} failed after {max_retries} attempts: {e}"
-                        )
-                    else:
-                        pythoncom.CoInitialize()  # Re-init just in case
-                        import time
-
-                        time.sleep(0.5)
-                        continue
-
-                # Start new instance
+            self.application = self._running_instance(busy_before)
+            if self.application is None:
                 if only_if_running:
                     logger.debug(
                         f"{self.cad_type} not running and only_if_running=True. Skipping launch."
@@ -181,6 +157,16 @@ class ConnectionMixin:
                 raise CADBusyError(f"connect to {self.cad_type}") from e
             logger.error(f"Failed to connect to {self.cad_type}: {e}")
             raise CADConnectionError(self.cad_type, str(e))
+
+    def _running_instance(self, busy_before: int) -> Any:
+        """Return the CAD that is already open, or None."""
+        try:
+            return win32com.client.GetActiveObject(self.config.prog_id)
+        except Exception as e:
+            if busy_timeouts() > busy_before:
+                raise  # It is running: do not launch another one
+            logger.debug(f"{self.cad_type} is not running: {e}")
+            return None
 
     def disconnect(self) -> bool:
         """Disconnect from CAD application with COM cleanup."""

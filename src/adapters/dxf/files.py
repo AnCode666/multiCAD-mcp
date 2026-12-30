@@ -162,13 +162,13 @@ class DxfFileMixin(DxfBase, FileMixin):
         """Write the drawing as SVG.
 
         Returns:
-            Dictionary with ``path``, and ``data`` empty because it can be very large.
+            Dictionary with ``path``.
         """
         path = Path(
             self.resolve_export_path(f"{Path(self.document.Name).stem}.svg", "images")
         )
         write_svg(self._dxf, path)
-        return {"path": str(path), "data": ""}
+        return {"path": str(path)}
 
     def get_plan(self) -> Dict[str, Any]:
         """Return the drawing for the web page of the dashboard."""

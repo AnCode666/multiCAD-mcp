@@ -18,6 +18,7 @@ from core.models import PromptUserRequest
 from mcp_tools.decorators import cad_tool, get_current_adapter
 from mcp_tools.helpers import parse_coordinate
 from mcp_tools.inputs import OperationsInput
+from mcp_tools.operations import to_json
 
 logger = logging.getLogger(__name__)
 
@@ -103,11 +104,9 @@ def register_interaction_tools(mcp):
             request = _parse_request(input)
         except ValidationError as e:
             message = e.errors()[0]["msg"]
-            return json.dumps(
-                {"success": False, "error": f"Validation error: {message}"}
-            )
+            return to_json({"success": False, "error": f"Validation error: {message}"})
         except Exception as e:
-            return json.dumps({"success": False, "error": f"Invalid input: {e}"})
+            return to_json({"success": False, "error": f"Invalid input: {e}"})
 
         adapter = get_current_adapter()
         if request.action == "point":
@@ -120,4 +119,4 @@ def register_interaction_tools(mcp):
             result = adapter.prompt_entity(request.prompt, timeout)
         else:
             result = adapter.prompt_string(request.prompt, timeout)
-        return json.dumps({"action": request.action, **result}, indent=2)
+        return to_json({"action": request.action, **result})

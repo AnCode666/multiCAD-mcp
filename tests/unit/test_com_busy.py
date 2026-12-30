@@ -7,8 +7,8 @@ import threading
 import time
 from unittest.mock import MagicMock
 
-import pythoncom
 import pytest
+import pythoncom
 import win32com.client
 import win32com.server.util
 
@@ -111,12 +111,10 @@ def test_gives_up_and_records_it_when_busy_for_too_long(busy, monkeypatch):
 def test_export_fails_instead_of_returning_wrong_data(monkeypatch, export):
     adapter = AutoCADAdapter("autocad")
     timeouts = iter([0, 0, 0, 1])  # The CAD stops answering at the second entity
+    entities = [MagicMock(Color=1)] * 3
     monkeypatch.setattr(export_mixin, "busy_timeouts", lambda: next(timeouts))
-    monkeypatch.setattr(adapter, "_validate_connection", lambda: None)
     monkeypatch.setattr(adapter, "_get_document", MagicMock())
-    monkeypatch.setattr(
-        adapter, "_get_entities_to_process", lambda *_: [MagicMock()] * 3
-    )
+    monkeypatch.setattr(export_mixin, "iter_entities", lambda *_: iter(entities))
 
     with pytest.raises(CADBusyError, match="busy"):
         getattr(adapter, export)()

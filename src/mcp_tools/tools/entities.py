@@ -38,10 +38,7 @@ SHORTHAND FORMAT (one per line):
 
 import json
 import logging
-from typing import Optional, Dict, Any, Callable, List, Tuple
-
-
-from pydantic import ValidationError
+from typing import Any, Dict, List
 
 from adapters.crossings import SNAP_KINDS
 from core.models import (
@@ -51,7 +48,6 @@ from core.models import (
     RotateEntityRequest,
     ScaleEntityRequest,
 )
-from mcp_tools.inputs import OperationsInput
 from mcp_tools.decorators import cad_tool, get_current_adapter
 from mcp_tools.helpers import (
     MAX_LISTED_HANDLES,
@@ -61,6 +57,8 @@ from mcp_tools.helpers import (
     positive_number,
     required_handles,
 )
+from mcp_tools.inputs import OperationsInput
+from mcp_tools.operations import Dispatch, run_operations
 from mcp_tools.shorthand import parse_entity_ops_input
 from mcp_tools.tools.entity_edits import EDIT_DISPATCH
 from mcp_tools.tools.entity_envelope import ENVELOPE_DISPATCH
@@ -701,7 +699,7 @@ def _dimension_outline(spec: Dict[str, Any]) -> Dict[str, Any]:
 
 
 # Dispatch table: action -> (handler, required_fields)
-ENTITY_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
+ENTITY_DISPATCH: Dispatch = {
     "select": (_select, ["by", "value"]),
     "move": (_move, ["handles", "offset_x", "offset_y"]),
     "rotate": (_rotate, ["handles", "center_x", "center_y", "angle"]),
@@ -726,25 +724,6 @@ ENTITY_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     **EDIT_DISPATCH,
     **ENVELOPE_DISPATCH,
 }
-
-
-def _validate_required_fields(
-    spec: Dict[str, Any], required: List[str], action: str
-) -> Optional[str]:
-    """Validate that required fields are present in spec.
-
-    Args:
-        spec: Operation spec dict to validate.
-        required: List of field names that must be present.
-        action: Action name used in the error message.
-
-    Returns:
-        Error message string if any fields are missing, otherwise None.
-    """
-    missing = [f for f in required if f not in spec]
-    if missing:
-        return f"'{action}' requires fields: {', '.join(missing)}"
-    return None
 
 
 # ========== Tool Registration ==========
@@ -878,97 +857,4 @@ def register_entity_tools(mcp):
         Returns:
             JSON result with per-operation status
         """
-        try:
-            ops_data = parse_entity_ops_input(operations)
-        except Exception as e:
-            return json.dumps(
-                {
-                    "success": False,
-                    "error": f"Invalid input: {str(e)}",
-                    "total": 0,
-                    "succeeded": 0,
-                    "results": [],
-                },
-                indent=2,
-            )
-
-        results = []
-
-        for i, spec in enumerate(ops_data):
-            action = spec.get("action")
-
-            if not action:
-                results.append(
-                    {
-                        "index": i,
-                        "success": False,
-                        "error": "Missing 'action' field. Supported: "
-                        + ", ".join(ENTITY_DISPATCH.keys()),
-                    }
-                )
-                continue
-
-            action_lower = action.lower()
-            dispatch_entry = ENTITY_DISPATCH.get(action_lower)
-
-            if not dispatch_entry:
-                results.append(
-                    {
-                        "index": i,
-                        "action": action_lower,
-                        "success": False,
-                        "error": f"Unknown action '{action}'. Supported: "
-                        + ", ".join(ENTITY_DISPATCH.keys()),
-                    }
-                )
-                continue
-
-            handler, required_fields = dispatch_entry
-
-            field_error = _validate_required_fields(spec, required_fields, action_lower)
-            if field_error:
-                results.append(
-                    {
-                        "index": i,
-                        "action": action_lower,
-                        "success": False,
-                        "error": field_error,
-                    }
-                )
-                continue
-
-            try:
-                result = handler(spec)
-                results.append({"index": i, "action": action_lower, **result})
-            except ValidationError as e:
-                error_msg = f"Validation error: {e.errors()[0]['msg']}"
-                logger.error(
-                    f"Validation error in entity op {i} ({action_lower}): {error_msg}"
-                )
-                results.append(
-                    {
-                        "index": i,
-                        "action": action_lower,
-                        "success": False,
-                        "error": error_msg,
-                    }
-                )
-            except Exception as e:
-                logger.error(f"Error in entity op {i} ({action_lower}): {e}")
-                results.append(
-                    {
-                        "index": i,
-                        "action": action_lower,
-                        "success": False,
-                        "error": str(e),
-                    }
-                )
-
-        return json.dumps(
-            {
-                "total": len(ops_data),
-                "succeeded": sum(1 for r in results if r.get("success")),
-                "results": results,
-            },
-            indent=2,
-        )
+        return run_operations(operations, parse_entity_ops_input, ENTITY_DISPATCH)

@@ -4,8 +4,8 @@ import json
 import threading
 from unittest.mock import MagicMock, call, patch
 
-import pythoncom
 import pytest
+import pythoncom
 from fastmcp import Client, FastMCP
 from fastmcp.exceptions import ToolError
 

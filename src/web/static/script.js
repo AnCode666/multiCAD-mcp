@@ -122,10 +122,10 @@ async function handleManualRefresh() {
 }
 
 /** Read the drawing again and show it. */
-async function refreshNow() {
+async function refreshNow(reconnect = true) {
     shownCalls = lastCalls;
     const start = performance.now();
-    const res = await fetch('/api/cad/refresh', { method: 'POST' });
+    const res = await fetch(`/api/cad/refresh?reconnect=${reconnect}`, { method: 'POST' });
     const result = await res.json();
     refreshMs = performance.now() - start;
     if (result.success) await refreshData();
@@ -147,7 +147,7 @@ async function autoRefresh() {
             showToast('El dibujo puede haber cambiado. Pulsa Refrescar para verlo', 'info');
             return;
         }
-        await refreshNow();
+        await refreshNow(false); // Not after a disconnect
     } catch (err) {
         console.error('Auto refresh error:', err);
     } finally {

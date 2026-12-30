@@ -7,7 +7,7 @@ the language of the CAD, and can leave it waiting for an answer.
 
 import logging
 import math
-from typing import Any, Dict, Iterator, List, Optional, Set, Tuple, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Dict, Iterator, List, Optional, Set, Tuple
 
 import pythoncom
 import win32com.client

@@ -5,30 +5,28 @@ Contains helper methods, decorators, context managers, and utility classes.
 """
 
 import logging
-import time
 import math
-from pathlib import Path
-from typing import Any, Callable, Dict, TypeVar, List, Optional, Tuple, TYPE_CHECKING
-from functools import wraps
-from contextlib import contextmanager
 import sys
+import time
+from contextlib import contextmanager
+from functools import wraps
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Tuple, TypeVar
 
 if sys.platform == "win32":
-    import win32com.client
     import pythoncom
-    import win32gui
-    import win32api
-    import win32con
     import pywintypes
+    import win32api
+    import win32com.client
+    import win32con
+    import win32gui
 else:
     raise ImportError("AutoCAD adapter requires Windows OS with COM support")
 
 from core import (
     CADOperationError,
-    CADConnectionError,
-    InvalidParameterError,
-    Point,
     ConfigManager,
+    Point,
 )
 from mcp_tools.constants import (
     AUTOCAD_WINDOW_CLASSES,
@@ -150,12 +148,12 @@ def com_safe(return_type: type = bool, operation_name: str = "operation"):
                 # COM error attributes: args[0] = hresult, args[2] = strerror
                 error_msg = f"COM error: {str(e)}"
                 logger.error(f"Failed in {func.__name__}: {error_msg}")
-                if return_type == bool:
+                if return_type is bool:
                     return False  # type: ignore
                 raise CADOperationError(operation_name, error_msg)
             except Exception as e:
                 logger.error(f"Failed in {func.__name__}: {e}")
-                if return_type == bool:
+                if return_type is bool:
                     return False  # type: ignore
                 raise CADOperationError(operation_name, str(e))
 
@@ -305,13 +303,6 @@ class UtilityMixin:
             time.sleep(interval)
         return False
 
-    def _delete_selection_set(self, document: Any, name: str) -> None:
-        """Delete selection set if it exists (helper to reduce repetition)."""
-        try:
-            document.SelectionSets.Item(name).Delete()
-        except Exception:
-            pass
-
     def _to_variant_array(self, point: Point):
         """Convert 3D point to COM variant array."""
         return win32com.client.VARIANT(
@@ -338,27 +329,6 @@ class UtilityMixin:
         """
         return win32com.client.VARIANT(
             pythoncom.VT_ARRAY | pythoncom.VT_DISPATCH, objects
-        )
-
-    def _int_array_to_variant(self, values: tuple | list) -> Any:
-        """Convert list of integers to COM variant array (for DXF filter codes)."""
-        return win32com.client.VARIANT(
-            pythoncom.VT_ARRAY | pythoncom.VT_I2, [int(v) for v in values]
-        )
-
-    def _mixed_array_to_variant(self, values: tuple | list) -> Any:
-        """Convert list of mixed types to COM variant array (for DXF filter data)."""
-        variant_list: List[Any] = []
-        for val in values:
-            if isinstance(val, str):
-                variant_list.append(val)
-            elif isinstance(val, (int, float)):
-                variant_list.append(val)
-            else:
-                variant_list.append(str(val))
-
-        return win32com.client.VARIANT(
-            pythoncom.VT_ARRAY | pythoncom.VT_VARIANT, variant_list
         )
 
     def _to_radians(self, degrees: float) -> float:
@@ -429,26 +399,6 @@ class UtilityMixin:
             return getattr(obj, property_name)
         except Exception as e:
             logger.debug(f"Failed to get property {property_name}: {e}")
-            return default
-
-    def _fast_get_property(
-        self, obj: Any, property_name: str, default: Any = None
-    ) -> Any:
-        """Fast version of _safe_get_property without logging for bulk operations.
-
-        Use this in tight loops where logging overhead is significant.
-
-        Args:
-            obj: COM object
-            property_name: Name of property to get
-            default: Default value if property access fails
-
-        Returns:
-            Property value or default
-        """
-        try:
-            return getattr(obj, property_name)
-        except Exception:
             return default
 
     def _simulate_autocad_click(self) -> bool:
@@ -564,116 +514,4 @@ class UtilityMixin:
                 "resolve_export_path",
                 f"Path traversal detected: {resolved_path} is outside {output_dir}. "
                 "Enable 'allow_arbitrary_paths' in config to bypass.",
-            )
-
-    def _handle_operation_error(
-        self,
-        operation_name: str,
-        error: Exception,
-        default_return: Any = False,
-    ) -> Any:
-        """Standardized error handling for all mixin operations.
-
-        Logs errors consistently and determines whether to re-raise or return default.
-
-        Args:
-            operation_name: Name of the operation that failed
-            error: The exception that was raised
-            default_return: Default value to return for non-critical errors
-
-        Returns:
-            The default_return value, unless it's a critical error that should propagate
-
-        Raises:
-            If error is a critical exception (CADConnectionError, CADOperationError)
-        """
-        logger.error(f"{operation_name} failed: {error}")
-        # Re-raise critical errors, return default for others
-        if isinstance(error, (CADConnectionError, CADOperationError)):
-            raise
-        return default_return
-
-    def _validate_drawing_params(
-        self,
-        operation: str,
-        radius: Optional[float] = None,
-        angle: Optional[float] = None,
-        points: Optional[List] = None,
-    ) -> None:
-        """Validate parameters for drawing operations.
-
-        Performs sanity checks on common drawing parameters to catch invalid inputs early.
-
-        Args:
-            operation: Name of the operation being validated
-            radius: Circle/arc radius to validate (must be > 0)
-            angle: Rotation/arc angle in degrees
-            points: List of coordinate points
-
-        Raises:
-            InvalidParameterError: If any parameter is invalid
-        """
-        if radius is not None:
-            if radius <= 0:
-                raise InvalidParameterError(operation, "radius", "positive number")
-            if radius > 1000000:
-                logger.warning(f"{operation}: Very large radius {radius}")
-
-        if angle is not None:
-            if not -360 <= angle <= 360:
-                logger.warning(
-                    f"{operation}: Angle {angle} outside normal range [-360, 360]"
-                )
-
-        if points is not None:
-            if not isinstance(points, (list, tuple)):
-                raise InvalidParameterError(
-                    operation, "points", "list of coordinate points"
-                )
-            if len(points) < 2:
-                raise InvalidParameterError(
-                    operation, "points", "at least 2 coordinate points"
-                )
-
-    def _iterate_entities_safe(
-        self,
-        operation_name: str,
-        callback: Callable[[Any], bool],
-    ) -> tuple[int, int]:
-        """Safely iterate through entities with standardized error handling.
-
-        Provides consistent iteration, error logging, and metrics collection.
-
-        Args:
-            operation_name: Name of the operation being performed
-            callback: Function to call for each entity, returns True if successful
-
-        Returns:
-            Tuple of (successful_count, total_count)
-        """
-        try:
-            document = self._get_document(operation_name)
-        except Exception as e:
-            return self._handle_operation_error(
-                operation_name, e, default_return=(0, 0)
-            )
-
-        success_count = 0
-        total_count = 0
-
-        try:
-            for entity in document.ModelSpace:
-                total_count += 1
-                try:
-                    if callback(entity):
-                        success_count += 1
-                except Exception as e:
-                    logger.debug(f"{operation_name} skipped entity: {e}")
-                    continue
-
-            logger.info(f"{operation_name}: {success_count}/{total_count} processed")
-            return success_count, total_count
-        except Exception as e:
-            return self._handle_operation_error(
-                operation_name, e, default_return=(success_count, total_count)
             )

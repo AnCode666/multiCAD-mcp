@@ -7,42 +7,43 @@ Supports AutoCAD, ZWCAD, GstarCAD, and BricsCAD via factory pattern.
 Refactored to use mixin classes for better organization and maintainability.
 """
 
-import threading
 import logging
-from typing import Dict, Any
+import threading
+from typing import Any, Dict
 
 from core import (
     CADInterface,
     get_cad_config,
 )
+from mcp_tools.constants import COLOR_MAP
+
 from .mixins import (
-    UtilityMixin,
+    AnnotationMixin,
+    AuditMixin,
+    BlockMixin,
     ConnectionMixin,
     DrawingMixin,
-    LayerMixin,
-    FileMixin,
-    ViewMixin,
-    SelectionMixin,
-    EntityMixin,
-    ManipulationMixin,
-    BlockMixin,
-    ExportMixin,
-    InteractionMixin,
-    AuditMixin,
-    PlotMixin,
-    EntityDataMixin,
-    XrefMixin,
-    InspectionMixin,
     DxfCopyMixin,
-    AnnotationMixin,
     EditMixin,
-    PathMixin,
+    EntityDataMixin,
+    EntityMixin,
+    ExportMixin,
+    FileMixin,
+    InspectionMixin,
+    InteractionMixin,
+    LayerMixin,
     LayoutMixin,
-    com_session,
+    ManipulationMixin,
+    PathMixin,
+    PlotMixin,
+    SelectionMixin,
     SelectionSetManager,
+    UtilityMixin,
+    ViewMixin,
+    XrefMixin,
     com_safe,
+    com_session,
 )
-from mcp_tools.constants import COLOR_MAP
 
 logger = logging.getLogger(__name__)
 

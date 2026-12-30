@@ -7,7 +7,7 @@ Labels and dimensions closed outlines, such as rooms.
 import logging
 import math
 from statistics import median
-from typing import Any, Callable, Dict, List, Optional, Tuple, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Tuple
 
 import pythoncom
 import win32com.client

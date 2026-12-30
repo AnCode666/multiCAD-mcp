@@ -29,7 +29,7 @@ classifiers = [
 ]
 
 dependencies = [
-    "fastmcp[tasks]>=4.0.5",
+    "fastmcp>=4.0.5",
     "mcp>=2.2.0",
     "pywin32>=300",
     "openpyxl>=3.1.0",
@@ -38,8 +38,6 @@ dependencies = [
     "fastapi>=0.135.0",
     "uvicorn>=0.30.0",
     "pydantic>=2.12.0",
-    "pydantic-settings>=2.13.0",
-    "typing-extensions>=4.15.0",
 ]
 
 [project.optional-dependencies]
@@ -67,20 +65,6 @@ multicad-mcp = "server:main"
 
 [tool.setuptools.package-data]
 web = ["static/*"]
-ui = ["templates/*"]
-
-[tool.mypy]
-python_version = "3.10"
-warn_return_any = true
-warn_unused_configs = true
-disallow_untyped_defs = false
-disallow_incomplete_defs = false
-check_untyped_defs = true
-no_implicit_optional = true
-warn_redundant_casts = true
-warn_unused_ignores = true
-warn_no_return = true
-warn_unreachable = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -129,20 +113,12 @@ color = true
 [tool.ruff]
 line-length = 88
 target-version = "py310"
+src = ["src"]
+extend-exclude = ["tests/manual"]
 
 [tool.ruff.lint]
-select = [
-    "E",     # pycodestyle errors
-    "W",     # pycodestyle warnings
-    "F",     # pyflakes
-    "I",     # isort
-    "N",     # pep8-naming
-    "D",     # pydocstyle
-]
-ignore = [
-    "D203",  # 1 blank line required before class docstring
-    "D212",  # Multi-line docstring summary should start at the first line
-]
+select = ["E", "F", "W", "I"]  # Errors, unused code and order of the imports
+ignore = ["E501"]  # The formatter already wraps the lines of code
 
 [tool.ruff.format]
 quote-style = "double"
@@ -157,4 +133,3 @@ docs = [
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]
-"tests/**" = ["D100", "D101", "D102", "D103"]

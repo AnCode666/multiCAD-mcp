@@ -9,33 +9,42 @@ Replaces 7 individual tools with 1:
 Covers all non-content operations: connection lifecycle, view, and history.
 """
 
+import base64
+import io
 import json
 import logging
 import webbrowser
-from typing import Optional, Dict, Any, Callable, List, Tuple
+from pathlib import Path
+from typing import Any, Dict, List
 
+from fastmcp.tools import ToolResult
+from mcp.types import ImageContent, TextContent
+from PIL import Image
 
+from adapters.adapter_manager import (
+    auto_detect_cad,
+    cad_call,
+    get_adapter,
+    get_cad_instances,
+    shutdown_all,
+)
+from core import get_config, get_supported_cads
 from mcp_tools.helpers import parse_coordinate
 from mcp_tools.inputs import OperationsInput
+from mcp_tools.operations import Dispatch, Results, run_operations
 from mcp_tools.shorthand import parse_session_input
-from core import get_supported_cads, CADConnectionError, get_config
-from adapters.adapter_manager import (
-    cad_call,
-    get_cad_instances,
-    get_adapter,
-    shutdown_all,
-    auto_detect_cad,
-)
 
 logger = logging.getLogger(__name__)
 
+_MAX_IMAGE_SIDE = 1568  # Models shrink the larger ones
 
-def _refresh_cache_safe():
+
+def _refresh_cache_safe(reconnect: bool = True) -> None:
     """Refresh dashboard cache, ignoring errors if dashboard not loaded."""
     try:
         from web.api import refresh_dashboard_cache
 
-        refresh_dashboard_cache()
+        refresh_dashboard_cache(reconnect)
     except Exception as e:
         logger.debug(f"Dashboard cache refresh skipped: {e}")
 
@@ -45,6 +54,22 @@ def _active_adapter() -> Any:
     adapter = get_adapter()
     adapter.check_document_change()
     return adapter
+
+
+def _images(results: Results) -> List[ImageContent]:
+    """Return the pictures that the operations took, for the model to see them."""
+    images = []
+    for result in results:
+        path = Path(str(result.get("path", "")))
+        if not result["success"] or path.suffix != ".png":
+            continue
+        data = io.BytesIO()
+        with Image.open(path) as picture:
+            picture.thumbnail((_MAX_IMAGE_SIDE, _MAX_IMAGE_SIDE))
+            picture.save(data, "PNG")
+        encoded = base64.b64encode(data.getvalue()).decode()
+        images.append(ImageContent(type="image", data=encoded, mime_type="image/png"))
+    return images
 
 
 # ========== Action Handlers ==========
@@ -82,7 +107,7 @@ def _disconnect(spec: Dict[str, Any]) -> Dict[str, Any]:
     """
     try:
         shutdown_all()
-        _refresh_cache_safe()
+        _refresh_cache_safe(reconnect=False)
         return {"success": True, "detail": "Disconnected."}
     except Exception as e:
         logger.error(f"Disconnection error: {e}")
@@ -214,7 +239,6 @@ def _screenshot(spec: Dict[str, Any]) -> Dict[str, Any]:
             "success": True,
             "detail": f"Screenshot saved to {result['path']}",
             "path": result["path"],
-            "data": result["data"],
         }
     except Exception as e:
         return {"success": False, "detail": str(e)}
@@ -229,7 +253,6 @@ def _export_view(spec: Dict[str, Any]) -> Dict[str, Any]:
             "success": True,
             "detail": f"View exported to {result['path']}",
             "path": result["path"],
-            "data": result["data"],
         }
     except Exception as e:
         return {"success": False, "detail": str(e)}
@@ -308,7 +331,7 @@ def _summary(spec: Dict[str, Any]) -> Dict[str, Any]:
 
 
 # Dispatch table: action -> (handler, required_fields)
-SESSION_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
+SESSION_DISPATCH: Dispatch = {
     "connect": (_connect, []),
     "disconnect": (_disconnect, []),
     "status": (_status, []),
@@ -328,25 +351,6 @@ SESSION_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
 }
 
 
-def _validate_required_fields(
-    spec: Dict[str, Any], required: List[str], action: str
-) -> Optional[str]:
-    """Validate that required fields are present in spec.
-
-    Args:
-        spec: Operation spec dict to validate.
-        required: List of field names that must be present.
-        action: Action name used in the error message.
-
-    Returns:
-        Error message string if any fields are missing, otherwise None.
-    """
-    missing = [f for f in required if f not in spec]
-    if missing:
-        return f"'{action}' requires fields: {', '.join(missing)}"
-    return None
-
-
 # ========== Tool Registration ==========
 
 
@@ -357,7 +361,7 @@ def register_session_tools(mcp):
     @cad_call()
     def manage_session(
         operations: OperationsInput,
-    ) -> str:
+    ) -> Any:
         """
         Manage CAD session: connection, view, and history operations.
 
@@ -414,94 +418,8 @@ def register_session_tools(mcp):
         Returns:
             JSON result with per-operation status
         """
-        try:
-            ops_data = parse_session_input(operations)
-        except json.JSONDecodeError as e:
-            return json.dumps(
-                {
-                    "success": False,
-                    "error": f"Invalid JSON input: {str(e)}",
-                    "total": 0,
-                    "succeeded": 0,
-                    "results": [],
-                },
-                indent=2,
-            )
-
-        results = []
-
-        for i, spec in enumerate(ops_data):
-            action = spec.get("action")
-
-            if not action:
-                results.append(
-                    {
-                        "index": i,
-                        "success": False,
-                        "error": "Missing 'action' field. Supported: "
-                        + ", ".join(SESSION_DISPATCH.keys()),
-                    }
-                )
-                continue
-
-            action_lower = action.lower()
-            dispatch_entry = SESSION_DISPATCH.get(action_lower)
-
-            if not dispatch_entry:
-                results.append(
-                    {
-                        "index": i,
-                        "action": action_lower,
-                        "success": False,
-                        "error": f"Unknown action '{action}'. Supported: "
-                        + ", ".join(SESSION_DISPATCH.keys()),
-                    }
-                )
-                continue
-
-            handler, required_fields = dispatch_entry
-
-            field_error = _validate_required_fields(spec, required_fields, action_lower)
-            if field_error:
-                results.append(
-                    {
-                        "index": i,
-                        "action": action_lower,
-                        "success": False,
-                        "error": field_error,
-                    }
-                )
-                continue
-
-            try:
-                result = handler(spec)
-                results.append({"index": i, "action": action_lower, **result})
-            except CADConnectionError as e:
-                logger.error(f"Connection error in op {i} ({action_lower}): {e}")
-                results.append(
-                    {
-                        "index": i,
-                        "action": action_lower,
-                        "success": False,
-                        "error": str(e),
-                    }
-                )
-            except Exception as e:
-                logger.error(f"Error in session op {i} ({action_lower}): {e}")
-                results.append(
-                    {
-                        "index": i,
-                        "action": action_lower,
-                        "success": False,
-                        "error": str(e),
-                    }
-                )
-
-        return json.dumps(
-            {
-                "total": len(ops_data),
-                "succeeded": sum(1 for r in results if r.get("success")),
-                "results": results,
-            },
-            indent=2,
-        )
+        answer = run_operations(operations, parse_session_input, SESSION_DISPATCH)
+        images = _images(json.loads(answer)["results"])
+        if not images:
+            return answer
+        return ToolResult(content=[TextContent(type="text", text=answer), *images])

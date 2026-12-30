@@ -5,9 +5,10 @@ Loads from config.json with fallback defaults.
 
 import json
 import threading
-from pathlib import Path
-from typing import Dict, Any, Optional, List
 from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
 from .exceptions import ConfigError
 
 

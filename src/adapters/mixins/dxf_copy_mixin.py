@@ -8,7 +8,7 @@ instance, AutoCAD only gives the crossings with the rectangle around a block.
 
 import tempfile
 from pathlib import Path
-from typing import Any, Dict, List, Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 from adapters.mixins.entity_data_mixin import drawing_units
 from adapters.mixins.utility_mixin import SelectionSetManager

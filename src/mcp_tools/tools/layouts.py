@@ -4,13 +4,13 @@ Layout tool.
 Creates sheets to plot: paper, frame, title block and the drawing at a scale.
 """
 
-import json
 import logging
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from mcp_tools.decorators import cad_tool, get_current_adapter
 from mcp_tools.helpers import parse_coordinate
 from mcp_tools.inputs import OperationsInput
+from mcp_tools.operations import Dispatch, run_operations
 from mcp_tools.shorthand import LAYOUT_OP_FIELDS, parse_layout_ops_input
 
 logger = logging.getLogger(__name__)
@@ -139,33 +139,18 @@ def _titleblock(spec: Dict[str, Any]) -> Dict[str, Any]:
     return {"success": True, "detail": f"Drew the title block of '{spec['name']}'"}
 
 
-LAYOUT_DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
-    "list": _list,
-    "create": _create,
-    "activate": _activate,
-    "delete": _delete,
-    "viewport": _viewport,
-    "titleblock": _titleblock,
+def _required(action: str) -> List[str]:
+    return [name for name, required, _ in LAYOUT_OP_FIELDS[action] if required]
+
+
+LAYOUT_DISPATCH: Dispatch = {
+    "list": (_list, []),
+    "create": (_create, _required("create")),
+    "activate": (_activate, _required("activate")),
+    "delete": (_delete, _required("delete")),
+    "viewport": (_viewport, _required("viewport")),
+    "titleblock": (_titleblock, _required("titleblock")),
 }
-
-
-def _run(spec: Any) -> Dict[str, Any]:
-    action = str(spec.get("action", "")).lower() if isinstance(spec, dict) else ""
-    handler = LAYOUT_DISPATCH.get(action)
-    if handler is None:
-        known = ", ".join(LAYOUT_DISPATCH)
-        error = f"Unknown action '{action}'. Supported: {known}"
-        return {"action": action, "success": False, "error": error}
-    fields = LAYOUT_OP_FIELDS[action]
-    missing = [name for name, required, _ in fields if required and not spec.get(name)]
-    if missing:
-        error = f"'{action}' requires: {', '.join(missing)}"
-        return {"action": action, "success": False, "error": error}
-    try:
-        return {"action": action, **handler(spec)}
-    except Exception as e:
-        logger.error(f"Error in layout op ({action}): {e}")
-        return {"action": action, "success": False, "error": str(e)}
 
 
 def register_layout_tools(mcp):
@@ -211,15 +196,4 @@ def register_layout_tools(mcp):
         Returns:
             JSON result with per-operation status
         """
-        try:
-            specs: List[Any] = parse_layout_ops_input(operations)
-        except ValueError as e:
-            error = {"success": False, "error": f"Invalid input: {e}"}
-            return json.dumps({**error, "total": 0, "succeeded": 0, "results": []})
-        results = [{"index": i, **_run(spec)} for i, spec in enumerate(specs)]
-        summary = {
-            "total": len(results),
-            "succeeded": sum(1 for result in results if result["success"]),
-            "results": results,
-        }
-        return json.dumps(summary, indent=2, ensure_ascii=False)
+        return run_operations(operations, parse_layout_ops_input, LAYOUT_DISPATCH)

@@ -33,30 +33,28 @@ SHORTHAND FORMAT (one per line):
                       -> Both converge to Text at 50,50
 """
 
-import json
 import logging
-from typing import Optional, Dict, Any, Callable, List, Tuple
-
+from typing import Any, Dict, Optional
 
 from fastmcp import Context
-from pydantic import ValidationError
 
 from core.models import (
-    DrawLineRequest,
-    DrawCircleRequest,
     DrawArcRequest,
-    DrawRectangleRequest,
-    DrawPolylineRequest,
-    DrawTextRequest,
-    DrawSplineRequest,
+    DrawCircleRequest,
     DrawHatchRequest,
+    DrawLineRequest,
     DrawMLeaderRequest,
+    DrawPolylineRequest,
+    DrawRectangleRequest,
+    DrawSplineRequest,
     DrawTableRequest,
+    DrawTextRequest,
 )
-from mcp_tools.inputs import OperationsInput
 from mcp_tools.decorators import cad_tool, get_current_adapter
-from mcp_tools.progress import progress_reporter
 from mcp_tools.helpers import parse_coordinate
+from mcp_tools.inputs import OperationsInput
+from mcp_tools.operations import Dispatch, run_operations
+from mcp_tools.progress import progress_reporter
 from mcp_tools.shorthand import parse_drawing_input
 
 logger = logging.getLogger(__name__)
@@ -429,11 +427,11 @@ def _draw_table(spec: Dict[str, Any]) -> str:
         Entity handle string for the created table.
     """
     ins_pt = parse_coordinate(spec["insertion_point"])
-    
+
     headers = spec.get("headers")
     if isinstance(headers, str):
         headers = [h.strip() for h in headers.split(";") if h.strip()]
-        
+
     data = spec.get("data")
     if isinstance(data, str):
         parsed_data = []
@@ -456,7 +454,7 @@ def _draw_table(spec: Dict[str, Any]) -> str:
         color=spec.get("color", "white"),
         layer=spec.get("layer", "0"),
     )
-    
+
     return get_current_adapter().draw_table(
         validated.insertion_point,
         validated.num_rows,
@@ -509,7 +507,7 @@ def _draw_hatch(spec: Dict[str, Any]) -> str:
 
 
 # Dispatch table: type name -> (handler, required_fields)
-ENTITY_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
+ENTITY_DISPATCH: Dispatch = {
     "line": (_draw_line, ["start", "end"]),
     "circle": (_draw_circle, ["center", "radius"]),
     "arc": (_draw_arc, ["center", "radius", "start_angle", "end_angle"]),
@@ -524,16 +522,6 @@ ENTITY_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "table": (_draw_table, ["insertion_point", "num_rows", "num_cols"]),
     "hatch": (_draw_hatch, ["points"]),
 }
-
-
-def _validate_required_fields(
-    spec: Dict[str, Any], required: List[str], entity_type: str
-) -> Optional[str]:
-    """Check required fields are present. Returns error message or None."""
-    missing = [f for f in required if f not in spec]
-    if missing:
-        return f"{entity_type} requires fields: {', '.join(missing)}"
-    return None
 
 
 # ========== Tool Registration ==========
@@ -611,116 +599,12 @@ def register_drawing_tools(mcp):
         Returns:
             JSON result with per-entity status and created handles
         """
-        try:
-            entities_data = parse_drawing_input(entities)
-        except Exception as e:
-            return json.dumps(
-                {
-                    "success": False,
-                    "error": f"Invalid input: {str(e)}",
-                    "total": 0,
-                    "created": 0,
-                    "results": [],
-                },
-                indent=2,
-            )
-
-        adapter = get_current_adapter()
-        report_progress = progress_reporter(ctx, "Drawn")
-        results = []
-
-        for i, spec in enumerate(entities_data):
-            entity_type = spec.get("type")
-
-            # Validate type field
-            if not entity_type:
-                results.append(
-                    {
-                        "index": i,
-                        "success": False,
-                        "error": "Missing 'type' field. Supported: "
-                        + ", ".join(ENTITY_DISPATCH.keys()),
-                    }
-                )
-                continue
-
-            entity_type = entity_type.lower()
-            dispatch_entry = ENTITY_DISPATCH.get(entity_type)
-
-            if not dispatch_entry:
-                results.append(
-                    {
-                        "index": i,
-                        "type": entity_type,
-                        "success": False,
-                        "error": f"Unknown type '{entity_type}'. Supported: "
-                        + ", ".join(ENTITY_DISPATCH.keys()),
-                    }
-                )
-                continue
-
-            handler, required_fields = dispatch_entry
-
-            # Validate required fields before calling handler
-            field_error = _validate_required_fields(spec, required_fields, entity_type)
-            if field_error:
-                results.append(
-                    {
-                        "index": i,
-                        "type": entity_type,
-                        "success": False,
-                        "error": field_error,
-                    }
-                )
-                continue
-
-            try:
-                handle = handler(spec)
-                results.append(
-                    {
-                        "index": i,
-                        "type": entity_type,
-                        "handle": handle,
-                        "success": True,
-                    }
-                )
-            except ValidationError as e:
-                error_msg = f"Validation error: {e.errors()[0]['msg']}"
-                logger.error(
-                    f"Validation error for entity {i} ({entity_type}): {error_msg}"
-                )
-                results.append(
-                    {
-                        "index": i,
-                        "type": entity_type,
-                        "success": False,
-                        "error": error_msg,
-                    }
-                )
-            except Exception as e:
-                logger.error(f"Error drawing entity {i} ({entity_type}): {e}")
-                results.append(
-                    {
-                        "index": i,
-                        "type": entity_type,
-                        "success": False,
-                        "error": str(e),
-                    }
-                )
-
-            # Report progress for batch drawing
-            if len(entities_data) > 1:
-                report_progress(i + 1, len(entities_data))
-
-        # Single refresh after all entities drawn
-        if any(r["success"] for r in results):
-            adapter.refresh_view()
-
-        return json.dumps(
-            {
-                "total": len(entities_data),
-                "created": sum(1 for r in results if r["success"]),
-                "results": results,
-            },
-            indent=2,
+        return run_operations(
+            entities,
+            parse_drawing_input,
+            ENTITY_DISPATCH,
+            key="type",
+            counter="created",
+            on_progress=progress_reporter(ctx, "Drawn"),
+            on_end=lambda _results: get_current_adapter().refresh_view(),
         )

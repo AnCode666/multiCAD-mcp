@@ -1,0 +1,69 @@
+"""The dashboard shows whether a CAD is connected, without connecting by itself."""
+
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+
+import pytest
+from starlette.testclient import TestClient
+
+from adapters import adapter_manager
+from core import CADBusyError, CADConnectionError
+from mcp_tools.tools.session import _disconnect
+from web.api import _cache, api_app
+
+
+@pytest.fixture
+def cad(monkeypatch):
+    """A CAD that is open, connected and shown in the dashboard."""
+    adapter = MagicMock(document=SimpleNamespace(Name="plan.dwg"))
+    adapter.connect.return_value = True
+    adapter.get_open_drawings.return_value = ["plan.dwg"]
+    adapter.get_entity_counts.return_value = {"Line": 2}
+    adapter.get_layers_info.return_value = adapter.list_blocks.return_value = []
+    adapter.get_block_counts.return_value = {}
+    registry = adapter_manager.AdapterRegistry.get_instance()
+    monkeypatch.setattr(registry, "_adapter", adapter)
+    monkeypatch.setattr(registry, "_cad_type", "autocad")
+    monkeypatch.setattr(registry, "_chosen", None)
+    assert refresh() == {"connected": True, "drawing": "plan.dwg", "entities": 2}
+    yield adapter
+    _cache.update(connected=False)
+
+
+def refresh(**parameters):
+    client = TestClient(api_app, base_url="http://127.0.0.1")
+    client.post("/api/cad/refresh", params=parameters)
+    return shown()
+
+
+def shown():
+    client = TestClient(api_app, base_url="http://127.0.0.1")
+    status = client.get("/api/cad/status").json()["status"]
+    return {
+        "connected": status["connected"],
+        "drawing": status["current_drawing"],
+        "entities": status["total_entities"],
+    }
+
+
+NOTHING = {"connected": False, "drawing": "None", "entities": 0}
+
+
+def test_disconnect_does_not_connect_again(cad):
+    assert _disconnect({})["success"]
+    cad.disconnect.assert_called_once()
+    assert shown() == NOTHING
+    assert refresh(reconnect=False) == NOTHING
+    assert adapter_manager.get_active_cad_type() == "None"
+
+
+def test_a_closed_cad_is_not_shown_as_connected(cad):
+    cad.is_connected.return_value = False
+    cad.connect.side_effect = CADConnectionError("autocad", "closed")
+    assert refresh(reconnect=False) == NOTHING
+
+
+def test_a_busy_cad_keeps_the_last_data(cad):
+    cad.is_connected.return_value = False
+    cad.connect.side_effect = CADBusyError("connect to autocad")
+    assert refresh()["drawing"] == "plan.dwg"

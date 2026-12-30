@@ -20,12 +20,12 @@ SHORTHAND FORMAT (one per line):
 
 import json
 import logging
-from typing import Optional, Dict, Any, Callable, List, Tuple
+from typing import Any, Dict
 
-
-from mcp_tools.inputs import OperationsInput
 from mcp_tools.decorators import cad_tool, get_current_adapter
 from mcp_tools.helpers import parse_coordinate
+from mcp_tools.inputs import OperationsInput
+from mcp_tools.operations import Dispatch, Results, run_operations
 from mcp_tools.shorthand import parse_block_ops_input
 
 logger = logging.getLogger(__name__)
@@ -136,17 +136,7 @@ def _list(spec: Dict[str, Any]) -> Dict[str, Any]:
     """
     adapter = get_current_adapter()
     blocks = adapter.list_blocks()
-    result = {"success": True, "count": len(blocks), "blocks": blocks}
-
-    if blocks:
-        result["_meta"] = {
-            "ui": {
-                "resourceUri": "ui://multicad/block_browser",
-                "data": {"blocks": blocks},
-            }
-        }
-
-    return result
+    return {"success": True, "count": len(blocks), "blocks": blocks}
 
 
 def _info(spec: Dict[str, Any]) -> Dict[str, Any]:
@@ -315,7 +305,7 @@ def _detach(spec: Dict[str, Any]) -> Dict[str, Any]:
 _MUTATIONS = ("create", "insert", "attach", "attach_image", "reload", "detach")
 
 # Dispatch table: action -> (handler, required_fields)
-BLOCK_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
+BLOCK_DISPATCH: Dispatch = {
     "create": (_create, ["block_name"]),
     "insert": (_insert, ["block_name", "insertion_point"]),
     "list": (_list, []),
@@ -328,25 +318,6 @@ BLOCK_DISPATCH: Dict[str, Tuple[Callable, List[str]]] = {
     "reload": (_reload, ["name"]),
     "detach": (_detach, ["name"]),
 }
-
-
-def _validate_required_fields(
-    spec: Dict[str, Any], required: List[str], action: str
-) -> Optional[str]:
-    """Validate that required fields are present in spec.
-
-    Args:
-        spec: Operation spec dict to validate.
-        required: List of field names that must be present.
-        action: Action name used in the error message.
-
-    Returns:
-        Error message string if any fields are missing, otherwise None.
-    """
-    missing = [f for f in required if f not in spec]
-    if missing:
-        return f"'{action}' requires fields: {', '.join(missing)}"
-    return None
 
 
 # ========== Tool Registration ==========
@@ -402,92 +373,11 @@ def register_block_tools(mcp) -> None:
         Returns:
             JSON result with per-operation status
         """
-        try:
-            ops_data = parse_block_ops_input(operations)
-        except Exception as e:
-            return json.dumps(
-                {
-                    "success": False,
-                    "error": f"Invalid input: {str(e)}",
-                    "total": 0,
-                    "succeeded": 0,
-                    "results": [],
-                },
-                indent=2,
-            )
 
-        adapter = get_current_adapter()
-        results = []
-        has_mutations = False
+        def refresh(results: Results) -> None:
+            if any(r["success"] and r["action"] in _MUTATIONS for r in results):
+                get_current_adapter().refresh_view()
 
-        for i, spec in enumerate(ops_data):
-            action = spec.get("action")
-
-            if not action:
-                results.append(
-                    {
-                        "index": i,
-                        "success": False,
-                        "error": "Missing 'action' field. Supported: "
-                        + ", ".join(BLOCK_DISPATCH.keys()),
-                    }
-                )
-                continue
-
-            action_lower = action.lower()
-            dispatch_entry = BLOCK_DISPATCH.get(action_lower)
-
-            if not dispatch_entry:
-                results.append(
-                    {
-                        "index": i,
-                        "action": action_lower,
-                        "success": False,
-                        "error": f"Unknown action '{action}'. Supported: "
-                        + ", ".join(BLOCK_DISPATCH.keys()),
-                    }
-                )
-                continue
-
-            handler, required_fields = dispatch_entry
-
-            field_error = _validate_required_fields(spec, required_fields, action_lower)
-            if field_error:
-                results.append(
-                    {
-                        "index": i,
-                        "action": action_lower,
-                        "success": False,
-                        "error": field_error,
-                    }
-                )
-                continue
-
-            try:
-                result = handler(spec)
-                results.append({"index": i, "action": action_lower, **result})
-                if action_lower in _MUTATIONS:
-                    has_mutations = True
-            except Exception as e:
-                logger.error(f"Error in block op {i} ({action_lower}): {e}")
-                results.append(
-                    {
-                        "index": i,
-                        "action": action_lower,
-                        "success": False,
-                        "error": str(e),
-                    }
-                )
-
-        # Single refresh only if mutations occurred
-        if has_mutations and any(r.get("success") for r in results):
-            adapter.refresh_view()
-
-        return json.dumps(
-            {
-                "total": len(ops_data),
-                "succeeded": sum(1 for r in results if r.get("success")),
-                "results": results,
-            },
-            indent=2,
+        return run_operations(
+            operations, parse_block_ops_input, BLOCK_DISPATCH, on_end=refresh
         )

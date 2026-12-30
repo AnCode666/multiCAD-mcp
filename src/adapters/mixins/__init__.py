@@ -4,30 +4,30 @@ Mixins package for AutoCAD adapter.
 Exports all mixin classes for use in the main AutoCADAdapter.
 """
 
-from typing import Protocol, Any, List, runtime_checkable
+from typing import Any, List, Protocol, runtime_checkable
 
-from .utility_mixin import UtilityMixin, com_session, SelectionSetManager, com_safe
+from .annotation_mixin import AnnotationMixin
+from .audit_mixin import AuditMixin
+from .block_mixin import BlockMixin
 from .connection_mixin import ConnectionMixin
 from .drawing_mixin import DrawingMixin
-from .layer_mixin import LayerMixin
-from .file_mixin import FileMixin
-from .view_mixin import ViewMixin
-from .selection_mixin import SelectionMixin
-from .entity_mixin import EntityMixin
-from .manipulation_mixin import ManipulationMixin
-from .block_mixin import BlockMixin
-from .export_mixin import ExportMixin
-from .interaction_mixin import InteractionMixin
-from .audit_mixin import AuditMixin
-from .plot_mixin import PlotMixin
-from .entity_data_mixin import EntityDataMixin
-from .xref_mixin import XrefMixin
 from .dxf_copy_mixin import DxfCopyMixin
-from .inspection_mixin import InspectionMixin
-from .annotation_mixin import AnnotationMixin
 from .edit_mixin import EditMixin
-from .path_mixin import PathMixin
+from .entity_data_mixin import EntityDataMixin
+from .entity_mixin import EntityMixin
+from .export_mixin import ExportMixin
+from .file_mixin import FileMixin
+from .inspection_mixin import InspectionMixin
+from .interaction_mixin import InteractionMixin
+from .layer_mixin import LayerMixin
 from .layout_mixin import LayoutMixin
+from .manipulation_mixin import ManipulationMixin
+from .path_mixin import PathMixin
+from .plot_mixin import PlotMixin
+from .selection_mixin import SelectionMixin
+from .utility_mixin import SelectionSetManager, UtilityMixin, com_safe, com_session
+from .view_mixin import ViewMixin
+from .xref_mixin import XrefMixin
 
 
 @runtime_checkable
@@ -70,11 +70,6 @@ class CADAdapterProtocol(Protocol):
 
     def _objects_to_variant_array(self, objects: List[Any]) -> Any:
         """Convert list of COM objects to VARIANT array."""
-        ...
-
-    # Selection set methods
-    def _delete_selection_set(self, document: Any, name: str) -> None:
-        """Delete a selection set by name."""
         ...
 
     # View methods

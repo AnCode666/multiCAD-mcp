@@ -5,11 +5,13 @@ Handles all layer management operations.
 """
 
 import logging
-from typing import List, Dict, Any, Optional, TYPE_CHECKING
+from collections import Counter
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 from adapters.com_busy import busy_timeouts
-from core import CADBusyError, LayerError, ColorError
-from mcp_tools.constants import COLOR_MAP
+from adapters.mixins.inspection_mixin import count_entities
+from core import CADBusyError, ColorError, LayerError
+from mcp_tools.constants import color_name
 
 logger = logging.getLogger(__name__)
 
@@ -31,14 +33,6 @@ class LayerMixin:
         def _get_color_index(self, color_name: str) -> int: ...
 
         def validate_lineweight(self, weight: int) -> int: ...
-
-        def _fast_get_property(
-            self, obj: Any, property_name: str, default: Any = None
-        ) -> Any: ...
-
-        def _safe_get_property(
-            self, obj: Any, property_name: str, default: Any = None
-        ) -> Any: ...
 
     def create_layer(
         self,
@@ -134,9 +128,6 @@ class LayerMixin:
     ) -> List[Dict[str, Any]]:
         """Get detailed information about all layers.
 
-        Optimized to count entities per layer in a single pass using direct iteration,
-        or from pre-extracted entity data to avoid re-iterating ModelSpace.
-
         Args:
             entity_data: Optional pre-extracted entity data. If provided, layer counts
                         will be computed from this data instead of iterating ModelSpace.
@@ -151,131 +142,23 @@ class LayerMixin:
             - IsLocked: Whether layer is locked
             - IsVisible: Whether layer is visible
         """
-        try:
-            document = self._get_document("get_layers_info")
-            layers_info = []
-
-            # OPTIMIZATION: Use pre-extracted data if available to avoid re-iteration
-            layer_counts: Dict[str, int] = {}
-
-            if entity_data is not None:
-                # Count from pre-extracted data (MUCH faster - no COM calls)
-                logger.debug(
-                    f"Computing layer counts from {len(entity_data)} pre-extracted entities"
-                )
-                for entity in entity_data:
-                    layer_name = entity.get("Layer", "0")
-                    layer_counts[layer_name] = layer_counts.get(layer_name, 0) + 1
-            else:
-                # Fallback: Use SelectionSets to quickly count entities per layer (O(K))
-                logger.debug("Using SelectionSets to count entities by layer")
-                import pythoncom
-                import win32com.client
-                import time
-
-                perf_start = time.perf_counter()
-
-                # Setup selection set manager helper
-                from contextlib import contextmanager
-
-                @contextmanager
-                def _temp_ss(doc, name):
-                    try:
-                        doc.SelectionSets.Item(name).Delete()
-                    except Exception:
-                        pass
-                    ss = doc.SelectionSets.Add(name)
-                    try:
-                        yield ss
-                    finally:
-                        try:
-                            ss.Delete()
-                        except Exception:
-                            pass
-
-                def to_variant_array(types, values):
-                    return win32com.client.VARIANT(types, values)
-
-                ft = to_variant_array(
-                    pythoncom.VT_ARRAY | pythoncom.VT_I2, [8]
-                )  # DXF Code 8: Layer Name
-
-                with _temp_ss(document, "MCP_LAYER_COUNTS") as ss:
-                    for layer in document.Layers:
-                        lname = layer.Name
-                        fd = to_variant_array(
-                            pythoncom.VT_ARRAY | pythoncom.VT_VARIANT, [lname]
-                        )
-                        try:
-                            ss.Clear()
-                            ss.Select(5, None, None, ft, fd)  # 5 = acSelectionSetAll
-                            count = ss.Count
-                            if count > 0:
-                                layer_counts[lname] = count
-                        except Exception as e:
-                            logger.debug(
-                                f"Failed to count entities on layer {lname}: {e}"
-                            )
-
-                elapsed = time.perf_counter() - perf_start
-                logger.info(
-                    f"[PERF] Layer counting via SelectionSets took {elapsed:.3f}s"
-                )
-
-            # Build layer information
-            for layer in document.Layers:
-                try:
-                    # Get layer properties using dynamic dispatch for robustness
-                    import win32com.client
-
-                    dyn_layer = win32com.client.dynamic.Dispatch(layer)
-
-                    layer_color_val = 7  # Default white
-                    try:
-                        # Try TrueColor first for modern CAD compatibility
-                        if hasattr(dyn_layer, "TrueColor"):
-                            tc = dyn_layer.TrueColor
-                            layer_color_val = int(getattr(tc, "ColorIndex", 7))
-                        else:
-                            layer_color_val = int(getattr(dyn_layer, "Color", 7))
-                    except (TypeError, ValueError, AttributeError):
-                        layer_color_val = 7
-
-                    # Convert to name if possible, or keep as string numeric
-                    color_map_reverse = {v: k for k, v in COLOR_MAP.items()}
-                    color_name = color_map_reverse.get(
-                        layer_color_val, str(layer_color_val)
-                    )
-
-                    logger.info(
-                        f"Layer '{layer.Name}' extracted color: {layer_color_val} ({color_name})"
-                    )
-
-                    layer_info = {
-                        "Name": str(layer.Name).strip(),
-                        "ObjectCount": layer_counts.get(str(layer.Name).strip(), 0),
-                        "Color": color_name,
-                        "Linetype": str(
-                            self._safe_get_property(layer, "Linetype", "Continuous")
-                        ),
-                        "Lineweight": str(
-                            self._safe_get_property(layer, "Lineweight", "Default")
-                        ),
-                        "IsLocked": bool(self._safe_get_property(layer, "Lock", False)),
-                        "IsVisible": bool(
-                            self._safe_get_property(layer, "LayerOn", True)
-                        )
-                        and not bool(self._safe_get_property(layer, "Frozen", False)),
-                    }
-                    layers_info.append(layer_info)
-                except Exception as e:
-                    logger.debug(f"Failed to get info for layer {layer.Name}: {e}")
-                    continue
-
-            return layers_info
-        except Exception as e:
-            logger.error(f"Failed to get layers info: {e}")
-            return []
+        document = self._get_document("get_layers_info")
+        if entity_data is not None:
+            counts: Dict[str, int] = Counter(row["Layer"] for row in entity_data)
+        else:
+            counts = count_entities(document)[1]
+        return [
+            {
+                "Name": layer.Name,
+                "ObjectCount": counts.get(layer.Name, 0),
+                "Color": color_name(layer.color),
+                "Linetype": layer.Linetype,
+                "Lineweight": str(layer.Lineweight),
+                "IsLocked": bool(layer.Lock),
+                "IsVisible": bool(layer.LayerOn) and not layer.Freeze,
+            }
+            for layer in document.Layers
+        ]
 
     def rename_layer(self, old_name: str, new_name: str) -> bool:
         """Rename an existing layer via COM.

@@ -6,7 +6,8 @@ Answers questions about the drawing without exporting it.
 
 import logging
 import math
-from typing import Any, Dict, List, Sequence, Tuple, TYPE_CHECKING
+from collections import Counter
+from typing import TYPE_CHECKING, Any, Callable, Dict, Iterator, List, Sequence, Tuple
 
 import win32com.client.dynamic
 
@@ -17,6 +18,7 @@ from adapters.mixins.entity_data_mixin import (
     drawing_units,
     is_closed,
     layer_pattern,
+    select_all,
     select_in_model,
 )
 from adapters.mixins.utility_mixin import SelectionSetManager
@@ -26,7 +28,7 @@ from mcp_tools.constants import SS_INSPECTION
 
 logger = logging.getLogger(__name__)
 
-_DXF_TYPE, _DXF_LAYER = 0, 8
+DXF_TYPE, _DXF_NAME, _DXF_LAYER = 0, 2, 8
 # DXF name -> names of the CAD objects
 CAD_OBJECT_NAMES = {
     "LINE": ("AcDbLine",),
@@ -64,7 +66,50 @@ CAD_OBJECT_NAMES = {
     "3DSOLID": ("AcDb3dSolid",),
     "3DFACE": ("AcDbFace",),
 }
+_KINDS = {name: kind for kind, names in CAD_OBJECT_NAMES.items() for name in names}
+_TYPE_NAMES = {
+    "polyline": ["LWPOLYLINE", "POLYLINE"],
+    "text": ["TEXT", "MTEXT"],
+    "leader": ["LEADER", "MULTILEADER"],
+    "mleader": ["MULTILEADER"],
+    "block": ["INSERT"],
+    "table": ["ACAD_TABLE"],
+    **{name.lower(): [kind] for name, kind in _KINDS.items()},
+}
 _OUTLINES = "LWPOLYLINE,POLYLINE,CIRCLE"
+# DXF name -> name in the dashboard
+COUNTED_TYPES = {
+    "LINE": "Line",
+    "LWPOLYLINE": "Polyline",
+    "POLYLINE": "Polyline2D",
+    "CIRCLE": "Circle",
+    "ARC": "Arc",
+    "TEXT": "Text",
+    "MTEXT": "MText",
+    "INSERT": "Block",
+    "SPLINE": "Spline",
+    "ELLIPSE": "Ellipse",
+    "HATCH": "Hatch",
+    "DIMENSION": "Dimension",
+}
+
+
+def dxf_type(object_name: str) -> str:
+    """Return the DXF name of a CAD object, such as LINE for AcDbLine."""
+    return _KINDS.get(object_name, object_name.removeprefix("AcDb").upper())
+
+
+def dxf_types(names: str) -> List[str]:
+    """Return the DXF names of some types, separated by commas.
+
+    Args:
+        names: DXF names, CAD names (``AcDbLine``) or common names (``block``).
+    """
+    return [
+        kind
+        for name in filter(None, map(str.strip, names.split(",")))
+        for kind in _TYPE_NAMES.get(name.lower(), [name.upper().removeprefix("ACDB")])
+    ]
 
 
 def _is_near(x: float, y: float, vertices: Sequence[Vertex]) -> bool:
@@ -96,12 +141,39 @@ def _contains(entity: Any, x: float, y: float) -> bool:
     return in_outline(x, y, vertices, bulges)
 
 
-def _can_select_all(document: Any, selection: Any) -> bool:
+def can_select_all(document: Any, selection: Any) -> bool:
     """Return whether filters see every entity. BricsCAD skips the locked layers."""
-    select_in_model(selection, _DXF_TYPE, "*")
+    select_in_model(selection, DXF_TYPE, "*")
     complete = selection.Count == document.ModelSpace.Count
     selection.Clear()
     return complete
+
+
+def matching_entities(
+    document: Any, code: int, pattern: str | int, matches: Callable[[Any], bool]
+) -> Iterator[Any]:
+    """Yield the entities of model space that match a DXF code.
+
+    Args:
+        document: COM document.
+        code: DXF code of the filter.
+        pattern: Value of the filter.
+        matches: The same condition, for the drawings that filters see in part.
+    """
+    with SelectionSetManager(document, SS_INSPECTION) as selection:
+        if can_select_all(document, selection):
+            select_in_model(selection, code, pattern)
+            yield from iter_entities(selection, {}, batch_size=1)
+        else:  # Slower
+            yield from filter(matches, iter_entities(document.ModelSpace, {}))
+
+
+def count_entities(document: Any) -> Tuple[Dict[str, int], Dict[str, int]]:
+    """Return how many entities of model space there are by DXF type and by layer."""
+    with SelectionSetManager(document, SS_INSPECTION) as selection:
+        if can_select_all(document, selection):
+            return _count_by_filter(document, selection)
+        return _count_one_by_one(document)  # Slower
 
 
 def _count_by_filter(document: Any, selection: Any) -> Tuple[Dict, Dict]:
@@ -110,7 +182,7 @@ def _count_by_filter(document: Any, selection: Any) -> Tuple[Dict, Dict]:
         select_in_model(selection, code, pattern)
         return selection.Count
 
-    types = {kind: count(_DXF_TYPE, kind) for kind in CAD_OBJECT_NAMES}
+    types = {kind: count(DXF_TYPE, kind) for kind in CAD_OBJECT_NAMES}
     layers = {
         layer.Name: count(_DXF_LAYER, layer_pattern(layer.Name))
         for layer in document.Layers
@@ -119,15 +191,34 @@ def _count_by_filter(document: Any, selection: Any) -> Tuple[Dict, Dict]:
 
 
 def _count_one_by_one(document: Any) -> Tuple[Dict, Dict]:
-    kinds = {name: kind for kind, names in CAD_OBJECT_NAMES.items() for name in names}
     types: Dict[str, int] = dict.fromkeys(CAD_OBJECT_NAMES, 0)
     layers = {layer.Name: 0 for layer in document.Layers}
     for entity in iter_entities(document.ModelSpace, {}):
         layers[entity.Layer] = layers.get(entity.Layer, 0) + 1
-        kind = kinds.get(entity.ObjectName)
+        kind = _KINDS.get(entity.ObjectName)
         if kind:
             types[kind] += 1
     return types, layers
+
+
+def count_blocks(document: Any, names: List[str]) -> Dict[str, int]:
+    """Return how many times each block is inserted, in every layout."""
+
+    def count(name: str) -> int:
+        selection.Clear()
+        select_all(selection, {DXF_TYPE: "INSERT", _DXF_NAME: layer_pattern(name)})
+        return selection.Count
+
+    with SelectionSetManager(document, SS_INSPECTION) as selection:
+        if can_select_all(document, selection):
+            return {name: count(name) for name in names}
+    found = Counter(  # Slower
+        entity.Name
+        for layout in document.Layouts
+        for entity in iter_entities(layout.Block, {})
+        if dxf_type(entity.ObjectName) == "INSERT"
+    )
+    return {name: found[name] for name in names}
 
 
 class InspectionMixin:
@@ -151,12 +242,7 @@ class InspectionMixin:
         document.Regen(1)  # Updates the extents
         low, high = document.GetVariable("EXTMIN"), document.GetVariable("EXTMAX")
         total = document.ModelSpace.Count
-        with SelectionSetManager(document, SS_INSPECTION) as selection:
-            types, layers = (
-                _count_by_filter(document, selection)
-                if _can_select_all(document, selection)
-                else _count_one_by_one(document)  # Slower
-            )
+        types, layers = count_entities(document)
         types["OTHER"] = total - sum(types.values())
         return {
             "name": document.Name,
@@ -185,18 +271,13 @@ class InspectionMixin:
         document = self._get_document("at")
         busy_before = busy_timeouts()
         found = []
-        with SelectionSetManager(document, SS_INSPECTION) as selection:
-            if _can_select_all(document, selection):
-                select_in_model(selection, _DXF_TYPE, _OUTLINES)
-                entities = iter_entities(selection, {}, batch_size=1)
-            else:  # Slower
-                entities = iter_entities(document.ModelSpace, {})
-            for entity in entities:
-                try:
-                    if _contains(entity, x, y):
-                        found.append(entity.Handle)
-                except Exception as e:
-                    if busy_timeouts() > busy_before:
-                        raise CADBusyError("at") from e
-                    logger.warning(f"at: an entity could not be read: {e}")
+        # Without the filter, the reading below skips the other types
+        for entity in matching_entities(document, DXF_TYPE, _OUTLINES, lambda _: True):
+            try:
+                if _contains(entity, x, y):
+                    found.append(entity.Handle)
+            except Exception as e:
+                if busy_timeouts() > busy_before:
+                    raise CADBusyError("at") from e
+                logger.warning(f"at: an entity could not be read: {e}")
         return found

@@ -6,7 +6,7 @@ Finds common drawing mistakes without changing anything.
 
 import logging
 from collections import defaultdict
-from typing import Any, Callable, Dict, List, Tuple, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Callable, Dict, List, Tuple
 
 import win32com.client.dynamic
 

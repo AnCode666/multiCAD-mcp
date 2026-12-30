@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Close**: `close` is an error if there are unsaved changes, instead of discarding them. Use `close|true` or `close|false`.
 - **Active drawing**: every tool works on the drawing that is active in the CAD, also if the user changed it by hand.
 - **Colors and layers**: an unknown color is an error, instead of white, and a missing layer is created, instead of using layer 0.
+- **Select** uses the filters of the CAD, so it is several times faster in large drawings. `select|type|line` finds only lines, not polylines or construction lines, and a failed search is an error instead of an empty result.
+- **JSON export** returns 500 entities, without the empty values, and says where to continue (`limit`, `offset`). The answers of `export_data`, `manage_layers` and `manage_blocks` no longer have a second copy of the data. An export that fails says why.
+- **Screenshots**: `screenshot` and `export_view` give the model an image that it can see, instead of a long text.
+- **Shorter answers**: the JSON of every tool has no indentation.
+- **Fewer dependencies**: 13 packages less to install (`fastmcp[tasks]`, which nothing used, `pydantic-settings` and `typing-extensions`).
 - **Copy and paste** do not use the clipboard. `paste` returns the new handles.
 
 ### Added
@@ -52,6 +57,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Screenshot** showed the windows in front of the CAD instead of the CAD. It no longer takes the focus either, and it works in BricsCAD.
+- **Export**: arcs had no length in AutoCAD, frozen layers were shown as visible, and in BricsCAD the blocks were counted as 0 and the locked layers were left out. A text that starts with `=` is no longer an Excel formula.
+- **Disconnect** connected again at once to refresh the dashboard. The dashboard also said that it was connected after closing the CAD.
+- **Connecting** waited one second for each CAD that was not open.
 - **Claude Desktop** could not use any tool: "this connection serves the handshake protocol era" (#33).
 - **`manage_session`** did not wait for the other calls, and `summary` could describe the previous drawing after changing it by hand.
 - **Two calls at once** could draw in different drawings. Now only one uses the CAD at a time, and the dashboard waits too.
