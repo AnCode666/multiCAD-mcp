@@ -20,6 +20,7 @@ from mcp_tools.inputs import OperationsInput
 from mcp_tools.shorthand import parse_session_input
 from core import get_supported_cads, CADConnectionError, get_config
 from adapters.adapter_manager import (
+    cad_call,
     get_cad_instances,
     get_adapter,
     shutdown_all,
@@ -37,6 +38,13 @@ def _refresh_cache_safe():
         refresh_dashboard_cache()
     except Exception as e:
         logger.debug(f"Dashboard cache refresh skipped: {e}")
+
+
+def _active_adapter() -> Any:
+    """Return the CAD adapter, on the drawing that is active in the CAD."""
+    adapter = get_adapter()
+    adapter.check_document_change()
+    return adapter
 
 
 # ========== Action Handlers ==========
@@ -118,7 +126,7 @@ def _zoom_extents(spec: Dict[str, Any]) -> Dict[str, Any]:
     Returns:
         Dict with keys: success (bool), detail (str).
     """
-    adapter = get_adapter()
+    adapter = _active_adapter()
     success = adapter.zoom_extents()
     return {
         "success": success,
@@ -130,7 +138,7 @@ def _zoom_window(spec: Dict[str, Any]) -> Dict[str, Any]:
     """Zoom to the rectangle between two corners."""
     corner1 = parse_coordinate(str(spec["corner1"]))
     corner2 = parse_coordinate(str(spec["corner2"]))
-    get_adapter().zoom_window(corner1, corner2)
+    _active_adapter().zoom_window(corner1, corner2)
     return {"success": True, "detail": f"Zoomed to window {corner1} - {corner2}"}
 
 
@@ -138,21 +146,21 @@ def _zoom_center(spec: Dict[str, Any]) -> Dict[str, Any]:
     """Center the view on a point, optionally with a given view height."""
     center = parse_coordinate(str(spec["center"]))
     height = spec.get("height")
-    get_adapter().zoom_center(center, None if height is None else float(height))
+    _active_adapter().zoom_center(center, None if height is None else float(height))
     return {"success": True, "detail": f"Centered view on {center}"}
 
 
 def _set_view_preset(spec: Dict[str, Any]) -> Dict[str, Any]:
     """Look at the model from a standard direction."""
     preset = str(spec["preset"])
-    get_adapter().set_view_preset(preset)
+    _active_adapter().set_view_preset(preset)
     return {"success": True, "detail": f"View set to '{preset}'"}
 
 
 def _set_visual_style(spec: Dict[str, Any]) -> Dict[str, Any]:
     """Request a visual style."""
     style = str(spec["style"])
-    get_adapter().set_visual_style(style)
+    _active_adapter().set_visual_style(style)
     return {
         "success": True,
         "detail": f"Visual style '{style}' requested (the CAD does not confirm it)",
@@ -168,7 +176,7 @@ def _undo(spec: Dict[str, Any]) -> Dict[str, Any]:
     Returns:
         Dict with keys: success (bool), detail (str).
     """
-    adapter = get_adapter()
+    adapter = _active_adapter()
     count = spec.get("count", 1)
     success = adapter.undo(count=count)
     if success:
@@ -187,7 +195,7 @@ def _redo(spec: Dict[str, Any]) -> Dict[str, Any]:
     Returns:
         Dict with keys: success (bool), detail (str).
     """
-    adapter = get_adapter()
+    adapter = _active_adapter()
     count = spec.get("count", 1)
     success = adapter.redo(count=count)
     if success:
@@ -199,7 +207,7 @@ def _redo(spec: Dict[str, Any]) -> Dict[str, Any]:
 
 def _screenshot(spec: Dict[str, Any]) -> Dict[str, Any]:
     """Capture window screenshot including UI chrome."""
-    adapter = get_adapter()
+    adapter = _active_adapter()
     try:
         result = adapter.get_screenshot()
         return {
@@ -214,7 +222,7 @@ def _screenshot(spec: Dict[str, Any]) -> Dict[str, Any]:
 
 def _export_view(spec: Dict[str, Any]) -> Dict[str, Any]:
     """Export view using internal rendering (no UI, works when obscured)."""
-    adapter = get_adapter()
+    adapter = _active_adapter()
     try:
         result = adapter.export_view()
         return {
@@ -273,7 +281,7 @@ def _summary(spec: Dict[str, Any]) -> Dict[str, Any]:
         entities (int), types (dict), layers (dict, those with most entities first),
         empty_layers (int) and layers_not_listed (int, if any).
     """
-    found = get_adapter().get_drawing_summary()
+    found = _active_adapter().get_drawing_summary()
     result: Dict[str, Any] = {
         "success": True,
         "name": found["name"],
@@ -346,6 +354,7 @@ def register_session_tools(mcp):
     """Register unified session management tool with FastMCP."""
 
     @mcp.tool()
+    @cad_call()
     def manage_session(
         operations: OperationsInput,
     ) -> str:

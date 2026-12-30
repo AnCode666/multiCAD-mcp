@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from __version__ import __version__
-from adapters.adapter_manager import cad_lock
+from adapters.adapter_manager import cad_lock, calls_done
 from core import get_config, get_supported_cads
 
 logger = logging.getLogger(__name__)
@@ -95,7 +95,10 @@ async def only_for_this_page(request: Request, call_next: Any) -> Response:
         origin is not None and urlsplit(origin).netloc != host
     ):
         return JSONResponse({"detail": "Request from another page"}, status_code=403)
-    return await call_next(request)
+    response = await call_next(request)
+    # Or after an update, the browser would keep the old page for days
+    response.headers["Cache-Control"] = "no-cache"
+    return response
 
 
 def uses_cad(function: Callable[..., T]) -> Callable[..., T]:
@@ -409,6 +412,7 @@ async def api_cad_status() -> dict:
             "supported": get_supported_cads(),
             "total_entities": _cache.get("total_entities", 0),
             "entity_counts": _cache.get("entity_counts", {}),
+            "calls": calls_done(),  # To know when to refresh
         },
     }
 

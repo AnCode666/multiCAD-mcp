@@ -18,12 +18,17 @@ from adapters import AutoCADAdapter, adapter_manager
 from adapters.ezdxf_adapter import EzdxfAdapter
 
 from core import CADOperationError, get_config
-from mcp_tools.tools import register_entity_tools, register_file_tools
+from mcp_tools.tools import (
+    register_entity_tools,
+    register_file_tools,
+    register_session_tools,
+)
 from web.api import api_app
 
 mcp = FastMCP("test")
 register_entity_tools(mcp)
 register_file_tools(mcp)
+register_session_tools(mcp)
 
 
 class FakeEntity:
@@ -423,3 +428,47 @@ def test_the_dashboard_waits_for_its_turn(monkeypatch):
         refreshed.assert_not_called()
     call_.join(5)
     refreshed.assert_called_once()
+
+
+@pytest.mark.parametrize("operation", ["undo", "zoom_extents"])
+def test_the_session_waits_for_its_turn(cad, monkeypatch, operation):
+    done = MagicMock(return_value=True)
+    monkeypatch.setattr(FakeCad, operation, lambda *_, **__: done())
+    with adapter_manager.cad_lock:
+        call_ = threading.Thread(target=call, args=("manage_session", operation))
+        call_.start()
+        time.sleep(0.3)
+        done.assert_not_called()
+    call_.join(5)
+    done.assert_called_once()
+
+
+def test_the_session_uses_the_active_drawing(cad, monkeypatch):
+    monkeypatch.setattr(FakeCad, "zoom_extents", lambda self: self.document.Name)
+    cad.document = cad.application.Documents[0]
+    cad.application.ActiveDocument = cad.application.Documents[1]
+    assert call("manage_session", "zoom_extents")["success"] == "B.dwg"
+
+
+@pytest.mark.parametrize(
+    "tool, operation",
+    [("manage_files", "new"), ("manage_session", "zoom_extents"), ("manage_files", "?")],
+)
+def test_the_dashboard_knows_that_something_may_have_changed(dxf, tool, operation):
+    client = TestClient(api_app, base_url="http://127.0.0.1")
+
+    def calls():
+        return client.get("/api/cad/status").json()["status"]["calls"]
+
+    before = calls()
+    assert calls() == before
+    call(tool, operation)
+    assert calls() == before + 1
+
+
+def test_the_browser_asks_for_the_new_version_of_the_page():
+    client = TestClient(api_app, base_url="http://127.0.0.1")
+    first = client.get("/static/script.js")
+    assert first.headers["cache-control"] == "no-cache"
+    headers = {"if-none-match": first.headers["etag"]}
+    assert client.get("/static/script.js", headers=headers).status_code == 304
