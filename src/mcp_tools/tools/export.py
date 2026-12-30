@@ -6,12 +6,12 @@ Two dimensions:
   format: "json" or "excel"
 """
 
-import json
 import logging
 from typing import Any, Dict, Optional
 
 from fastmcp import Context
 from mcp_tools.decorators import cad_tool, get_current_adapter
+from mcp_tools.operations import to_json
 from mcp_tools.progress import progress_reporter
 
 logger = logging.getLogger(__name__)
@@ -121,4 +121,4 @@ def register_export_tools(mcp):
         except Exception as e:
             logger.error(f"Export failed: {e}")
             result = {"success": False, "error": str(e), "count": 0}
-        return json.dumps(result, ensure_ascii=False)
+        return to_json(result)

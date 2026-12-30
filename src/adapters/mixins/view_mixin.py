@@ -5,7 +5,6 @@ Handles view operations (zoom, refresh, undo, redo).
 """
 
 import logging
-import base64
 import math
 import os
 import time
@@ -138,7 +137,7 @@ class ViewMixin:
         Capture a screenshot of the CAD application window.
 
         Returns:
-            dict: Dictionary with 'path' and 'data' (base64)
+            dict: Dictionary with 'path'
 
         Raises:
             Exception: If screenshot fails
@@ -173,13 +172,9 @@ class ViewMixin:
 
             image.save(filepath, "PNG")
 
-            # Convert to base64
-            with open(filepath, "rb") as image_file:
-                encoded_string = base64.b64encode(image_file.read()).decode("utf-8")
-
             logger.info(f"Screenshot saved to {filepath}")
 
-            return {"path": filepath, "data": encoded_string}
+            return {"path": filepath}
 
         except Exception as e:
             logger.error(f"Screenshot failed: {e}")
@@ -195,7 +190,7 @@ class ViewMixin:
         - Uses the CAD application's internal rendering
 
         Returns:
-            Dictionary with 'path' and 'data' (base64 encoded image)
+            Dictionary with 'path'
 
         Raises:
             Exception: If export fails
@@ -258,13 +253,9 @@ class ViewMixin:
             if not os.path.exists(filepath):
                 raise Exception(f"Export file was not created at {filepath}")
 
-            # Convert to base64
-            with open(filepath, "rb") as image_file:
-                encoded_string = base64.b64encode(image_file.read()).decode("utf-8")
-
             logger.info(f"View exported to {filepath}")
 
-            return {"path": filepath, "data": encoded_string}
+            return {"path": filepath}
 
         except Exception as e:
             logger.error(f"Export view failed: {e}")

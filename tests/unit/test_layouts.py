@@ -176,7 +176,7 @@ def test_viewport_and_titleblock_on_an_existing_layout(dxf):
         ("create|X|A4|wide", "unknown orientation"),
         ("create|X|A4||1:0", "not a scale"),
         ("create|X|A4||1:5||||||league", "unknown unit"),
-        ("create", "requires: name"),
+        ("create", "requires fields: name"),
         ("viewport|P|0,0,60,50", "not inside"),
         ("viewport|P|100,100,0,50", "must be positive"),
         ("viewport|P|1,2,3", "x,y,width,height"),

@@ -882,9 +882,7 @@ class CADInterface(ABC):
         Capture a screenshot of the CAD application window.
 
         Returns:
-            dict: Dictionary with keys:
-                - path: Path to the temporary screenshot file
-                - data: Base64 encoded image data (for embedding)
+            Dictionary with ``path``, where the image is
         """
         pass
 

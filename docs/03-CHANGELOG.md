@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Colors and layers**: an unknown color is an error, instead of white, and a missing layer is created, instead of using layer 0.
 - **Select** uses the filters of the CAD, so it is several times faster in large drawings. `select|type|line` finds only lines, not polylines or construction lines, and a failed search is an error instead of an empty result.
 - **JSON export** returns 500 entities, without the empty values, and says where to continue (`limit`, `offset`). The answers of `export_data`, `manage_layers` and `manage_blocks` no longer have a second copy of the data. An export that fails says why.
+- **Screenshots**: `screenshot` and `export_view` give the model an image that it can see, instead of a long text.
+- **Shorter answers**: the JSON of every tool has no indentation.
 - **Copy and paste** do not use the clipboard. `paste` returns the new handles.
 
 ### Added
