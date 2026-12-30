@@ -383,7 +383,7 @@ function renderOverviewEntities() {
         container.innerHTML = sorted.map(([type, count]) => `
             <div class="ov-row">
                 <span class="ov-name" title="${esc(classifyEntityType(type))}">${esc(classifyEntityType(type))}</span>
-                <span class="ov-count">${fmtNum(count)}</span>
+                <span class="ov-count">${Number(count)}</span>
             </div>`).join('');
     }
 }

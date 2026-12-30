@@ -475,8 +475,7 @@ class TestFileOpShorthand:
     def test_close_default(self):
         """Test close with default."""
         result = parse_file_op_shorthand("close")
-        assert result["action"] == "close"
-        assert result["save_changes"] is False
+        assert result == {"action": "close"}
 
     def test_close_save(self):
         """Test close with save."""

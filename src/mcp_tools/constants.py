@@ -22,6 +22,28 @@ COLOR_MAP = {
     "bylayer": 256,  # Special value for entities to inherit layer color
 }
 
+
+def color_index(color: str | int) -> int:
+    """Return the ACI number (0-256) of a color, given by its name or its number.
+
+    Raises:
+        ValueError: If there is no such color.
+    """
+    if isinstance(color, str):
+        name = color.strip().lower().replace(" ", "_")
+        if name in COLOR_MAP:
+            return COLOR_MAP[name]
+        if not name.isdecimal():
+            known = ", ".join(sorted(COLOR_MAP))
+            raise ValueError(
+                f"Invalid color name '{color}'. Valid colors: {known}, or 0-256"
+            )
+        color = int(name)
+    if not 0 <= color <= 256:
+        raise ValueError(f"ACI color index must be 0-256, got {color}")
+    return color
+
+
 # Special color constants
 AC_BY_BLOCK = 0  # Color ByBlock
 AC_BY_LAYER = 256  # Color ByLayer (for entities only)
@@ -31,7 +53,6 @@ AC_BY_LAYER = 256  # Color ByLayer (for entities only)
 SS_COLOR_SELECT = "_color_select_ss"
 SS_LAYER_SELECT = "_layer_select_ss"
 SS_TYPE_SELECT = "_type_select_ss"
-SS_COPY = "_copy_ss"
 SS_SELECTION_GET = "_selection_get"
 SS_TEXT_SEARCH = "_text_search_ss"
 SS_AREA = "_area_ss"
@@ -59,8 +80,6 @@ DXF_COLOR = 62
 
 # ========== Timing Constants (milliseconds) ==========
 
-CLIPBOARD_DELAY = 300
-CLIPBOARD_STABILITY_DELAY = 500
 CLICK_DELAY = 50
 CLICK_HOLD_DELAY = 20
 COMMAND_EXECUTE_DELAY = 100

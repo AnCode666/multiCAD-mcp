@@ -98,6 +98,7 @@ class AutoCADAdapter(
         # Thread-local storage for COM objects to prevent cross-thread RPC errors
         self._local = threading.local()
 
+        self._clipboard = (("", ""), [])  # What copy_entities remembers
         self._drawing_state: Dict[str, Any] = {
             "entities": [],
             "current_layer": "0",

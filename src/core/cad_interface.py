@@ -744,8 +744,9 @@ class CADInterface(ABC):
         self,
         filepath: str = "",
         filename: str = "",
-        format: str = "dwg",
+        format: str = "",
         paper: str = "",
+        overwrite: bool = False,
     ) -> Optional[str]:
         """
         Save the current drawing to a file.
@@ -753,20 +754,23 @@ class CADInterface(ABC):
         Args:
             filepath: Full path where to save (e.g., 'C:/drawings/myfile.dwg')
             filename: Just the filename (e.g., 'myfile.dwg'). Uses configured output directory
-            format: File format: dwg, dxf or pdf. Default: dwg
+            format: File format: dwg, dxf or pdf. By default, the one of the drawing
             paper: Paper size for pdf, from A4 to A0, to fit the drawing. By default, a
                 layout keeps its own at its real scale, and the model is fitted to A3
+            overwrite: Whether to replace another drawing. A PDF is always replaced
 
         Returns:
             Path of the file written, or None if the save failed
 
         Raises:
-            CADOperationError: If the format is unknown or the file was not written
+            CADOperationError: If the format is unknown, the file was not written, or it
+                would replace another drawing
 
         Note:
             - If both filepath and filename provided, filepath takes precedence
             - If only filename provided, saved to config output directory
-            - If neither provided, uses current document name or generates timestamp-based name
+            - If neither provided, the drawing is saved in its own file. If it has none,
+              in the output directory with its current name
         """
         pass
 
@@ -794,12 +798,13 @@ class CADInterface(ABC):
         pass
 
     @abstractmethod
-    def close_drawing(self, save_changes: bool = False) -> bool:
+    def close_drawing(self, save_changes: Optional[bool] = None) -> bool:
         """
         Close the current drawing.
 
         Args:
-            save_changes: Whether to save changes before closing (default: False)
+            save_changes: Whether to save changes before closing. By default, it is an
+                error to have any
 
         Returns:
             bool: True if successful
@@ -1356,9 +1361,7 @@ class CADInterface(ABC):
         pass
 
     @abstractmethod
-    def prompt_string(
-        self, prompt: str, timeout: float = 60
-    ) -> Dict[str, Any]:
+    def prompt_string(self, prompt: str, timeout: float = 60) -> Dict[str, Any]:
         """
         Ask the person at the CAD for a text.
 
@@ -1372,9 +1375,7 @@ class CADInterface(ABC):
         pass
 
     @abstractmethod
-    def prompt_entity(
-        self, prompt: str, timeout: float = 60
-    ) -> Dict[str, Any]:
+    def prompt_entity(self, prompt: str, timeout: float = 60) -> Dict[str, Any]:
         """
         Ask the person at the CAD for an entity.
 
@@ -1507,7 +1508,7 @@ class CADInterface(ABC):
     @abstractmethod
     def move_entities(
         self, handles: List[str], offset_x: float, offset_y: float
-    ) -> bool:
+    ) -> Dict[str, Any]:
         """
         Move entities by an offset.
 
@@ -1517,14 +1518,14 @@ class CADInterface(ABC):
             offset_y: Y offset
 
         Returns:
-            bool: True if successful
+            Dict with ``changed`` (handles) and ``skipped`` (reason to handles)
         """
         pass
 
     @abstractmethod
     def rotate_entities(
         self, handles: List[str], center_x: float, center_y: float, angle: float
-    ) -> bool:
+    ) -> Dict[str, Any]:
         """
         Rotate entities around a point.
 
@@ -1535,14 +1536,14 @@ class CADInterface(ABC):
             angle: Rotation angle in degrees
 
         Returns:
-            bool: True if successful
+            Dict with ``changed`` (handles) and ``skipped`` (reason to handles)
         """
         pass
 
     @abstractmethod
     def scale_entities(
         self, handles: List[str], center_x: float, center_y: float, scale_factor: float
-    ) -> bool:
+    ) -> Dict[str, Any]:
         """
         Scale entities around a point.
 
@@ -1553,12 +1554,12 @@ class CADInterface(ABC):
             scale_factor: Scale factor
 
         Returns:
-            bool: True if successful
+            Dict with ``changed`` (handles) and ``skipped`` (reason to handles)
         """
         pass
 
     @abstractmethod
-    def copy_entities(self, handles: List[str]) -> bool:
+    def copy_entities(self, handles: List[str]) -> Dict[str, Any]:
         """
         Copy entities to clipboard.
 
@@ -1566,7 +1567,7 @@ class CADInterface(ABC):
             handles: List of entity handles
 
         Returns:
-            bool: True if successful
+            Dict with ``changed`` (handles) and ``skipped`` (reason to handles)
         """
         pass
 
@@ -1585,7 +1586,9 @@ class CADInterface(ABC):
         pass
 
     @abstractmethod
-    def change_entity_color(self, handles: List[str], color: str | int) -> bool:
+    def change_entity_color(
+        self, handles: List[str], color: str | int
+    ) -> Dict[str, Any]:
         """
         Change color of entities.
 
@@ -1594,12 +1597,14 @@ class CADInterface(ABC):
             color: Color name or index
 
         Returns:
-            bool: True if successful
+            Dict with ``changed`` (handles) and ``skipped`` (reason to handles)
         """
         pass
 
     @abstractmethod
-    def change_entity_layer(self, handles: List[str], layer_name: str) -> bool:
+    def change_entity_layer(
+        self, handles: List[str], layer_name: str
+    ) -> Dict[str, Any]:
         """
         Move entities to a different layer.
 
@@ -1608,7 +1613,7 @@ class CADInterface(ABC):
             layer_name: Target layer name
 
         Returns:
-            bool: True if successful
+            Dict with ``changed`` (handles) and ``skipped`` (reason to handles)
         """
         pass
 

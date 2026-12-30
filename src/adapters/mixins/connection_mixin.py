@@ -248,38 +248,21 @@ class ConnectionMixin:
 
     def check_document_change(self) -> bool:
         """
-        Check if the active document in the CAD application has changed.
-        If it has, update self.document to the new active document.
+        Use the drawing that is active in the CAD, which the user can change at any time.
 
         Returns:
             bool: True if the document changed, False otherwise.
         """
+        before = self.document
         try:
-            if not self.application:
-                return False
-
-            # If no documents are open, there's nothing to check
-            if self.application.Documents.Count == 0:
-                if self.document is not None:
-                    self.document = None
-                    return True
-                return False
-
-            active_doc = self.application.ActiveDocument
-
-            # If we didn't have a document before, but now we do
-            if self.document is None:
-                self.document = active_doc
-                return True
-
-            # Compare names
-            if self.document.Name != active_doc.Name:
-                self.document = active_doc
-                logger.info(f"Active document changed to: {active_doc.Name}")
-                return True
-
-            return False
+            application = self.application
+            has_drawing = application is not None and application.Documents.Count > 0
+            self.document = application.ActiveDocument if has_drawing else None
+            if before is None or self.document is None:
+                return before is not self.document
+            return bool(before.Name != self.document.Name)
         except Exception as e:
-            # Silently catch COM errors during polling
+            # Never keep the old one: the next operation looks for it again, or fails
             logger.debug(f"Error checking document change: {e}")
-            return False
+            self.document = None
+            return True

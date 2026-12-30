@@ -5,15 +5,12 @@ Handles entity manipulation operations (move, rotate, scale, copy, paste, arrays
 """
 
 import logging
-import time
-from typing import List, TYPE_CHECKING
+from typing import Any, Dict, List, Tuple, TYPE_CHECKING
 
-from mcp_tools.constants import (
-    SS_COPY,
-    SELECTION_SET_IMPLIED,
-    CLIPBOARD_DELAY,
-    CLIPBOARD_STABILITY_DELAY,
-)
+import win32com.client
+
+from core import CADOperationError
+from mcp_tools.constants import color_index
 
 logger = logging.getLogger(__name__)
 
@@ -23,276 +20,148 @@ class ManipulationMixin:
 
     if TYPE_CHECKING:
         # Tell type checker this mixin is used with CADAdapterProtocol
-        from typing import Any
         from core import Point, Coordinate
+
+        _clipboard: Tuple[Tuple[str, str], List[str]]  # Drawing and handles
 
         def _validate_connection(self) -> None: ...
         def _get_document(self, operation: str = "operation") -> Any: ...
         def _get_application(self, operation: str = "operation") -> Any: ...
         def _to_variant_array(self, point: Point) -> Any: ...
         def _to_radians(self, degrees: float) -> float: ...
-        def _delete_selection_set(self, document: Any, name: str) -> None: ...
+        def _objects_to_variant_array(self, objects: List[Any]) -> Any: ...
+        def _for_each(
+            self, document: Any, handles: List[str], operation: str, action: Any
+        ) -> Dict[str, Any]: ...
         def refresh_view(self) -> bool: ...
-        def _get_color_index(self, color_name: str) -> int: ...
+
+    def _edit(self, handles: List[str], operation: str, action: Any) -> Dict[str, Any]:
+        """Change some entities. Return which ones changed, and why the others did not."""
+        document = self._get_document(operation)
+        found = self._for_each(document, handles, operation, action)
+        self.refresh_view()
+        return {"changed": list(found["metadata"]), "skipped": found["skipped"]}
 
     def move_entities(
         self, handles: List[str], offset_x: float, offset_y: float
-    ) -> bool:
-        """Translate entities by the given X/Y offset via COM Move().
-
-        Args:
-            handles: List of entity handle strings to move.
-            offset_x: Displacement in the X direction (drawing units).
-            offset_y: Displacement in the Y direction (drawing units).
-
-        Returns:
-            True if at least one entity was moved successfully, False otherwise.
-        """
-        try:
-            self._validate_connection()
-            document = self._get_document("move_entities")
-
-            moved_count = 0
-            for handle in handles:
-                try:
-                    entity = document.HandleToObject(handle)
-
-                    from_point = self._to_variant_array((0.0, 0.0, 0.0))
-                    to_point = self._to_variant_array((offset_x, offset_y, 0.0))
-
-                    entity.Move(from_point, to_point)
-                    moved_count += 1
-                    logger.debug(f"Moved entity {handle} by ({offset_x}, {offset_y})")
-
-                except Exception as e:
-                    logger.warning(f"Failed to move entity {handle}: {e}")
-
-            logger.info(f"Moved {moved_count}/{len(handles)} entities")
-            self.refresh_view()
-            return moved_count > 0
-        except Exception as e:
-            logger.error(f"Failed to move entities: {e}")
-            return False
+    ) -> Dict[str, Any]:
+        """Move some entities by an offset, in drawing units."""
+        start = self._to_variant_array((0.0, 0.0, 0.0))
+        end = self._to_variant_array((offset_x, offset_y, 0.0))
+        return self._edit(handles, "move", lambda entity: entity.Move(start, end))
 
     def rotate_entities(
         self, handles: List[str], center_x: float, center_y: float, angle: float
-    ) -> bool:
-        """Rotate entities around a specified centre point via COM Rotate().
-
-        Args:
-            handles: List of entity handle strings to rotate.
-            center_x: X coordinate of the rotation centre (drawing units).
-            center_y: Y coordinate of the rotation centre (drawing units).
-            angle: Rotation angle in degrees (counter-clockwise positive).
-
-        Returns:
-            True if at least one entity was rotated successfully, False otherwise.
-        """
-        try:
-            self._validate_connection()
-            document = self._get_document("rotate_entities")
-
-            rotated_count = 0
-            for handle in handles:
-                try:
-                    entity = document.HandleToObject(handle)
-                    center_point = self._to_variant_array((center_x, center_y, 0.0))
-                    radians = self._to_radians(angle)
-
-                    entity.Rotate(center_point, radians)
-                    rotated_count += 1
-                    logger.debug(f"Rotated entity {handle} by {angle}°")
-
-                except Exception as e:
-                    logger.warning(f"Failed to rotate entity {handle}: {e}")
-
-            logger.info(f"Rotated {rotated_count}/{len(handles)} entities")
-            self.refresh_view()
-            return rotated_count > 0
-        except Exception as e:
-            logger.error(f"Failed to rotate entities: {e}")
-            return False
+    ) -> Dict[str, Any]:
+        """Rotate some entities around a point, with the angle in degrees."""
+        center = self._to_variant_array((center_x, center_y, 0.0))
+        radians = self._to_radians(angle)
+        return self._edit(
+            handles, "rotate", lambda entity: entity.Rotate(center, radians)
+        )
 
     def scale_entities(
         self, handles: List[str], center_x: float, center_y: float, scale_factor: float
-    ) -> bool:
-        """Scale entities uniformly around a specified centre point via COM ScaleEntity().
+    ) -> Dict[str, Any]:
+        """Scale some entities from a point."""
+        center = self._to_variant_array((center_x, center_y, 0.0))
+        return self._edit(
+            handles, "scale", lambda entity: entity.ScaleEntity(center, scale_factor)
+        )
 
-        Args:
-            handles: List of entity handle strings to scale.
-            center_x: X coordinate of the scale base point (drawing units).
-            center_y: Y coordinate of the scale base point (drawing units).
-            scale_factor: Uniform scale factor (e.g. 2.0 doubles the size).
-
-        Returns:
-            True if at least one entity was scaled successfully, False otherwise.
-        """
-        try:
-            self._validate_connection()
-            document = self._get_document("scale_entities")
-
-            scaled_count = 0
-            for handle in handles:
-                try:
-                    entity = document.HandleToObject(handle)
-                    center_point = self._to_variant_array((center_x, center_y, 0.0))
-                    entity.ScaleEntity(center_point, scale_factor)
-                    scaled_count += 1
-                    logger.debug(f"Scaled entity {handle} by {scale_factor}")
-
-                except Exception as e:
-                    logger.warning(f"Failed to scale entity {handle}: {e}")
-
-            logger.info(f"Scaled {scaled_count}/{len(handles)} entities")
-            self.refresh_view()
-            return scaled_count > 0
-        except Exception as e:
-            logger.error(f"Failed to scale entities: {e}")
-            return False
-
-    def copy_entities(self, handles: List[str]) -> bool:
-        """Copy the specified entities to the CAD clipboard via the COPY SendCommand.
-
-        Args:
-            handles: List of entity handle strings to copy.
-
-        Returns:
-            True if the copy command was issued successfully, False otherwise.
-        """
-        try:
-            self._validate_connection()
-            document = self._get_document("copy_entities")
-            app = self._get_application("copy_entities")
-
-            # Create a selection set with entities to copy
-            try:
-                self._delete_selection_set(document, SS_COPY)
-            except Exception:
-                pass
-
-            ss = document.SelectionSets.Add(SS_COPY)
-            try:
-                for handle in handles:
-                    entity = document.HandleToObject(handle)
-                    ss.Select(SELECTION_SET_IMPLIED, None, entity)
-
-                # Use SendCommand to execute COPY command
-                app.ActiveDocument.SendCommand("_copy\n")
-                time.sleep(CLIPBOARD_DELAY / 1000.0)
-
-                logger.info(f"Copied {len(handles)} entities to clipboard")
-                return True
-            finally:
-                self._delete_selection_set(document, SS_COPY)
-        except Exception as e:
-            logger.error(f"Failed to copy entities: {e}")
-            return False
+    def copy_entities(self, handles: List[str]) -> Dict[str, Any]:
+        """Remember some entities, to paste them in this or in another open drawing."""
+        document = self._get_document("copy")
+        found = self._for_each(document, handles, "copy", lambda entity: None)
+        copied = list(found["metadata"])
+        self._clipboard = ((document.FullName, document.Name), copied)
+        return {"changed": copied, "skipped": found["skipped"]}
 
     def paste_entities(self, base_point_x: float, base_point_y: float) -> List[str]:
-        """Paste previously copied entities from the CAD clipboard via SendCommand.
-
-        Args:
-            base_point_x: X coordinate of the paste base point (drawing units).
-            base_point_y: Y coordinate of the paste base point (drawing units).
+        """Paste the copied entities with their lower left corner at a point.
 
         Returns:
-            List of new entity handle strings. Currently always returns an empty list
-            because pasted entity handles cannot be reliably tracked via COM.
+            Handles of the new entities.
+
+        Raises:
+            CADOperationError: If there is nothing to paste.
         """
-        try:
-            self._validate_connection()
-            document = self._get_document("paste_entities")
-            app = self._get_application("paste_entities")
-
-            # Get count before paste
-            count_before = sum(1 for _ in document.ModelSpace)
-
-            # Paste using SendCommand (more reliable)
-            app.ActiveDocument.SendCommand("^V\n")
-            time.sleep(CLIPBOARD_STABILITY_DELAY / 1000.0)
-
-            # Get new entities (simplified approach)
-            count_after = sum(1 for _ in document.ModelSpace)
-            logger.info(f"Pasted {count_after - count_before} entities")
-
-            return []  # Return empty list as we can't reliably track new entities
-        except Exception as e:
-            logger.error(f"Failed to paste entities: {e}")
-            return []
-
-    def change_entity_color(self, handles: List[str], color: str | int) -> bool:
-        """Change the color of the specified entities via COM.
-
-        Args:
-            handles: List of entity handle strings to recolor.
-            color: New color as a name (e.g. ``"red"``) or ACI index (1–255).
-
-        Returns:
-            True if at least one entity's color was changed, False otherwise.
-        """
-        try:
-            self._validate_connection()
-            document = self._get_document("change_entity_color")
-
-            if isinstance(color, str):
-                color = self._get_color_index(color)
-
-            changed_count = 0
-            for handle in handles:
-                try:
-                    entity = document.HandleToObject(handle)
-                    entity.Color = color
-                    changed_count += 1
-                except Exception as e:
-                    logger.warning(f"Failed to change color of entity {handle}: {e}")
-
-            logger.info(f"Changed color of {changed_count}/{len(handles)} entities")
-            self.refresh_view()
-            return changed_count > 0
-        except Exception as e:
-            logger.error(f"Failed to change entity color: {e}")
-            return False
-
-    def change_entity_layer(self, handles: List[str], layer_name: str) -> bool:
-        """Move the specified entities to a different layer via COM.
-
-        Creates the target layer if it does not already exist.
-
-        Args:
-            handles: List of entity handle strings to reassign.
-            layer_name: Name of the destination layer.
-
-        Returns:
-            True if at least one entity's layer was changed, False otherwise.
-        """
-        try:
-            self._validate_connection()
-            document = self._get_document("change_entity_layer")
-
-            # Ensure layer exists
-            try:
-                document.Layers.Item(layer_name)
-            except Exception:
-                logger.warning(f"Layer '{layer_name}' not found, creating it")
-                document.Layers.Add(layer_name)
-
-            changed_count = 0
-            for handle in handles:
-                try:
-                    entity = document.HandleToObject(handle)
-                    entity.Layer = layer_name
-                    changed_count += 1
-                except Exception as e:
-                    logger.warning(f"Failed to change layer of entity {handle}: {e}")
-
-            logger.info(
-                f"Moved {changed_count}/{len(handles)} entities to layer '{layer_name}'"
+        source_id, handles = self._clipboard
+        if not handles:
+            raise CADOperationError("paste", "nothing has been copied")
+        document = self._get_document("paste")
+        drawings = self._get_application("paste").Documents
+        source = next((d for d in drawings if (d.FullName, d.Name) == source_id), None)
+        if source is None:
+            raise CADOperationError("paste", f"{source_id[1]} is not open anymore")
+        found = self._for_each(source, handles, "paste", lambda entity: entity)
+        if found["skipped"]:
+            raise CADOperationError(
+                "paste", "some copied entities do not exist anymore"
             )
-            self.refresh_view()
-            return changed_count > 0
+
+        copies: List[Any] = []
+        document.StartUndoMark()
+        try:
+            pasted = source.CopyObjects(
+                self._objects_to_variant_array(list(found["metadata"].values())),
+                document.ModelSpace,
+            )
+            # The new entities, and then which original each one comes from
+            copies = [win32com.client.Dispatch(entity) for entity in pasted[0]]
+            start = self._to_variant_array(self._lower_left(copies))
+            end = self._to_variant_array((base_point_x, base_point_y, 0.0))
+            for entity in copies:
+                entity.Move(start, end)
         except Exception as e:
-            logger.error(f"Failed to change entity layer: {e}")
-            return False
+            for entity in copies:
+                entity.Delete()
+            raise CADOperationError("paste", str(e)) from e
+        finally:
+            document.EndUndoMark()
+        self.refresh_view()
+        return [str(entity.Handle) for entity in copies]
+
+    @staticmethod
+    def _lower_left(entities: List[Any]) -> Tuple[float, float, float]:
+        """Return the lower left corner of some entities, without the infinite lines."""
+        corners = []
+        for entity in entities:
+            try:
+                low, high = entity.GetBoundingBox()
+            except Exception:
+                continue  # AutoCAD has no box for them, and BricsCAD an inverted one
+            if low[0] <= high[0]:
+                corners.append(low)
+        if not corners:
+            raise ValueError("infinite lines have no corner to place them")
+        return min(c[0] for c in corners), min(c[1] for c in corners), 0.0
+
+    def change_entity_color(
+        self, handles: List[str], color: str | int
+    ) -> Dict[str, Any]:
+        """Change the color of some entities, by its name or its ACI number."""
+        index = color_index(color)
+
+        def paint(entity: Any) -> None:
+            entity.Color = index
+
+        return self._edit(handles, "set_color", paint)
+
+    def change_entity_layer(
+        self, handles: List[str], layer_name: str
+    ) -> Dict[str, Any]:
+        """Move some entities to a layer, created if needed."""
+        layers = self._get_document("set_layer").Layers
+        try:
+            layers.Item(layer_name)
+        except Exception:
+            layers.Add(layer_name)
+
+        def change(entity: Any) -> None:
+            entity.Layer = layer_name
+
+        return self._edit(handles, "set_layer", change)
 
     def create_rectangular_array(
         self,

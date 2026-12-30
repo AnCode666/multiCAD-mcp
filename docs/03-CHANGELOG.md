@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **FastMCP 4 / MCP SDK 2**: Raised the minimum dependency versions and moved to the `fastmcp` import path.
 - **Safer default**: `output.allow_arbitrary_paths` now ships as `false`. Set it to `true` in `src/config.json` to save outside the output directory.
+- **Save**: `save` alone saves the drawing in its own file. It is an error to replace another drawing without `overwrite` (`save|plan.dwg|||true`).
+- **Close**: `close` is an error if there are unsaved changes, instead of discarding them. Use `close|true` or `close|false`.
+- **Active drawing**: every tool works on the drawing that is active in the CAD, also if the user changed it by hand.
+- **Colors and layers**: an unknown color is an error, instead of white, and a missing layer is created, instead of using layer 0.
+- **Copy and paste** do not use the clipboard. `paste` returns the new handles.
 
 ### Added
 
@@ -46,6 +51,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Two calls at once** could draw in different drawings. Now only one uses the CAD at a time, and the dashboard waits too.
+- **Switch** in BricsCAD said that it worked while its window was minimised, but the active drawing was the same.
+- **Move, rotate, scale, copy, color, layer and delete** counted entities that did not exist. Now they say which ones were skipped.
+- **Dashboard**: other web pages could read the drawing through the browser. Removed `/api/debug/registry`.
 - **What is here**: `at` did not find a circle from its exact center.
 - **Installed package**: it now includes the files of the web dashboard.
 - **Multileaders**: `mleader` in shorthand format always failed because its points were not read.

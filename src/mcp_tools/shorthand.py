@@ -621,14 +621,14 @@ FILE_OP_FIELDS: Dict[str, FieldList] = {
     "save": [
         ("filepath", False, None),
         ("filename", False, None),
-        ("format", False, "dwg"),
+        ("format", False, None),
     ],
     "open": [
         ("filepath", True, None),
     ],
     "new": [],
     "close": [
-        ("save_changes", False, False),
+        ("save_changes", False, None),
     ],
     "list": [],
     "switch": [
@@ -671,6 +671,8 @@ def parse_file_op_shorthand(line: str) -> Dict[str, Any]:
             spec["format"] = parts[2]
         if len(parts) > 3:
             spec["paper"] = parts[3]
+        if len(parts) > 4:
+            spec["overwrite"] = _parse_bool(parts[4])
         return autocorrect_spec(spec, "file_op")
 
     for i, (field_name, required, default) in enumerate(fields):

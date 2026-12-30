@@ -484,7 +484,7 @@ class LayerMixin:
             logger.info(f"Set layer '{layer_name}' color to ACI {color_index}")
             return True
 
-        except (LayerError, ColorError):
+        except (LayerError, ColorError, ValueError):
             raise
         except Exception as e:
             logger.error(f"Failed to set layer '{layer_name}' color: {e}")

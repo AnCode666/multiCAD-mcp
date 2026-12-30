@@ -24,7 +24,7 @@ from ezdxf.lldxf.validator import is_valid_table_name
 
 from adapters.mixins.inspection_mixin import CAD_OBJECT_NAMES
 from core import CADOperationError, LineWeight
-from mcp_tools.constants import COLOR_MAP
+from mcp_tools.constants import color_index
 
 logger = logging.getLogger(__name__)
 
@@ -142,6 +142,10 @@ class DxfDocument:
             temporary.unlink(missing_ok=True)
         self.file, self.Name = target, target.name
 
+    def Save(self) -> None:
+        """Write the drawing in its own file."""
+        self.SaveAs(self.FullName)
+
 
 class DxfBase:
     """Access to the active drawing."""
@@ -197,19 +201,20 @@ class DxfBase:
                 skipped.setdefault(str(e), []).append(handle)
         return done
 
-    def _edit(self, handles: Iterable[str], action: Callable[[Any], Any]) -> bool:
-        """Change some entities. Return whether any of them could be changed."""
-        return bool(self._for_each(handles, action, {}, editing=True))
+    def _edit(
+        self, handles: Iterable[str], action: Callable[[Any], Any]
+    ) -> Dict[str, Any]:
+        """Change some entities. Return which ones changed, and why the others did not."""
+        skipped: Dict[str, List[str]] = {}
+        done = self._for_each(handles, action, skipped, editing=True)
+        return {"changed": list(done), "skipped": skipped}
 
     def _all_entities(self) -> Iterator[Any]:
         for layout in self._dxf.layouts:
             yield from list(layout)
 
     def _color(self, color: str | int) -> int:
-        if isinstance(color, str):
-            name = color.strip().lower().replace(" ", "_")
-            color = int(name) if name.isdigit() else COLOR_MAP.get(name, 7)
-        return color if 0 <= color <= 256 else 7
+        return color_index(color)
 
     def _use_layer(self, name: str) -> str:
         """Return the name of a layer as it is in the drawing. Create it if needed."""

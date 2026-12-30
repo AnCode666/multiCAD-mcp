@@ -8,6 +8,9 @@ import logging
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Optional
 
+import win32con
+import win32gui
+
 from core import CADOperationError, get_config
 
 logger = logging.getLogger(__name__)
@@ -22,6 +25,7 @@ class FileMixin:
 
     if TYPE_CHECKING:
         document: Any
+        default_format: str
 
         def _get_document(self, operation: str = "operation") -> Any: ...
         def _get_application(self, operation: str = "operation") -> Any: ...
@@ -35,8 +39,9 @@ class FileMixin:
         self,
         filepath: str = "",
         filename: str = "",
-        format: str = "dwg",
+        format: str = "",
         paper: str = "",
+        overwrite: bool = False,
     ) -> Optional[str]:
         """Save drawing to file.
 
@@ -44,27 +49,37 @@ class FileMixin:
             filepath: Full path to save file (e.g., 'C:/drawings/myfile.dwg')
             filename: Just the filename (e.g., 'myfile.dwg'). If provided without
                      filepath, uses configured output directory
-            format: File format: dwg, dxf or pdf. Default: dwg
+            format: File format: dwg, dxf or pdf. By default, the one of the drawing
             paper: Paper size for pdf, from A4 to A0, to fit the drawing. By default, a
                 layout keeps its own at its real scale, and the model is fitted to A3
+            overwrite: Whether to replace another drawing. A PDF is always replaced
 
         Returns:
             Path of the file written, or None if the save failed
 
         Raises:
-            CADOperationError: If the format is unknown or the file was not written
+            CADOperationError: If the format is unknown, the file was not written, or it
+                would replace another drawing
 
         Note:
             - If both filepath and filename provided, filepath takes precedence
             - If only filename provided, saved to config output directory
-            - If neither provided, uses current document name
+            - If neither provided, the drawing is saved in its own file. If it has none,
+              in the output directory with its current name
         """
-        format = format.lower()
+        document = self._get_document("save_drawing")
+        own_file = Path(document.FullName) if document.FullName else None
+        own_format = own_file.suffix.lower().lstrip(".") if own_file else ""
+        format = format.lower() or own_format or self.default_format
         if format not in _FORMATS:
             known = ", ".join(_FORMATS)
             raise CADOperationError("save", f"unknown format '{format}'. Use: {known}")
         try:
-            document = self._get_document("save_drawing")
+            if own_file and format == own_format and not (filepath or filename):
+                document.Save()
+                logger.info(f"Saved drawing to {own_file}")
+                return str(own_file)
+
             config = get_config()
 
             # SECURITY: Resolve output directory first (reference for validation)
@@ -95,12 +110,28 @@ class FileMixin:
             save_filename = f"{save_filename}.{format}"
 
             # ========== Resolve Final Path ==========
-            if filepath and Path(filepath).is_absolute() and getattr(config.output, "allow_arbitrary_paths", False):
+            if (
+                filepath
+                and Path(filepath).is_absolute()
+                and getattr(config.output, "allow_arbitrary_paths", False)
+            ):
                 final_path = Path(filepath).with_name(save_filename)
             else:
                 # Use centralized export path resolution for standard saves
                 final_path_str = self.resolve_export_path(save_filename, "drawings")
                 final_path = Path(final_path_str)
+
+            if (
+                final_path.exists()
+                and format != "pdf"
+                and not overwrite
+                and (own_file is None or final_path.resolve() != own_file.resolve())
+            ):
+                raise CADOperationError(
+                    "save",
+                    f"{final_path} already exists. Use another name, or replace it with "
+                    f"save|{final_path.name}|||true",
+                )
 
             # Save the drawing
             if format == "pdf":
@@ -137,8 +168,7 @@ class FileMixin:
             for document in application.Documents:
                 # AutoCAD would open it twice, the second time as read only
                 if document.FullName and Path(document.FullName).resolve() == path:
-                    document.Activate()
-                    self.document = document
+                    self._activate(document)
                     return True
             opened = application.Documents.Open(filepath)
             if opened is None:  # BricsCAD does not raise an error
@@ -147,6 +177,8 @@ class FileMixin:
             self.document = opened
             logger.info(f"Opened drawing from {filepath}")
             return True
+        except CADOperationError:
+            raise
         except Exception as e:
             logger.error(f"Failed to open drawing: {e}")
             return False
@@ -224,6 +256,34 @@ class FileMixin:
             logger.error(f"Failed to get open drawings: {e}")
             return []
 
+    def _activate(self, document: Any) -> None:
+        """Go to an open drawing, and make sure that the CAD did.
+
+        Raises:
+            CADOperationError: If another drawing is still the active one
+        """
+        application = self._get_application("activate")
+
+        def is_active() -> bool:
+            active = application.ActiveDocument
+            names = (active.FullName, active.Name)
+            return bool(names == (document.FullName, document.Name))
+
+        document.Activate()
+        if not is_active() and win32gui.IsIconic(application.HWND):
+            # BricsCAD ignores it while minimised. Show it for a moment, without the focus
+            win32gui.ShowWindow(application.HWND, win32con.SW_SHOWNOACTIVATE)
+            try:
+                document.Activate()
+            finally:
+                win32gui.ShowWindow(application.HWND, win32con.SW_SHOWMINNOACTIVE)
+        if not is_active():
+            raise CADOperationError(
+                "switch",
+                f"the CAD did not go to {document.Name}. Open its tab in the CAD",
+            )
+        self.document = document
+
     def switch_drawing(self, drawing_name: str) -> bool:
         """Switch to a different open drawing.
 
@@ -231,7 +291,10 @@ class FileMixin:
             drawing_name: Name of the drawing to switch to (e.g., "drawing1.dwg")
 
         Returns:
-            True if successful, False otherwise
+            True if successful, False if it is not open
+
+        Raises:
+            CADOperationError: If the CAD does not go to the drawing
         """
         try:
             application = self._get_application("switch_drawing")
@@ -239,45 +302,45 @@ class FileMixin:
             # Use direct iteration instead of Item indexing
             for doc in application.Documents:
                 if doc.Name == drawing_name:
-                    # Intenta activar a través del documento
-                    doc.Activate()
-                    # Intenta también forzarlo a nivel de aplicación (ZWCAD/AutoCAD)
-                    try:
-                        application.ActiveDocument = doc
-                    except Exception:
-                        pass
-
-                    self.document = doc
-
-                    # Pump Windows messages briefly to let CAD process the GUI switch
-                    try:
-                        import pythoncom
-
-                        for _ in range(5):
-                            pythoncom.PumpWaitingMessages()
-                    except ImportError:
-                        pass
-
+                    self._activate(doc)
                     logger.info(f"Switched to drawing: {drawing_name}")
                     return True
 
             logger.warning(f"Drawing not found: '{drawing_name}'")
             return False
 
+        except CADOperationError:
+            raise
         except Exception as e:
-            logger.error(f"Failed to switch drawing: {e}")
-            return False
+            raise CADOperationError("switch", str(e)) from e
 
-    def close_drawing(self, save_changes: bool = False) -> bool:
+    @staticmethod
+    def _check_changes(save_changes: Optional[bool], has_file: bool) -> None:
+        """Fail if closing a drawing with changes would lose them."""
+        if save_changes is None:
+            raise CADOperationError(
+                "close",
+                "the drawing has unsaved changes. Use close|true to save them, or "
+                "close|false to discard them",
+            )
+        if save_changes and not has_file:
+            raise CADOperationError("close", "save the drawing first: it has no file")
+
+    def close_drawing(self, save_changes: Optional[bool] = None) -> bool:
         """Close the current drawing.
 
         Args:
-            save_changes: Whether to save changes before closing (default: False)
+            save_changes: Whether to save changes before closing
                          True = save changes
                          False = discard changes without prompting
+                         None = there should not be any (default)
 
         Returns:
             True if successful, False otherwise
+
+        Raises:
+            CADOperationError: If there are changes and it is not said what to do with
+                them, or they are to be saved and the drawing has no file
         """
         try:
             if not self._validate_document() or self.document is None:
@@ -286,9 +349,11 @@ class FileMixin:
 
             document = self.document
             doc_name = document.Name
+            if not document.Saved:
+                self._check_changes(save_changes, bool(document.FullName))
 
             # Close document using COM API
-            document.Close(save_changes)
+            document.Close(bool(save_changes))
 
             # Try to update connection to remaining open document
             refresh_success = self._refresh_document_reference(auto_create=False)
@@ -321,6 +386,8 @@ class FileMixin:
 
             return True
 
+        except CADOperationError:
+            raise
         except Exception as e:
             logger.error(f"Failed to close drawing: {e}")
             return False

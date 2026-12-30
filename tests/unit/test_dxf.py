@@ -107,7 +107,7 @@ def test_save_close_and_open(tmp_path):
     assert saved == tmp_path / "drawings" / "plan.dxf"
     assert [item.name for item in saved.parent.iterdir()] == ["plan.dxf"]
     draw("circle|5,5|1")
-    run("manage_files", "close")  # Without the second circle
+    run("manage_files", "close|false")  # Without the second circle
     assert run("manage_session", "summary")[0]["entities"] == 0
 
     run("manage_files", f"open|{saved}")
@@ -322,7 +322,7 @@ def test_metadata_is_saved_in_the_file():
     long_text = "ñ" * 1000  # Several pieces of XDATA
     run("manage_entities", f"set_metadata|{room}|name|Salón")
     run("manage_entities", f"set_metadata|{room}|notes|{long_text}")
-    saved = run("manage_files", "save|rooms\nclose")[0]["path"]
+    saved = run("manage_files", "save|rooms\nclose|true")[0]["path"]
     run("manage_files", f"open|{saved}")
     data = run("manage_entities", f"get_metadata|{room}")[0]["metadata"][room]
     assert data == {"name": "Salón", "notes": long_text}

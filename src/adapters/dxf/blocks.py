@@ -177,7 +177,7 @@ class DxfBlockMixin(DxfBase, XrefMixin):
             for attribute in found:
                 attribute.dxf.text = given[attribute.dxf.tag.upper()]
 
-        return self._edit([handle], change)
+        return bool(self._edit([handle], change)["changed"])
 
     def attach_xref(
         self,

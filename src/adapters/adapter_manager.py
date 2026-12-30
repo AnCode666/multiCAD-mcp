@@ -16,6 +16,9 @@ from core import CADBusyError, CADConnectionError
 
 logger = logging.getLogger(__name__)
 
+# A CAD does one thing at a time, and the tools share its selections and undo marks
+cad_lock = threading.RLock()
+
 
 class AdapterRegistry:
     """

@@ -127,7 +127,7 @@ def test_save_to_arbitrary_path_when_allowed(output_dir, tmp_path, monkeypatch):
 
     save_as.assert_called_once_with(str(requested))
     assert Path(result["path"]) == requested
-    assert result["detail"] == "Drawing saved"
+    assert result["detail"].startswith("Drawing saved")
 
 
 def test_failed_save_has_no_path(output_dir):

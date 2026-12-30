@@ -212,7 +212,7 @@ NUMERIC_FIELDS = {
 COLOR_FIELDS = {"color"}
 
 # Fields that should be booleans
-BOOL_FIELDS = {"closed", "save_changes", "case_sensitive", "regex"}
+BOOL_FIELDS = {"closed", "overwrite", "save_changes", "case_sensitive", "regex"}
 
 # Fields that are coordinates
 COORDINATE_FIELDS = {
