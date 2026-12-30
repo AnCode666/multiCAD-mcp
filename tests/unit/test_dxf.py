@@ -4,6 +4,7 @@ import asyncio
 import json
 import math
 from pathlib import Path
+from types import SimpleNamespace
 
 import ezdxf
 import pytest
@@ -13,6 +14,7 @@ from PIL import Image
 
 from multicad_mcp import server
 from multicad_mcp.adapters import adapter_manager
+from multicad_mcp.adapters.dxf import dwg
 from multicad_mcp.adapters.ezdxf_adapter import EzdxfAdapter
 from multicad_mcp.core import get_config
 from multicad_mcp.mcp_tools.tools import (
@@ -137,10 +139,11 @@ def test_several_drawings():
 
 
 def test_files_that_cannot_be_used(tmp_path):
-    assert "DXF" in fail("manage_files", "save|plan.dwg")
+    assert "cadcraft-cli.exe" in fail("manage_files", "save|plan.dwg")
+    assert not list((tmp_path / "drawings").iterdir())
     assert "no file" in fail("manage_files", f"open|{tmp_path / 'missing.dxf'}")
     for name, content, reason in (
-        ("a.dwg", "AC1032", "without a CAD"),
+        ("a.dwg", "AC1032", "cadcraft-cli.exe"),
         ("b.dwg", "something else", "not a valid"),
         ("a.dxf", "something else", "not a valid"),
         ("b.dxf", "  0\nSECTION\nbroken", "cannot be read"),
@@ -150,6 +153,67 @@ def test_files_that_cannot_be_used(tmp_path):
         assert reason in fail("manage_files", f"open|{tmp_path / name}")
     assert "no file" in fail("manage_files", "close|true")
     assert run("manage_files", "list")[0]["count"] == 1
+
+
+@pytest.fixture
+def converter(tmp_path, monkeypatch):
+    """Convert by copying. Return what it says, which a test can change."""
+    program = tmp_path / "converter.exe"
+    program.touch()
+    monkeypatch.setattr(dwg, "CONVERTER", program)
+    says = {"stdout": "", "returncode": 0}
+
+    def copy(command, **_options):
+        source, target = map(Path, command[2:])
+        content = source.read_bytes().removeprefix(b"AC1032")
+        is_dwg = target.suffix == ".dwg"
+        target.write_bytes((b"AC1032" if is_dwg else b"") + content)
+        lines = f"{source}: {says['stdout']}\n" if says["stdout"] else ""
+        return SimpleNamespace(**{**says, "stdout": f"{lines}wrote {target}\n"})
+
+    monkeypatch.setattr(dwg.subprocess, "run", copy)
+    return says
+
+
+def test_a_dwg_is_opened_and_saved_as_another_file(tmp_path, converter):
+    draw("circle|5,5|2")
+    original = Path(run("manage_files", "save|plan.dwg")[0]["path"])
+    before = original.read_bytes()
+    assert before.startswith(b"AC1032")
+    assert [item.name for item in original.parent.iterdir()] == ["plan.dwg"]
+    run("manage_files", "close|false")
+
+    converter["stdout"] = "3 objects were left out"
+    opened = run("manage_files", f"open|{original}")[0]
+    assert opened["warning"] == "3 objects were left out"
+    draw("line|0,0|1,1")
+    run("manage_files", f"open|{original}")  # Already open: keeps the changes
+    assert run("manage_session", "summary")[0]["entities"] == 2
+    for operation in ("save", "save|plan.dwg|||true", "save|PLAN|dwg||true"):
+        fail("manage_files", operation)
+    assert original.read_bytes() == before
+
+    converter["stdout"] = ""
+    copy = run("manage_files", "save|copy.dwg")[0]
+    assert "warning" not in copy and Path(copy["path"]).name == "copy.dwg"
+    draw("line|0,0|2,2")
+    assert run("manage_files", "save")[0]["path"] == copy["path"]
+    run("manage_files", f"open|{original}")  # Not the copy
+    assert run("manage_session", "summary")[0]["entities"] == 1
+    assert original.read_bytes() == before
+
+
+def test_a_failed_conversion_changes_nothing(tmp_path, converter):
+    saved = Path(run("manage_files", "save|plan.dwg")[0]["path"])
+    before = saved.read_bytes()
+    converter.update(returncode=1, stdout="disk full")
+    assert "disk full" in fail("manage_files", "save")
+    assert saved.read_bytes() == before
+    assert list(saved.parent.iterdir()) == [saved]
+    run("manage_files", "new")
+    (tmp_path / "bad.dwg").write_bytes(b"AC1032")
+    assert "disk full" in fail("manage_files", f"open|{tmp_path / 'bad.dwg'}")
+    assert run("manage_files", "list")[0]["count"] == 2
 
 
 def test_a_failed_save_keeps_the_previous_file(adapter, monkeypatch):

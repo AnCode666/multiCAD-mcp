@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from multicad_mcp.adapters import AutoCADAdapter
+from multicad_mcp.adapters import AutoCADAdapter, adapter_manager
 from multicad_mcp.adapters.adapter_manager import AdapterRegistry
 from multicad_mcp.core import CADBusyError, CADConnectionError
 
@@ -12,51 +12,104 @@ CONNECTION = "multicad_mcp.adapters.mixins.connection_mixin"
 
 
 @pytest.fixture
-def detect():
-    """Return a function that detects a CAD, given the state of each one.
+def computer():
+    """Return a registry for a computer, and the programs that it opens.
 
-    A CAD that is not in ``states`` is installed but not running.
+    A CAD that is not in ``states`` is installed but not open.
     """
+    with patch("multicad_mcp.adapters.AutoCADAdapter") as build:
 
-    def run(**states):
-        launched = []
+        def start(**states):
+            opened = []
 
-        def build(cad_type):
-            def connect(only_if_running=False):
-                state = states.get(cad_type, "installed")
-                if isinstance(state, Exception):
-                    raise state
-                if state == "installed" and not only_if_running:
-                    launched.append(cad_type)
+            def adapter(name):
+                def is_running():
+                    state = states.get(name, "installed")
+                    if isinstance(state, Exception):
+                        raise state
+                    return state == "open"
+
+                def connect(only_if_running=False):
+                    if not is_running():
+                        if only_if_running or name == "zwcad":  # Without a license
+                            return False
+                        opened.append(name)
+                        states[name] = "open"
                     return True
-                return state == "running"
 
-            return MagicMock(connect=connect)
+                return MagicMock(
+                    cad_type=name,
+                    is_running=is_running,
+                    connect=connect,
+                    is_connected=lambda: states.get(name) == "open",
+                )
 
-        registry = AdapterRegistry()
-        with patch("multicad_mcp.adapters.AutoCADAdapter", side_effect=build):
-            registry.get_adapter()
-        return registry.get_cad_type(), launched
+            build.side_effect = adapter
+            return AdapterRegistry(), opened, states
 
-    return run
-
-
-def test_a_running_cad_is_preferred_to_launching_another(detect):
-    assert detect(bricscad="running") == ("bricscad", [])
+        yield start
 
 
-def test_a_cad_is_launched_if_none_is_running(detect):
-    assert detect() == ("zwcad", ["zwcad"])
+def test_the_cad_that_is_open_is_used(computer):
+    registry, opened, _ = computer(bricscad="open")
+    assert registry.get_adapter().cad_type == registry.get_cad_type() == "bricscad"
+    assert not opened
 
 
-def test_a_busy_cad_is_not_replaced_by_another(detect):
+@pytest.mark.parametrize(
+    "states, reason",
+    [({}, "no CAD is open"), ({"autocad": "open", "gcad": "open"}, "autocad, gcad")],
+)
+def test_in_doubt_it_proposes_the_options_and_opens_nothing(computer, states, reason):
+    registry, opened, _ = computer(**states)
+    with pytest.raises(CADConnectionError, match=reason) as error:
+        registry.get_adapter()
+    assert "connect|bricscad (installed)" in str(error.value)
+    assert "connect|dxf (always available" in str(error.value)
+    assert not opened
+
+
+def test_a_busy_cad_is_not_replaced_by_another(computer):
+    registry, *_ = computer(autocad=CADBusyError("connect"), bricscad="open")
     with pytest.raises(CADBusyError):
-        detect(autocad=CADBusyError("connect to autocad"), bricscad="running")
+        registry.get_adapter()
 
 
-def test_a_cad_that_fails_is_skipped(detect):
-    broken = CADConnectionError("zwcad", "no license")
-    assert detect(zwcad=broken, autocad="running") == ("autocad", [])
+def test_the_chosen_cad_is_opened_once_and_not_replaced(computer):
+    registry, opened, states = computer(autocad="open")
+    registry.choose("BricsCAD")
+    assert registry.get_adapter().cad_type == "bricscad"
+    states["bricscad"] = "installed"  # The user closes it
+    with pytest.raises(CADConnectionError, match="bricscad is not open"):
+        registry.get_adapter()
+    assert opened == ["bricscad"]
+
+
+def test_a_choice_that_fails_keeps_the_previous_one(computer):
+    registry, *_ = computer(autocad="open")
+    registry.get_adapter()
+    for name in ("zwcad", "paint"):
+        with pytest.raises(CADConnectionError):
+            registry.choose(name)
+    assert registry.get_adapter().cad_type == "autocad"
+
+
+def test_drawings_without_a_cad_stay_open_while_a_cad_is_used(computer):
+    registry, *_ = computer(autocad="open")
+    registry.choose("dxf")
+    files = registry.get_adapter()
+    files.new_drawing()
+    registry.choose("autocad")
+    assert registry.get_adapter().cad_type == "autocad"
+    registry.choose("dxf")
+    assert registry.get_adapter() is files
+    assert len(files.get_open_drawings()) == 2
+
+
+def test_without_any_cad_installed_it_works_on_files(computer):
+    registry, *_ = computer()
+    with patch.object(adapter_manager, "is_installed", return_value=False):
+        assert registry.get_adapter().cad_type == "dxf"
 
 
 def test_connect_reports_a_busy_cad():

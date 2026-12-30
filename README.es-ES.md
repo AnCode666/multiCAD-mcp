@@ -18,7 +18,9 @@ multiCAD-mcp es un servidor MCP que te permite controlar tu software CAD utiliza
 ## Características
 
 - **Compatibilidad con múltiples CAD**: Funciona con AutoCAD®, ZWCAD®, GstarCAD® y BricsCAD®
-- **7 Herramientas MCP Unificadas**: Acceso limpio a **56 comandos CAD** para dibujo, capas, entidades, bloques y archivos
+- **9 Herramientas MCP Unificadas**: Acceso limpio a **56 comandos CAD** para dibujo, capas, entidades, bloques y archivos
+- **Tú eliges el programa en el prompt**: AutoCAD, BricsCAD, ZWCAD, GstarCAD o ninguno. El asistente puede mirar qué hay en el equipo y proponerlo
+- **Archivos DXF y DWG sin CAD**: Las mismas herramientas dibujan, miden y editan sin ninguna aplicación CAD ([cómo](docs/05-REFERENCE.md#dxf-files-without-a-cad))
 - **Atributos de Bloques** (v0.2.0+): Leer y escribir valores de atributos de bloques
 - **Creación de Bloques**: Crea bloques a partir de entidades o selección del usuario
 - **Ejecución de comandos simples**: "Dibuja un círculo rojo en 50,50 con radio 25" - no se necesita sintaxis compleja
@@ -188,7 +190,7 @@ El panel ofrece una vista en tiempo real del estado del CAD. Puedes actualizar m
 
 ### "No conectado"
 
-- El servidor se conecta automáticamente en el primer uso
+- El servidor se conecta en el primer uso al CAD que esté abierto
 - Si falla, reinicia la aplicación CAD e inténtalo de nuevo
 - Usa `manage_session` con `{"action": "connect"}` para restablecer la conexión
 - Revisa los registros para identificar problemas de conexión

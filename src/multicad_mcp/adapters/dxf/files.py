@@ -1,13 +1,16 @@
 """Files, saved view and output of the DXF adapter."""
 
 import logging
+import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import ezdxf
 from ezdxf import zoom
+from ezdxf.document import Drawing
 
 from multicad_mcp.adapters.dxf.base import DxfBase, DxfDocument, unavailable
+from multicad_mcp.adapters.dxf.dwg import convert
 from multicad_mcp.adapters.dxf.layouts import active_layout
 from multicad_mcp.adapters.dxf.plot import write_pdf, write_sheet, write_svg
 from multicad_mcp.adapters.dxf.web_plan import build_plan
@@ -23,6 +26,11 @@ class DxfFileMixin(DxfBase, FileMixin):
 
     document: DxfDocument
     _documents: List[DxfDocument]
+
+    @property
+    def warning(self) -> str:
+        """What the active drawing lost when it was converted from or to DWG."""
+        return self.document.warning
 
     def _new_document(self) -> DxfDocument:
         names = {document.Name for document in self._documents}
@@ -42,26 +50,34 @@ class DxfFileMixin(DxfBase, FileMixin):
         self._activate(self._new_document())
         return True
 
-    def open_drawing(self, filepath: str) -> bool:
-        """Open a DXF file, or go to it if it is already open.
-
-        Raises:
-            CADOperationError: If it is not a DXF file that can be read.
-        """
-        path = Path(filepath).expanduser().resolve()
-        if path.suffix.lower() != ".dxf":
-            raise CADOperationError(
-                "open", "only DXF files can be opened without a CAD application"
-            )
-        for document in self._documents:
-            if document.file == path:
-                self._activate(document)
-                return True
+    @staticmethod
+    def _read(path: Path) -> Drawing:
         try:
-            drawing = ezdxf.readfile(path)
+            return ezdxf.readfile(path)
         except (OSError, ezdxf.DXFError, UnicodeDecodeError) as e:
             raise CADOperationError("open", f"{path} cannot be read: {e}") from e
-        document = DxfDocument(drawing, path.name, path)
+
+    def open_drawing(self, filepath: str) -> bool:
+        """Open a DXF or DWG file, or go to it if it is already open.
+
+        A DWG is converted, and what is saved later is always another file.
+
+        Raises:
+            CADOperationError: If the file cannot be read.
+        """
+        path = Path(filepath).expanduser().resolve()
+        for document in self._documents:
+            if path == (document.file or document.original):
+                self._activate(document)
+                return True
+        if path.suffix.lower() == ".dwg":
+            with tempfile.TemporaryDirectory() as folder:
+                converted = Path(folder) / "drawing.dxf"
+                warning = convert(path, converted, "open")
+                document = DxfDocument(self._read(converted), path.name)
+            document.original, document.warning = path, warning
+        else:
+            document = DxfDocument(self._read(path), path.name, path)
         self._documents.append(document)
         self._activate(document)
         return True
@@ -74,13 +90,13 @@ class DxfFileMixin(DxfBase, FileMixin):
         paper: str = "",
         overwrite: bool = False,
     ) -> Optional[str]:
-        """Save the drawing as DXF or PDF, in the same folder as with a CAD.
+        """Save the drawing as DXF, DWG or PDF, in the same folder as with a CAD.
 
         Raises:
             CADOperationError: If the format is not available or cannot be written.
         """
-        if format.lower() == "dwg":
-            raise unavailable("save as DWG", "Save it as DXF, which any CAD can open")
+        if self.document.original and not (self.document.file or filepath or filename):
+            format = format or "dwg"  # As it was opened
         return super().save_drawing(filepath, filename, format, paper, overwrite)
 
     def _plot_pdf(self, document: Any, target: Path, paper: str) -> None:

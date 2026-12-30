@@ -75,15 +75,7 @@ class ConnectionMixin:
         try:
             logger.info(f"Connecting to {self.cad_type}...")
 
-            # Initialize COM for this thread
-            # CoInitialize() may raise if already initialized, which is fine
-            try:
-                pythoncom.CoInitialize()
-            except Exception as e:
-                logger.debug(
-                    f"CoInitialize: {e} (may already be initialized for thread)"
-                )
-            retry_while_busy()
+            self._start_com()
 
             self.application = self._running_instance(busy_before)
             if self.application is None:
@@ -157,6 +149,28 @@ class ConnectionMixin:
                 raise CADBusyError(f"connect to {self.cad_type}") from e
             logger.error(f"Failed to connect to {self.cad_type}: {e}")
             raise CADConnectionError(self.cad_type, str(e))
+
+    @staticmethod
+    def _start_com() -> None:
+        """Initialize COM for this thread."""
+        # CoInitialize() may raise if already initialized, which is fine
+        try:
+            pythoncom.CoInitialize()
+        except Exception as e:
+            logger.debug(f"CoInitialize: {e} (may already be initialized for thread)")
+        retry_while_busy()
+
+    def is_running(self) -> bool:
+        """Return whether the CAD is open, without connecting to it.
+
+        Raises:
+            CADBusyError: If it is open but stays busy.
+        """
+        self._start_com()
+        try:
+            return self._running_instance(busy_timeouts()) is not None
+        except Exception as e:
+            raise CADBusyError(f"connect to {self.cad_type}") from e
 
     def _running_instance(self, busy_before: int) -> Any:
         """Return the CAD that is already open, or None."""

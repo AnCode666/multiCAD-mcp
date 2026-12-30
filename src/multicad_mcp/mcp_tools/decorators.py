@@ -132,7 +132,7 @@ def cad_tool(
                     return answer
             try:
                 with cad_call():
-                    adapter = get_adapter(None)
+                    adapter = get_adapter()
                     adapter.check_document_change()
                     set_current_adapter(adapter)
                     return func(*args, **kwargs)
