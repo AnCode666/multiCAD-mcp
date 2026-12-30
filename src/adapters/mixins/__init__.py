@@ -72,11 +72,6 @@ class CADAdapterProtocol(Protocol):
         """Convert list of COM objects to VARIANT array."""
         ...
 
-    # Selection set methods
-    def _delete_selection_set(self, document: Any, name: str) -> None:
-        """Delete a selection set by name."""
-        ...
-
     # View methods
     def refresh_view(self) -> bool:
         """Refresh the CAD view."""

@@ -59,7 +59,7 @@ def layer_pattern(name: str) -> str:
     return re.sub(r"([#@.*?~\[\],`-])", r"`\1", name)
 
 
-def select_in_model(selection: Any, code: int, pattern: str) -> None:
+def select_in_model(selection: Any, code: int, pattern: str | int) -> None:
     """Add to a selection set the entities of model space that match a DXF code."""
     origin = _array(pythoncom.VT_R8, [0.0, 0.0, 0.0])
     selection.Select(

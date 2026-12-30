@@ -50,10 +50,7 @@ AC_BY_LAYER = 256  # Color ByLayer (for entities only)
 
 # ========== Selection Set Names ==========
 
-SS_COLOR_SELECT = "_color_select_ss"
-SS_LAYER_SELECT = "_layer_select_ss"
-SS_TYPE_SELECT = "_type_select_ss"
-SS_SELECTION_GET = "_selection_get"
+SS_SELECT = "_select_ss"
 SS_TEXT_SEARCH = "_text_search_ss"
 SS_AREA = "_area_ss"
 SS_INSPECTION = "_inspection_ss"
@@ -70,7 +67,6 @@ AUTOCAD_WINDOW_CLASSES = [
 
 # ========== Selection Set Modes ==========
 
-SELECTION_SET_IMPLIED = 3  # acSelectionSetImplied
 SELECTION_SET_ALL = 5  # acSelectionSetAll
 
 # ========== DXF Filter Codes ==========

@@ -9,6 +9,7 @@ from ezdxf.math import Matrix44, Vec3
 
 from adapters.dxf.base import DxfBase, object_name
 from adapters.mixins.entity_mixin import EntityMixin
+from adapters.mixins.inspection_mixin import dxf_types
 from core import CADInterface, CADOperationError, Coordinate, LineWeight
 
 logger = logging.getLogger(__name__)
@@ -313,34 +314,23 @@ class DxfEntityMixin(DxfBase, EntityMixin):
         return self._select(e for e in self._model if e.dxf.layer.lower() == name)
 
     def select_by_type(self, entity_type: str) -> List[str]:
-        """Select the entities of model space whose type contains a text."""
-        name = entity_type.strip().lower()
-        return self._select(
-            e
-            for e in self._model
-            if name == e.dxftype().lower() or name in object_name(e).lower()
-        )
-
-    def get_selected_entities(self) -> List[str]:
-        """Return the handles of the selection."""
-        return [h for h in self._selected if h in self._dxf.entitydb]
+        """Select the entities of model space of some types, separated by commas."""
+        kinds = dxf_types(entity_type)
+        return self._select(e for e in self._model if e.dxftype() in kinds)
 
     def get_selected_entity_handles(self) -> List[str]:
         """Return the handles of the selection."""
-        return self.get_selected_entities()
+        return [h for h in self._selected if h in self._dxf.entitydb]
 
     def has_selection(self) -> bool:
         """Return whether something is selected."""
-        return bool(self.get_selected_entities())
-
-    def clear_selection(self) -> bool:
-        """Forget the selection."""
-        self._selected = []
-        return True
+        return bool(self.get_selected_entity_handles())
 
     def get_selection_info(self) -> Dict[str, Any]:
         """Return the ``count``, ``handles``, ``types`` and ``layers`` of the selection."""
-        entities = [self._entity(handle) for handle in self.get_selected_entities()]
+        entities = [
+            self._entity(handle) for handle in self.get_selected_entity_handles()
+        ]
         return {
             "count": len(entities),
             "handles": [entity.dxf.handle for entity in entities],

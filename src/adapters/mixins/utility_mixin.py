@@ -305,13 +305,6 @@ class UtilityMixin:
             time.sleep(interval)
         return False
 
-    def _delete_selection_set(self, document: Any, name: str) -> None:
-        """Delete selection set if it exists (helper to reduce repetition)."""
-        try:
-            document.SelectionSets.Item(name).Delete()
-        except Exception:
-            pass
-
     def _to_variant_array(self, point: Point):
         """Convert 3D point to COM variant array."""
         return win32com.client.VARIANT(

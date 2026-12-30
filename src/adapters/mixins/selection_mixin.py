@@ -7,15 +7,15 @@ Handles entity selection operations.
 import logging
 from typing import List, Callable, Any, TYPE_CHECKING
 
-from mcp_tools.constants import (
-    SS_COLOR_SELECT,
-    SS_LAYER_SELECT,
-    SS_TYPE_SELECT,
-    SS_SELECTION_GET,
-    SELECTION_SET_IMPLIED,
-)
+from adapters.com_reader import iter_entities
+from adapters.mixins.entity_data_mixin import layer_pattern, select_in_model
+from adapters.mixins.inspection_mixin import can_select_all, dxf_type, dxf_types
+from adapters.mixins.utility_mixin import SelectionSetManager
+from mcp_tools.constants import SS_SELECT, color_index
 
 logger = logging.getLogger(__name__)
+
+_DXF_TYPE, _DXF_LAYER, _DXF_COLOR = 0, 8, 62
 
 
 class SelectionMixin:
@@ -25,206 +25,56 @@ class SelectionMixin:
         # Tell type checker this mixin is used with CADAdapterProtocol
         def _validate_connection(self) -> None: ...
         def _get_document(self, operation: str = "operation") -> Any: ...
-        def _get_application(self, operation: str = "operation") -> Any: ...
-        def _delete_selection_set(self, document: Any, name: str) -> None: ...
-        def _get_color_index(self, color_name: str) -> int: ...
 
-    def _select_entities_generic(
-        self,
-        filter_func: Callable[[Any], bool],
-        selection_set_name: str,
-        description: str,
+    def _find_in_model(
+        self, code: int, pattern: str | int, matches: Callable[[Any], bool]
     ) -> List[str]:
-        """Generic entity selection helper.
+        """Return the handles of the entities of model space that match a DXF code.
 
         Args:
-            filter_func: Function that takes an entity and returns True if it matches criteria
-            selection_set_name: Name for the selection set
-            description: Description for logging
-
-        Returns:
-            List of entity handles that match criteria
+            code: DXF code of the filter.
+            pattern: Value of the filter.
+            matches: The same condition, for the drawings that filters see in part.
         """
-        try:
-            self._validate_connection()
-            document = self._get_document("select")
-            app = self._get_application("select")
-
-            selected_handles = []
-            entities_to_select = []
-
-            # Iterate through all entities in ModelSpace
-            for entity in document.ModelSpace:
-                try:
-                    if filter_func(entity):
-                        handle = str(entity.Handle)
-                        selected_handles.append(handle)
-                        entities_to_select.append(entity)
-                        logger.debug(f"Found {description}: {handle}")
-                except Exception as e:
-                    logger.debug(f"Error processing entity: {e}")
-                    continue
-
-            # Create visible selection using SelectionSet
-            if entities_to_select:
-                try:
-                    # Clear current selection
-                    app.ActiveDocument.Select(-1)
-                    self._delete_selection_set(document, selection_set_name)
-
-                    ss = document.SelectionSets.Add(selection_set_name)
-                    for entity in entities_to_select:
-                        try:
-                            ss.Select(SELECTION_SET_IMPLIED, None, entity)
-                            logger.debug(
-                                f"Added entity {entity.Handle} to selection set"
-                            )
-                        except Exception as e:
-                            logger.warning(
-                                f"Failed to add entity to selection set: {e}"
-                            )
-                except Exception as e:
-                    logger.warning(f"Failed to create selection set: {e}")
-
-            logger.info(f"Selected {len(selected_handles)} {description}")
-            return selected_handles
-
-        except Exception as e:
-            logger.error(f"Failed to select {description}: {e}")
-            return []
+        document = self._get_document("select")
+        with SelectionSetManager(document, SS_SELECT) as selection:
+            if can_select_all(document, selection):
+                select_in_model(selection, code, pattern)
+                found = iter_entities(selection, {}, batch_size=1)
+            else:  # Slower
+                found = filter(matches, iter_entities(document.ModelSpace, {}))
+            return [str(entity.Handle) for entity in found]
 
     def select_by_color(self, color: str | int) -> List[str]:
-        """Select all entities matching the given color and return their handles.
+        """Return the handles of the entities of model space with a color.
 
         Args:
-            color: Color name (e.g. ``"red"``) or ACI index (1–255).
-
-        Returns:
-            List of entity handle strings for matching entities.
+            color: Color name (e.g. ``"red"``) or ACI index (0-256).
         """
-        if isinstance(color, str):
-            color = self._get_color_index(color)
-
-        def color_filter(entity: Any) -> bool:
-            return hasattr(entity, "Color") and entity.Color == color
-
-        return self._select_entities_generic(
-            color_filter, SS_COLOR_SELECT, f"entities with color {color}"
-        )
+        index = color_index(color)
+        return self._find_in_model(_DXF_COLOR, index, lambda e: e.Color == index)
 
     def select_by_layer(self, layer_name: str) -> List[str]:
-        """Select all entities residing on the specified layer and return their handles.
+        """Return the handles of the entities of model space on a layer.
 
         Args:
-            layer_name: Exact layer name (case-insensitive comparison is used).
-
-        Returns:
-            List of entity handle strings for entities on the given layer.
+            layer_name: Layer name, in upper or lower case.
         """
-        target_layer = layer_name.strip()
-
-        def layer_filter(entity: Any) -> bool:
-            try:
-                # Get layer name - try multiple approaches
-                entity_layer = None
-                try:
-                    entity_layer = str(entity.Layer).strip()
-                except Exception:
-                    try:
-                        entity_layer = str(
-                            entity.Properties.Item("Layer").Value
-                        ).strip()
-                    except Exception:
-                        return False
-
-                # Normalize and case-insensitive comparison
-                return entity_layer.lower() == target_layer.lower()
-            except Exception:
-                return False
-
-        return self._select_entities_generic(
-            layer_filter, SS_LAYER_SELECT, f"entities on layer '{layer_name}'"
+        name = layer_name.strip()
+        return self._find_in_model(
+            _DXF_LAYER, layer_pattern(name), lambda e: e.Layer.lower() == name.lower()
         )
 
     def select_by_type(self, entity_type: str) -> List[str]:
-        """Select all entities of a given type and return their handles.
-
-        Accepts user-friendly names (``"line"``, ``"circle"``, ``"arc"``,
-        ``"polyline"``, ``"text"``, ``"point"``) or raw AutoCAD ObjectName strings.
+        """Return the handles of the entities of model space of some types.
 
         Args:
-            entity_type: Entity type name (user-friendly or AutoCAD ObjectName).
-
-        Returns:
-            List of entity handle strings for matching entities.
+            entity_type: Types separated by commas, see ``dxf_types``.
         """
-        # Map user-friendly types to AutoCAD object names
-        type_map = {
-            "line": "AcDbLine",
-            "circle": "AcDbCircle",
-            "arc": "AcDbArc",
-            "polyline": "AcDb2dPolyline",
-            "text": "AcDbText",
-            "point": "AcDbPoint",
-            "table": "AcDbTable",
-        }
-
-        object_name = type_map.get(entity_type.lower(), entity_type)
-        logger.debug(f"Searching for entities of type: {object_name}")
-
-        def type_filter(entity: Any) -> bool:
-            try:
-                current_object_name = entity.ObjectName
-                return (
-                    current_object_name == object_name
-                    or entity_type.lower() in current_object_name.lower()
-                )
-            except Exception:
-                return False
-
-        return self._select_entities_generic(
-            type_filter, SS_TYPE_SELECT, f"entities of type '{entity_type}'"
+        kinds = dxf_types(entity_type)
+        return self._find_in_model(
+            _DXF_TYPE, ",".join(kinds), lambda e: dxf_type(e.ObjectName) in kinds
         )
-
-    def get_selected_entities(self) -> List[str]:
-        """Return handles of all currently selected entities via a temporary SelectionSet.
-
-        Returns:
-            List of entity handle strings. Empty list if nothing is selected or on error.
-        """
-        try:
-            self._validate_connection()
-            app = self._get_application("get_selected_entities")
-            selected = app.ActiveDocument.SelectionSets.Add(SS_SELECTION_GET)
-
-            handles = []
-            try:
-                for entity in selected:
-                    handles.append(str(entity.Handle))
-            finally:
-                selected.Delete()
-
-            logger.debug(f"Got {len(handles)} selected entities")
-            return handles
-        except Exception as e:
-            logger.error(f"Failed to get selected entities: {e}")
-            return []
-
-    def clear_selection(self) -> bool:
-        """Deselect all currently selected entities in the active document.
-
-        Returns:
-            True if cleared successfully, False otherwise.
-        """
-        try:
-            self._validate_connection()
-            app = self._get_application("clear_selection")
-            app.ActiveDocument.Select(-1)  # Select nothing
-            logger.debug("Selection cleared")
-            return True
-        except Exception as e:
-            logger.error(f"Failed to clear selection: {e}")
-            return False
 
     def has_selection(self) -> bool:
         """Check if any entities are currently selected.

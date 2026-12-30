@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Close**: `close` is an error if there are unsaved changes, instead of discarding them. Use `close|true` or `close|false`.
 - **Active drawing**: every tool works on the drawing that is active in the CAD, also if the user changed it by hand.
 - **Colors and layers**: an unknown color is an error, instead of white, and a missing layer is created, instead of using layer 0.
+- **Select** uses the filters of the CAD, so it is several times faster in large drawings. `select|type|line` finds only lines, not polylines or construction lines, and a failed search is an error instead of an empty result.
 - **Copy and paste** do not use the clipboard. `paste` returns the new handles.
 
 ### Added

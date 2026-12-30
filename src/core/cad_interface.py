@@ -1422,30 +1422,11 @@ class CADInterface(ABC):
         Select all entities of a specific type.
 
         Args:
-            entity_type: Entity type (line, circle, etc.)
+            entity_type: Types separated by commas: DXF names (LWPOLYLINE), CAD names
+                (AcDbPolyline) or common names (polyline)
 
         Returns:
             List[str]: List of entity handles
-        """
-        pass
-
-    @abstractmethod
-    def get_selected_entities(self) -> List[str]:
-        """
-        Get list of currently selected entities.
-
-        Returns:
-            List[str]: List of entity handles
-        """
-        pass
-
-    @abstractmethod
-    def clear_selection(self) -> bool:
-        """
-        Clear current selection.
-
-        Returns:
-            bool: True if successful
         """
         pass
 

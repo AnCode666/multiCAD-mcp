@@ -64,7 +64,35 @@ CAD_OBJECT_NAMES = {
     "3DSOLID": ("AcDb3dSolid",),
     "3DFACE": ("AcDbFace",),
 }
+_KINDS = {name: kind for kind, names in CAD_OBJECT_NAMES.items() for name in names}
+_TYPE_NAMES = {
+    "polyline": ["LWPOLYLINE", "POLYLINE"],
+    "text": ["TEXT", "MTEXT"],
+    "leader": ["LEADER", "MULTILEADER"],
+    "mleader": ["MULTILEADER"],
+    "block": ["INSERT"],
+    "table": ["ACAD_TABLE"],
+    **{name.lower(): [kind] for name, kind in _KINDS.items()},
+}
 _OUTLINES = "LWPOLYLINE,POLYLINE,CIRCLE"
+
+
+def dxf_type(object_name: str) -> str:
+    """Return the DXF name of a CAD object, such as LINE for AcDbLine."""
+    return _KINDS.get(object_name, object_name.removeprefix("AcDb").upper())
+
+
+def dxf_types(names: str) -> List[str]:
+    """Return the DXF names of some types, separated by commas.
+
+    Args:
+        names: DXF names, CAD names (``AcDbLine``) or common names (``block``).
+    """
+    return [
+        kind
+        for name in filter(None, map(str.strip, names.split(",")))
+        for kind in _TYPE_NAMES.get(name.lower(), [name.upper().removeprefix("ACDB")])
+    ]
 
 
 def _is_near(x: float, y: float, vertices: Sequence[Vertex]) -> bool:
@@ -96,7 +124,7 @@ def _contains(entity: Any, x: float, y: float) -> bool:
     return in_outline(x, y, vertices, bulges)
 
 
-def _can_select_all(document: Any, selection: Any) -> bool:
+def can_select_all(document: Any, selection: Any) -> bool:
     """Return whether filters see every entity. BricsCAD skips the locked layers."""
     select_in_model(selection, _DXF_TYPE, "*")
     complete = selection.Count == document.ModelSpace.Count
@@ -119,12 +147,11 @@ def _count_by_filter(document: Any, selection: Any) -> Tuple[Dict, Dict]:
 
 
 def _count_one_by_one(document: Any) -> Tuple[Dict, Dict]:
-    kinds = {name: kind for kind, names in CAD_OBJECT_NAMES.items() for name in names}
     types: Dict[str, int] = dict.fromkeys(CAD_OBJECT_NAMES, 0)
     layers = {layer.Name: 0 for layer in document.Layers}
     for entity in iter_entities(document.ModelSpace, {}):
         layers[entity.Layer] = layers.get(entity.Layer, 0) + 1
-        kind = kinds.get(entity.ObjectName)
+        kind = _KINDS.get(entity.ObjectName)
         if kind:
             types[kind] += 1
     return types, layers
@@ -154,7 +181,7 @@ class InspectionMixin:
         with SelectionSetManager(document, SS_INSPECTION) as selection:
             types, layers = (
                 _count_by_filter(document, selection)
-                if _can_select_all(document, selection)
+                if can_select_all(document, selection)
                 else _count_one_by_one(document)  # Slower
             )
         types["OTHER"] = total - sum(types.values())
@@ -186,7 +213,7 @@ class InspectionMixin:
         busy_before = busy_timeouts()
         found = []
         with SelectionSetManager(document, SS_INSPECTION) as selection:
-            if _can_select_all(document, selection):
+            if can_select_all(document, selection):
                 select_in_model(selection, _DXF_TYPE, _OUTLINES)
                 entities = iter_entities(selection, {}, batch_size=1)
             else:  # Slower

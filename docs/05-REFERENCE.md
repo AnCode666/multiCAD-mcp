@@ -449,3 +449,5 @@ save|plan.pdf|pdf|A1
 
 ### Entity Types (for select|type|...)
 `LINE`, `CIRCLE`, `ARC`, `LWPOLYLINE`, `POLYLINE`, `TEXT`, `MTEXT`, `INSERT`, `DIMENSION`, `SPLINE`, `POINT`, `HATCH`
+
+Several types can be given at once: `select|type|CIRCLE,ARC`. `polyline` finds both kinds of polyline, `text` finds TEXT and MTEXT, `leader` finds both kinds of leader, and `block` finds INSERT. Use the CAD name for only one of them, such as `AcDbText`.
