@@ -46,7 +46,7 @@ Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 | Option | Effect |
 |--------|--------|
 | `--transport auto\|stdio\|http` | `auto` (default) uses HTTP in an interactive terminal and stdio otherwise |
-| `--host`, `--port` | Address for the dashboard and HTTP mode (default: `src/config.json`) |
+| `--host`, `--port` | Address for the dashboard and HTTP mode (default: `%USERPROFILE%\.multicad-mcp\config.json`) |
 | `--no-dashboard` | Do not start the web dashboard in stdio mode |
 | `--cad auto\|dxf` | `auto` (default) uses the CAD application. `dxf` works on [DXF files without any](05-REFERENCE.md#dxf-files-without-a-cad) |
 
@@ -74,31 +74,22 @@ Add to `%APPDATA%\Claude\claude_desktop_config.json`:
 ```
 multiCAD-mcp/
 ├── src/
-│   ├── server.py              # FastMCP entry point
-│   ├── __version__.py         # Version (0.2.0)
-│   ├── config.json            # Runtime configuration
-│   ├── core/                  # Abstract interfaces
-│   │   ├── cad_interface.py   # CADInterface ABC
-│   │   ├── config.py          # ConfigManager singleton
-│   │   ├── exceptions.py      # Exception hierarchy
-│   │   └── models.py          # Data models and schemas
-│   ├── adapters/              # CAD implementations
-│   │   ├── autocad_adapter.py # Composite class (102 lines)
-│   │   ├── ezdxf_adapter.py   # DXF files without a CAD
-│   │   ├── dxf/               # Its parts
-│   │   ├── adapter_manager.py # AdapterRegistry
-│   │   └── mixins/            # 11 mixin modules
-│   ├── mcp_tools/             # Server infrastructure
-│   │   ├── constants.py       # COLOR_MAP, etc.
-│   │   ├── helpers.py         # Utilities
-│   │   ├── decorators.py      # @cad_tool
-│   │   ├── shorthand.py       # Command parsing logic
-│   │   ├── validator.py       # Spec validation and correction
-│   │   └── tools/             # 9 unified tools
-│   └── web/                   # Web dashboard API and static files
-├── tests/                     # 181 pytest tests
-├── docs/                      # Documentation
-└── logs/                      # Auto-generated logs
+│   ├── server.py              # Starts the server from the repository
+│   └── multicad_mcp/          # The package
+│       ├── server.py          # FastMCP entry point
+│       ├── __version__.py     # Version, also of the package
+│       ├── core/              # CADInterface, settings, exceptions, models
+│       ├── adapters/          # CAD implementations
+│       │   ├── autocad_adapter.py # The CAD applications, through COM
+│       │   ├── mixins/            # Its parts
+│       │   ├── ezdxf_adapter.py   # DXF files without a CAD
+│       │   ├── dxf/               # Its parts
+│       │   └── adapter_manager.py # Which one is in use
+│       ├── mcp_tools/         # Shorthand, confirmation and shared code of the tools
+│       │   └── tools/         # The 9 tools
+│       └── web/               # Web dashboard API and static files
+├── tests/                     # pytest tests
+└── docs/                      # Documentation
 ```
 
 ## Key Commands

@@ -2,7 +2,7 @@
 
 Low-level entity property access and deletion by handle.
 
-::: adapters.mixins.entity_mixin.EntityMixin
+::: multicad_mcp.adapters.mixins.entity_mixin.EntityMixin
     options:
       show_source: false
       members_order: source

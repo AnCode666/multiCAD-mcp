@@ -8,8 +8,8 @@ import pytest
 import pythoncom
 from fastmcp import Client, FastMCP
 
-from adapters import AutoCADAdapter
-from mcp_tools.tools.blocks import register_block_tools
+from multicad_mcp.adapters import AutoCADAdapter
+from multicad_mcp.mcp_tools.tools.blocks import register_block_tools
 
 
 class FakeBlock:
@@ -56,7 +56,10 @@ def cad(tmp_path):
         adapter._get_document = MagicMock(return_value=document)
 
         async def call(operation):
-            with patch("adapters.adapter_manager.get_adapter", return_value=adapter):
+            with patch(
+                "multicad_mcp.adapters.adapter_manager.get_adapter",
+                return_value=adapter,
+            ):
                 async with Client(mcp) as client:
                     result = await client.call_tool(
                         "manage_blocks", {"operations": operation}

@@ -212,19 +212,19 @@ MultiCADError
 
 ### 1. Adding a New Drawing Operation
 
-1.  **Define in `CADInterface`**: Add the abstract method to `src/core/cad_interface.py`.
-2.  **Implement in Mixin**: Add the implementation to the relevant mixin in `src/adapters/mixins/`.
-3.  **Add MCP Tool**: Register the tool in `src/mcp_tools/tools/` using the `@cad_tool` decorator.
+1.  **Define in `CADInterface`**: Add the abstract method to `src/multicad_mcp/core/cad_interface.py`.
+2.  **Implement in Mixin**: Add the implementation to the relevant mixin in `src/multicad_mcp/adapters/mixins/`.
+3.  **Add MCP Tool**: Register the tool in `src/multicad_mcp/mcp_tools/tools/` using the `@cad_tool` decorator.
 4.  **Add Test**: Ensure the new operation is covered in `tests/`.
 
 ### 2. Adding a New CAD Application
 
-If it's **COM-compatible** (same API as AutoCAD), just add its `prog_id` to `src/config.json`. The universal adapter handles it automatically.
+If it's **COM-compatible** (same API as AutoCAD), just add its `prog_id` to `%USERPROFILE%\.multicad-mcp\config.json`. The universal adapter handles it automatically.
 
 ### 3. Adding a New Tool Category
 
-1.  **Create Module**: Add a new file in `src/mcp_tools/tools/`.
-2.  **Register in Server**: Call the registration function in `src/server.py`.
+1.  **Create Module**: Add a new file in `src/multicad_mcp/mcp_tools/tools/`.
+2.  **Register in Server**: Call the registration function in `src/multicad_mcp/server.py`.
 
 ---
 
@@ -273,12 +273,7 @@ with com_session():
 
 ## Configuration
 
-Cascading search order:
-1. Current directory
-2. `src/core/`
-3. `src/`
-4. Project root
-5. Hardcoded defaults
+The defaults are in `src/multicad_mcp/core/config.py`. `%USERPROFILE%\.multicad-mcp\config.json` changes some of them, and needs only those. The logs are in the same folder. `MULTICAD_DIR` uses another folder.
 
 Type-safe via dataclasses:
 

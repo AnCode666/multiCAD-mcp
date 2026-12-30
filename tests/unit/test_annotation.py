@@ -7,9 +7,14 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from adapters import AutoCADAdapter
-from adapters.outline_geometry import flatten, in_outline, label_point, outer_sides
-from mcp_tools.tools.entities import register_entity_tools
+from multicad_mcp.adapters import AutoCADAdapter
+from multicad_mcp.adapters.outline_geometry import (
+    flatten,
+    in_outline,
+    label_point,
+    outer_sides,
+)
+from multicad_mcp.mcp_tools.tools.entities import register_entity_tools
 
 SQUARE = [(0, 0), (10, 0), (10, 10), (0, 10)]
 L_SHAPE = [(0, 0), (10, 0), (10, 2), (2, 2), (2, 10), (0, 10)]
@@ -95,7 +100,10 @@ def cad():
             e.Handle: e for e in entities
         }.__getitem__
         with (
-            patch("adapters.adapter_manager.get_adapter", return_value=adapter),
+            patch(
+                "multicad_mcp.adapters.adapter_manager.get_adapter",
+                return_value=adapter,
+            ),
             patch("win32com.client.VARIANT", lambda _kind, values: tuple(values)),
         ):
             return json.loads(tool(operation))["results"][0]

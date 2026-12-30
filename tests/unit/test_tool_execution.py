@@ -9,11 +9,11 @@ from unittest.mock import MagicMock, patch
 import pytest
 from fastmcp import Client
 
-from adapters import AutoCADAdapter
-from core import get_config
-from server import mcp
+from multicad_mcp.adapters import AutoCADAdapter
+from multicad_mcp.core import get_config
+from multicad_mcp.server import mcp
 
-GET_ADAPTER = "adapters.adapter_manager.get_adapter"
+GET_ADAPTER = "multicad_mcp.adapters.adapter_manager.get_adapter"
 
 
 @pytest.fixture

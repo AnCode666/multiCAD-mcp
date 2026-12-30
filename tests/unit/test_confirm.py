@@ -8,8 +8,8 @@ import pytest
 from fastmcp import Client
 from fastmcp.client.elicitation import ElicitResult
 
-from adapters import adapter_manager
-from server import mcp
+from multicad_mcp.adapters import adapter_manager
+from multicad_mcp.server import mcp
 
 CLOSE = "close|false"
 MODES = pytest.mark.parametrize("mode", ["legacy", "2026-07-28"])

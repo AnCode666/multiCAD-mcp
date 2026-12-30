@@ -7,7 +7,7 @@ sys.path.append(os.path.join(project_root, "src"))
 
 logging.basicConfig(level=logging.INFO)
 
-from adapters.adapter_manager import get_adapter
+from multicad_mcp.adapters.adapter_manager import get_adapter
 
 
 def inspect_entity(handle):

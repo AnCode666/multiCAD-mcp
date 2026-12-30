@@ -8,9 +8,9 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from adapters import AutoCADAdapter
-from adapters.ezdxf_adapter import EzdxfAdapter
-from adapters.sheets import (
+from multicad_mcp.adapters import AutoCADAdapter
+from multicad_mcp.adapters.ezdxf_adapter import EzdxfAdapter
+from multicad_mcp.adapters.sheets import (
     Rect,
     Sheet,
     fitting_scale,
@@ -20,9 +20,9 @@ from adapters.sheets import (
     title_block,
     viewport_room,
 )
-from core import CADOperationError
-from mcp_tools.shorthand import parse_layout_ops_input
-from mcp_tools.tools.layouts import register_layout_tools
+from multicad_mcp.core import CADOperationError
+from multicad_mcp.mcp_tools.shorthand import parse_layout_ops_input
+from multicad_mcp.mcp_tools.tools.layouts import register_layout_tools
 
 METRES, UNITLESS = 6, 0
 
@@ -97,7 +97,9 @@ def tool():
 
 
 def run_on(tool, adapter, operations):
-    with patch("adapters.adapter_manager.get_adapter", return_value=adapter):
+    with patch(
+        "multicad_mcp.adapters.adapter_manager.get_adapter", return_value=adapter
+    ):
         return json.loads(tool(operations))["results"]
 
 

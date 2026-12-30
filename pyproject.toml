@@ -1,14 +1,15 @@
 [build-system]
-requires = ["setuptools>=65.0", "wheel"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "multiCAD-mcp"
-version = "0.2.0"
+name = "multicad-mcp"
+dynamic = ["version"]
 description = "MCP server for natural language control of multiple CAD applications (AutoCAD, ZWCAD, GstarCAD, BricsCAD) via Windows COM"
 readme = "README.md"
 requires-python = ">=3.11"
-license = {text = "Apache-2.0"}
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [
     {name = "AnCode666"},
     {name = "SVF-GFA"},
@@ -18,7 +19,6 @@ keywords = ["CAD", "AutoCAD", "ZWCAD", "MCP", "Windows", "COM"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: Apache Software License",
     "Natural Language :: English",
     "Operating System :: Microsoft :: Windows",
     "Programming Language :: Python :: 3",
@@ -61,13 +61,21 @@ Repository = "https://github.com/ancode666/multiCAD-mcp.git"
 "Bug Tracker" = "https://github.com/ancode666/multiCAD-mcp/issues"
 
 [project.scripts]
-multicad-mcp = "server:main"
+multicad-mcp = "multicad_mcp.server:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "multicad_mcp.__version__.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["multicad_mcp*"]  # Not src/server.py
 
 [tool.setuptools.package-data]
-web = ["static/*"]
+"multicad_mcp.web" = ["static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
 norecursedirs = ["manual"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
@@ -104,7 +112,6 @@ ignore-magic = true
 ignore-nested-classes = false
 ignore-private = true
 ignore-property-decorators = true
-exclude = ["src/__version__.py", "src/z_legacy"]
 verbose = 1
 quiet = false
 whitelist-regex = []

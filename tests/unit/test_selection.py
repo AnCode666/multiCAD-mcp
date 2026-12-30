@@ -5,8 +5,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from adapters import AutoCADAdapter
-from adapters.mixins.inspection_mixin import dxf_types
+from multicad_mcp.adapters import AutoCADAdapter
+from multicad_mcp.adapters.mixins.inspection_mixin import dxf_types
 
 ENTITIES = [
     SimpleNamespace(Handle="1", ObjectName="AcDbLine", Layer="Walls", Color=1),
@@ -34,7 +34,7 @@ def cad():
         assert batch_size == 1 or source is document.ModelSpace
         return iter(ENTITIES)
 
-    with patch("adapters.mixins.inspection_mixin.iter_entities", iterate):
+    with patch("multicad_mcp.adapters.mixins.inspection_mixin.iter_entities", iterate):
         yield state
 
 

@@ -8,11 +8,11 @@ from unittest.mock import MagicMock, patch
 import pytest
 from fastmcp import Client, FastMCP
 
-from adapters import AutoCADAdapter
-from core import CADOperationError
-from core.text_replace import change_text, visible_text
-from mcp_tools.shorthand import parse_entity_ops_input
-from mcp_tools.tools.entities import register_entity_tools
+from multicad_mcp.adapters import AutoCADAdapter
+from multicad_mcp.core import CADOperationError
+from multicad_mcp.core.text_replace import change_text, visible_text
+from multicad_mcp.mcp_tools.shorthand import parse_entity_ops_input
+from multicad_mcp.mcp_tools.tools.entities import register_entity_tools
 
 
 class FakeText:
@@ -243,7 +243,9 @@ def test_shorthand():
 async def call_tool(adapter, operations):
     mcp = FastMCP("test")
     register_entity_tools(mcp)
-    with patch("adapters.adapter_manager.get_adapter", return_value=adapter):
+    with patch(
+        "multicad_mcp.adapters.adapter_manager.get_adapter", return_value=adapter
+    ):
         async with Client(mcp) as client:
             response = await client.call_tool(
                 "manage_entities", {"operations": operations}

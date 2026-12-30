@@ -8,9 +8,9 @@ from unittest.mock import MagicMock, patch
 import pytest
 from fastmcp import Client, FastMCP
 
-from adapters import AutoCADAdapter
-from core import CADBusyError
-from mcp_tools.tools.entities import register_entity_tools
+from multicad_mcp.adapters import AutoCADAdapter
+from multicad_mcp.core import CADBusyError
+from multicad_mcp.mcp_tools.tools.entities import register_entity_tools
 
 OPEN_SQUARE = (0, 0, 1000, 0, 1000, 1000, 0, 1000)
 
@@ -65,13 +65,16 @@ def call():
         document.GetVariable.return_value = units
         adapter._get_document = MagicMock(return_value=document)
         with (
-            patch("adapters.adapter_manager.get_adapter", return_value=adapter),
             patch(
-                "adapters.mixins.entity_data_mixin.iter_entities",
+                "multicad_mcp.adapters.adapter_manager.get_adapter",
+                return_value=adapter,
+            ),
+            patch(
+                "multicad_mcp.adapters.mixins.entity_data_mixin.iter_entities",
                 iterate,
             ),
             patch(
-                "adapters.mixins.entity_data_mixin.EntityReader",
+                "multicad_mcp.adapters.mixins.entity_data_mixin.EntityReader",
                 lambda com_object, _ids: com_object,
             ),
         ):
@@ -202,6 +205,9 @@ def test_a_busy_cad_is_not_a_missing_entity(operation):
     adapter._get_document = MagicMock()
     adapter._get_document.return_value.HandleToObject.side_effect = RuntimeError
     counts = iter([0, 0, 1, 1])
-    with patch("adapters.mixins.entity_data_mixin.busy_timeouts", lambda: next(counts)):
+    with patch(
+        "multicad_mcp.adapters.mixins.entity_data_mixin.busy_timeouts",
+        lambda: next(counts),
+    ):
         with pytest.raises(CADBusyError):
             getattr(adapter, operation)(["A"])

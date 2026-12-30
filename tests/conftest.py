@@ -1,21 +1,19 @@
-"""
-pytest configuration for multiCAD-MCP tests.
+"""Shared set-up: the tests use neither a real CAD nor the settings of the user."""
 
-Adds src directory to sys.path to enable proper imports for testing.
-This allows tests to use absolute imports like "from core import ..."
-which work when the server is running.
-"""
-
-import sys
-from pathlib import Path
+import json
+import os
+import tempfile
 from unittest.mock import patch
 
 import pytest
 import pywintypes
 
-# Add src directory to path
-src_path = Path(__file__).parent.parent / "src"
-sys.path.insert(0, str(src_path))
+# Before anything reads the settings. The servers that a test starts get it too
+_folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+os.environ["MULTICAD_DIR"] = _folder.name
+_settings = {"output": {"directory": os.path.join(_folder.name, "output")}}
+with open(os.path.join(_folder.name, "config.json"), "w", encoding="utf-8") as _file:
+    json.dump(_settings, _file)
 
 
 @pytest.fixture(autouse=True)

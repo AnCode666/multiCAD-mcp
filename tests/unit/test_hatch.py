@@ -6,10 +6,10 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from adapters import AutoCADAdapter
-from core import CADOperationError, InvalidParameterError
-from mcp_tools.shorthand import parse_drawing_input
-from mcp_tools.tools.drawing import register_drawing_tools
+from multicad_mcp.adapters import AutoCADAdapter
+from multicad_mcp.core import CADOperationError, InvalidParameterError
+from multicad_mcp.mcp_tools.shorthand import parse_drawing_input
+from multicad_mcp.mcp_tools.tools.drawing import register_drawing_tools
 
 SQUARE = [(0, 0), (10, 0), (10, 10), (0, 10)]
 
@@ -144,7 +144,9 @@ def test_draw_entities_accepts_points_or_a_handle(entity, boundary):
     mcp = MagicMock()
     register_drawing_tools(mcp)
     tool = mcp.tool.return_value.call_args.args[0]
-    with patch("adapters.adapter_manager.get_adapter", return_value=adapter):
+    with patch(
+        "multicad_mcp.adapters.adapter_manager.get_adapter", return_value=adapter
+    ):
         result = json.loads(
             tool(entity if isinstance(entity, str) else json.dumps(entity))
         )

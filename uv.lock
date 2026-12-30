@@ -1515,7 +1515,6 @@ wheels = [
 
 [[package]]
 name = "multicad-mcp"
-version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "ezdxf" },

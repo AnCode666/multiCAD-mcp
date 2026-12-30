@@ -4,8 +4,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from adapters import AutoCADAdapter
-from core import InvalidParameterError
+from multicad_mcp.adapters import AutoCADAdapter
+from multicad_mcp.core import InvalidParameterError
 
 POINTS = [(0, 0), (10, 10), (20, 0)]
 

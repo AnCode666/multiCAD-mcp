@@ -1,0 +1,1212 @@
+2026-12-29 22:27:51,142 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-29 22:27:51,316 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-29 22:27:51,316 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-29 22:27:51,316 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-29 22:27:51,316 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-29 22:30:38,848 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-29 22:30:39,026 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-29 22:30:39,026 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-29 22:30:39,027 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-29 22:30:39,027 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-29 22:31:57,156 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-29 22:31:57,292 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-29 22:31:57,337 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-29 22:31:57,337 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-29 22:31:57,338 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-29 22:31:57,338 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-29 22:31:57,461 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-29 22:31:57,461 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-29 22:31:57,461 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-29 22:31:57,461 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-29 22:32:46,889 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-29 22:32:46,990 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-29 22:32:47,042 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-29 22:32:47,042 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-29 22:32:47,042 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-29 22:32:47,042 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-29 22:32:47,176 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-29 22:32:47,176 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-29 22:32:47,176 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-29 22:32:47,176 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 09:34:48,857 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 09:34:48,987 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 09:34:48,987 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 09:34:48,987 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 09:34:48,987 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 09:35:24,307 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 09:35:24,307 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 09:35:24,406 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 09:35:24,406 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 09:35:24,406 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 09:35:24,406 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 09:35:24,406 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 09:35:24,407 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 09:35:24,407 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 09:35:24,407 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 09:35:36,105 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 09:35:36,207 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 09:35:36,207 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 09:35:36,207 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 09:35:36,207 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 09:35:54,113 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 09:35:54,134 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 09:35:54,219 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 09:35:54,219 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 09:35:54,219 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 09:35:54,219 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 09:35:54,239 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 09:35:54,239 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 09:35:54,239 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 09:35:54,239 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 09:36:48,137 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 09:36:48,156 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 09:36:48,255 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 09:36:48,255 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 09:36:48,255 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 09:36:48,255 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 09:36:48,279 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 09:36:48,279 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 09:36:48,279 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 09:36:48,279 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 09:37:06,511 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 09:37:06,512 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 09:37:06,512 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 09:37:06,620 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 09:37:06,620 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 09:37:06,620 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 09:37:06,620 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 09:37:06,620 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 09:37:06,621 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 09:37:06,621 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 09:37:06,621 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 09:37:06,622 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 09:37:06,622 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 09:37:06,622 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 09:37:06,622 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 09:37:09,212 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 09:37:09,361 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 09:37:09,361 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 09:37:09,362 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 09:37:09,362 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 09:37:09,989 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 09:37:09,990 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 09:37:09,990 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 09:37:09,990 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 09:37:09,990 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 09:37:09,990 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 09:37:09,990 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 09:37:09,990 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 09:37:09,990 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 09:37:09,990 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 09:37:09,990 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 09:37:09,992 - mcp_tools.helpers - INFO - Working on DXF files, without any CAD application
+2026-12-30 09:37:09,992 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in HTTP mode...
+2026-12-30 09:37:09,992 - mcp_tools.helpers - INFO - Access dashboard at http://127.0.0.1:8791/
+2026-12-30 09:37:09,992 - mcp_tools.helpers - INFO - MCP endpoint at http://127.0.0.1:8791/mcp
+2026-12-30 09:37:10,621 - mcp.server.streamable_http_manager - INFO - StreamableHTTP session manager started
+2026-12-30 09:37:16,170 - web.api - INFO - Dashboard cache refreshed: dxf, drawing 'Drawing1.dxf' — Total Entities: 0, 2 layers, 0 blocks.
+2026-12-30 09:39:45,982 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 09:39:46,156 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 09:39:46,157 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 09:39:46,157 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 09:39:46,157 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 09:39:46,158 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in HTTP mode...
+2026-12-30 09:39:46,159 - mcp_tools.helpers - INFO - Access dashboard at http://127.0.0.1:8891/
+2026-12-30 09:39:46,159 - mcp_tools.helpers - INFO - MCP endpoint at http://127.0.0.1:8891/mcp
+2026-12-30 09:39:46,278 - mcp.server.streamable_http_manager - INFO - StreamableHTTP session manager started
+2026-12-30 09:39:51,192 - adapters.adapter_manager - INFO - Auto-detecting zwcad (only_if_running=True)...
+2026-12-30 09:39:51,193 - adapters.mixins.connection_mixin - INFO - Connecting to zwcad...
+2026-12-30 09:39:52,196 - adapters.adapter_manager - INFO - Auto-detecting autocad (only_if_running=True)...
+2026-12-30 09:39:52,196 - adapters.mixins.connection_mixin - INFO - Connecting to autocad...
+2026-12-30 09:39:52,210 - adapters.mixins.connection_mixin - INFO - autocad instance found (active via GetActiveObject)
+2026-12-30 09:39:52,256 - adapters.mixins.connection_mixin - INFO - Using existing active document
+2026-12-30 09:39:52,261 - adapters.mixins.connection_mixin - INFO - ✓ Successfully connected to autocad
+2026-12-30 09:39:52,262 - adapters.adapter_manager - INFO - Auto-detected: autocad is available and active
+2026-12-30 09:39:52,310 - adapters.mixins.file_mixin - INFO - Found 1 open drawings: ['Dibujo68.dwg']
+2026-12-30 09:40:02,066 - adapters.mixins.file_mixin - INFO - Created new blank drawing
+2026-12-30 09:40:06,932 - adapters.mixins.file_mixin - INFO - Found 2 open drawings: ['Dibujo68.dwg', 'Dibujo87.dwg']
+2026-12-30 09:40:07,372 - adapters.mixins.file_mixin - INFO - Found 2 open drawings: ['Dibujo68.dwg', 'Dibujo87.dwg']
+2026-12-30 09:40:07,544 - adapters.mixins.export_mixin - INFO - [PERF] Counted explicit entity types via SS in 0.171s: 8 total
+2026-12-30 09:40:07,711 - adapters.mixins.layer_mixin - INFO - [PERF] Layer counting via SelectionSets took 0.163s
+2026-12-30 09:40:07,734 - adapters.mixins.layer_mixin - INFO - Layer '0' extracted color: 7 (white)
+2026-12-30 09:40:07,784 - adapters.mixins.layer_mixin - INFO - Layer 'MUROS' extracted color: 7 (white)
+2026-12-30 09:40:07,821 - adapters.mixins.layer_mixin - INFO - Layer 'MUEBLES' extracted color: 7 (white)
+2026-12-30 09:40:07,859 - adapters.mixins.layer_mixin - INFO - Layer 'PUERTAS' extracted color: 7 (white)
+2026-12-30 09:40:07,904 - adapters.mixins.block_mixin - INFO - Found 0 blocks in drawing
+2026-12-30 09:40:07,924 - adapters.mixins.block_mixin - INFO - [PERF] Block counting via SelectionSets took 0.019s
+2026-12-30 09:40:07,943 - adapters.mixins.block_mixin - INFO - Found 0 blocks in drawing
+2026-12-30 09:40:07,944 - web.api - INFO - Dashboard cache refreshed: autocad, drawing 'Dibujo87.dwg' — Total Entities: 8, 4 layers, 0 blocks.
+2026-12-30 09:40:08,831 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 09:40:08,831 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 09:40:08,831 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 09:40:08,831 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 09:40:08,831 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 09:40:08,831 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 09:40:08,832 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 09:40:08,832 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 09:40:08,832 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 09:40:08,832 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 09:40:08,832 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 09:40:08,948 - ezdxf - INFO - relative point size is not supported
+2026-12-30 09:40:12,635 - adapters.mixins.connection_mixin - INFO - Connecting to autocad...
+2026-12-30 09:40:12,640 - adapters.mixins.connection_mixin - INFO - autocad instance found (active via GetActiveObject)
+2026-12-30 09:40:12,681 - adapters.mixins.connection_mixin - INFO - Using existing active document
+2026-12-30 09:40:12,686 - adapters.mixins.connection_mixin - INFO - ✓ Successfully connected to autocad
+2026-12-30 09:40:12,699 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 09:40:12,700 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 09:40:12,700 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 09:40:12,700 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 09:40:12,700 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 09:40:12,700 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 09:40:12,700 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 09:40:12,700 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 09:40:12,700 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 09:40:12,701 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 09:40:12,701 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 09:40:12,811 - ezdxf - INFO - relative point size is not supported
+2026-12-30 09:40:30,831 - adapters.mixins.connection_mixin - INFO - Connecting to autocad...
+2026-12-30 09:40:30,854 - adapters.mixins.connection_mixin - INFO - autocad instance found (active via GetActiveObject)
+2026-12-30 09:40:30,916 - adapters.mixins.connection_mixin - INFO - Using existing active document
+2026-12-30 09:40:30,919 - adapters.mixins.connection_mixin - INFO - ✓ Successfully connected to autocad
+2026-12-30 09:40:30,948 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 09:40:30,948 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 09:40:30,948 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 09:40:30,950 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 09:40:30,950 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 09:40:30,950 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 09:40:30,950 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 09:40:30,950 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 09:40:30,950 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 09:40:30,950 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 09:40:30,951 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 09:40:31,075 - ezdxf - INFO - relative point size is not supported
+2026-12-30 09:41:12,560 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 09:41:12,560 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 09:41:12,560 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 09:41:12,561 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 09:41:12,561 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 09:41:12,561 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 09:41:12,561 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 09:41:12,561 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 09:41:12,561 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 09:41:12,561 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 09:41:12,562 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 09:41:12,668 - ezdxf - INFO - relative point size is not supported
+2026-12-30 09:42:08,768 - adapters.mixins.file_mixin - INFO - Switched to drawing: Dibujo68.dwg
+2026-12-30 09:42:08,769 - web.api - INFO - Switched drawing to: Dibujo68.dwg
+2026-12-30 09:42:08,809 - adapters.mixins.file_mixin - INFO - Found 2 open drawings: ['Dibujo68.dwg', 'Dibujo87.dwg']
+2026-12-30 09:42:09,162 - adapters.mixins.export_mixin - INFO - [PERF] Counted explicit entity types via SS in 0.352s: 0 total
+2026-12-30 09:42:09,238 - adapters.mixins.layer_mixin - INFO - [PERF] Layer counting via SelectionSets took 0.075s
+2026-12-30 09:42:09,276 - adapters.mixins.layer_mixin - INFO - Layer '0' extracted color: 7 (white)
+2026-12-30 09:42:09,356 - adapters.mixins.block_mixin - INFO - Found 0 blocks in drawing
+2026-12-30 09:42:09,386 - adapters.mixins.block_mixin - INFO - [PERF] Block counting via SelectionSets took 0.028s
+2026-12-30 09:42:09,398 - adapters.mixins.block_mixin - INFO - Found 0 blocks in drawing
+2026-12-30 09:42:09,399 - web.api - INFO - Dashboard cache refreshed: autocad, drawing 'Dibujo68.dwg' — Total Entities: 0, 1 layers, 0 blocks.
+2026-12-30 09:42:10,447 - adapters.mixins.file_mixin - INFO - Found 2 open drawings: ['Dibujo68.dwg', 'Dibujo87.dwg']
+2026-12-30 09:42:10,604 - adapters.mixins.export_mixin - INFO - [PERF] Counted explicit entity types via SS in 0.156s: 0 total
+2026-12-30 09:42:10,662 - adapters.mixins.layer_mixin - INFO - [PERF] Layer counting via SelectionSets took 0.056s
+2026-12-30 09:42:10,697 - adapters.mixins.layer_mixin - INFO - Layer '0' extracted color: 7 (white)
+2026-12-30 09:42:10,802 - adapters.mixins.block_mixin - INFO - Found 0 blocks in drawing
+2026-12-30 09:42:10,849 - adapters.mixins.block_mixin - INFO - [PERF] Block counting via SelectionSets took 0.044s
+2026-12-30 09:42:10,889 - adapters.mixins.block_mixin - INFO - Found 0 blocks in drawing
+2026-12-30 09:42:10,891 - web.api - INFO - Dashboard cache refreshed: autocad, drawing 'Dibujo68.dwg' — Total Entities: 0, 1 layers, 0 blocks.
+2026-12-30 09:42:10,921 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 09:42:10,921 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 09:42:10,921 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 09:42:10,921 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 09:42:10,921 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 09:42:10,921 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 09:42:10,921 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 09:42:10,922 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 09:42:10,922 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 09:42:10,922 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 09:42:10,922 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 09:42:10,982 - ezdxf - INFO - relative point size is not supported
+2026-12-30 09:43:02,912 - adapters.mixins.file_mixin - INFO - Switched to drawing: Dibujo87.dwg
+2026-12-30 09:43:02,914 - web.api - INFO - Switched drawing to: Dibujo87.dwg
+2026-12-30 09:43:02,943 - adapters.mixins.file_mixin - INFO - Found 2 open drawings: ['Dibujo68.dwg', 'Dibujo87.dwg']
+2026-12-30 09:43:03,088 - adapters.mixins.export_mixin - INFO - [PERF] Counted explicit entity types via SS in 0.145s: 9 total
+2026-12-30 09:43:03,258 - adapters.mixins.layer_mixin - INFO - [PERF] Layer counting via SelectionSets took 0.168s
+2026-12-30 09:43:03,294 - adapters.mixins.layer_mixin - INFO - Layer '0' extracted color: 7 (white)
+2026-12-30 09:43:03,335 - adapters.mixins.layer_mixin - INFO - Layer 'MUROS' extracted color: 7 (white)
+2026-12-30 09:43:03,376 - adapters.mixins.layer_mixin - INFO - Layer 'MUEBLES' extracted color: 7 (white)
+2026-12-30 09:43:03,417 - adapters.mixins.layer_mixin - INFO - Layer 'PUERTAS' extracted color: 7 (white)
+2026-12-30 09:43:03,464 - adapters.mixins.block_mixin - INFO - Found 0 blocks in drawing
+2026-12-30 09:43:03,484 - adapters.mixins.block_mixin - INFO - [PERF] Block counting via SelectionSets took 0.020s
+2026-12-30 09:43:03,508 - adapters.mixins.block_mixin - INFO - Found 0 blocks in drawing
+2026-12-30 09:43:03,509 - web.api - INFO - Dashboard cache refreshed: autocad, drawing 'Dibujo87.dwg' — Total Entities: 9, 4 layers, 0 blocks.
+2026-12-30 09:43:11,076 - adapters.mixins.file_mixin - INFO - Found 2 open drawings: ['Dibujo68.dwg', 'Dibujo87.dwg']
+2026-12-30 09:43:11,322 - adapters.mixins.export_mixin - INFO - [PERF] Counted explicit entity types via SS in 0.244s: 9 total
+2026-12-30 09:43:11,449 - adapters.mixins.layer_mixin - INFO - [PERF] Layer counting via SelectionSets took 0.123s
+2026-12-30 09:43:11,474 - adapters.mixins.layer_mixin - INFO - Layer '0' extracted color: 7 (white)
+2026-12-30 09:43:11,526 - adapters.mixins.layer_mixin - INFO - Layer 'MUROS' extracted color: 7 (white)
+2026-12-30 09:43:11,559 - adapters.mixins.layer_mixin - INFO - Layer 'MUEBLES' extracted color: 7 (white)
+2026-12-30 09:43:11,595 - adapters.mixins.layer_mixin - INFO - Layer 'PUERTAS' extracted color: 7 (white)
+2026-12-30 09:43:11,643 - adapters.mixins.block_mixin - INFO - Found 0 blocks in drawing
+2026-12-30 09:43:11,666 - adapters.mixins.block_mixin - INFO - [PERF] Block counting via SelectionSets took 0.021s
+2026-12-30 09:43:11,687 - adapters.mixins.block_mixin - INFO - Found 0 blocks in drawing
+2026-12-30 09:43:11,688 - web.api - INFO - Dashboard cache refreshed: autocad, drawing 'Dibujo87.dwg' — Total Entities: 9, 4 layers, 0 blocks.
+2026-12-30 09:43:11,738 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 09:43:11,738 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 09:43:11,738 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 09:43:11,739 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 09:43:11,739 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 09:43:11,739 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 09:43:11,739 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 09:43:11,739 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 09:43:11,739 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 09:43:11,739 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 09:43:11,739 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 09:43:11,846 - ezdxf - INFO - relative point size is not supported
+2026-12-30 09:43:15,725 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 09:43:15,725 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 09:43:15,725 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 09:43:15,726 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 09:43:15,726 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 09:43:15,726 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 09:43:15,726 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 09:43:15,726 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 09:43:15,726 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 09:43:15,726 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 09:43:15,726 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 09:43:15,843 - ezdxf - INFO - relative point size is not supported
+2026-12-30 09:54:15,373 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 09:54:16,658 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 09:54:16,658 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 09:54:16,658 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 09:54:16,659 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 09:54:16,660 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in HTTP mode...
+2026-12-30 09:54:16,661 - mcp_tools.helpers - INFO - Access dashboard at http://127.0.0.1:8891/
+2026-12-30 09:54:16,661 - mcp_tools.helpers - INFO - MCP endpoint at http://127.0.0.1:8891/mcp
+2026-12-30 09:54:16,827 - mcp.server.streamable_http_manager - INFO - StreamableHTTP session manager started
+2026-12-30 09:54:30,723 - adapters.adapter_manager - INFO - Auto-detecting zwcad (only_if_running=True)...
+2026-12-30 09:54:30,724 - adapters.mixins.connection_mixin - INFO - Connecting to zwcad...
+2026-12-30 09:54:31,893 - adapters.adapter_manager - INFO - Auto-detecting autocad (only_if_running=True)...
+2026-12-30 09:54:31,893 - adapters.mixins.connection_mixin - INFO - Connecting to autocad...
+2026-12-30 09:54:31,935 - adapters.mixins.connection_mixin - INFO - autocad instance found (active via GetActiveObject)
+2026-12-30 09:54:31,994 - adapters.mixins.connection_mixin - INFO - Using existing active document
+2026-12-30 09:54:32,003 - adapters.mixins.connection_mixin - INFO - ✓ Successfully connected to autocad
+2026-12-30 09:54:32,003 - adapters.adapter_manager - INFO - Auto-detected: autocad is available and active
+2026-12-30 09:54:32,054 - adapters.mixins.file_mixin - INFO - Found 2 open drawings: ['Dibujo68.dwg', 'Dibujo87.dwg']
+2026-12-30 09:54:51,563 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 09:54:51,563 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 09:54:51,563 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 09:54:51,563 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 09:54:51,564 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 09:54:51,564 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 09:54:51,564 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 09:54:51,564 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 09:54:51,564 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 09:54:51,564 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 09:54:51,564 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 09:54:52,173 - ezdxf - INFO - relative point size is not supported
+2026-12-30 09:56:52,094 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 09:56:52,244 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 09:56:52,244 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 09:56:52,244 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 09:56:52,244 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 09:56:52,244 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in HTTP mode...
+2026-12-30 09:56:52,245 - mcp_tools.helpers - INFO - Access dashboard at http://127.0.0.1:8891/
+2026-12-30 09:56:52,245 - mcp_tools.helpers - INFO - MCP endpoint at http://127.0.0.1:8891/mcp
+2026-12-30 09:56:52,334 - mcp.server.streamable_http_manager - INFO - StreamableHTTP session manager started
+2026-12-30 09:56:54,716 - adapters.adapter_manager - INFO - Auto-detecting zwcad (only_if_running=True)...
+2026-12-30 09:56:54,716 - adapters.mixins.connection_mixin - INFO - Connecting to zwcad...
+2026-12-30 09:56:55,718 - adapters.adapter_manager - INFO - Auto-detecting autocad (only_if_running=True)...
+2026-12-30 09:56:55,718 - adapters.mixins.connection_mixin - INFO - Connecting to autocad...
+2026-12-30 09:56:55,728 - adapters.mixins.connection_mixin - INFO - autocad instance found (active via GetActiveObject)
+2026-12-30 09:56:55,754 - adapters.mixins.connection_mixin - INFO - Using existing active document
+2026-12-30 09:56:55,756 - adapters.mixins.connection_mixin - INFO - ✓ Successfully connected to autocad
+2026-12-30 09:56:55,757 - adapters.adapter_manager - INFO - Auto-detected: autocad is available and active
+2026-12-30 09:56:55,786 - adapters.mixins.file_mixin - INFO - Found 2 open drawings: ['Dibujo68.dwg', 'Dibujo87.dwg']
+2026-12-30 09:57:05,302 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 09:57:05,302 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 09:57:05,302 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 09:57:05,302 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 09:57:05,302 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 09:57:05,303 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 09:57:05,303 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 09:57:05,303 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 09:57:05,303 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 09:57:05,304 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 09:57:05,304 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 09:57:05,614 - ezdxf - INFO - relative point size is not supported
+2026-12-30 09:57:48,963 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 09:57:48,963 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 09:57:48,963 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 09:57:48,963 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 09:57:48,963 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 09:57:48,963 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 09:57:48,964 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 09:57:48,964 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 09:57:48,964 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 09:57:48,964 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 09:57:48,964 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 09:57:49,135 - ezdxf - INFO - relative point size is not supported
+2026-12-30 09:57:52,464 - adapters.mixins.file_mixin - INFO - Found 2 open drawings: ['Dibujo68.dwg', 'Dibujo87.dwg']
+2026-12-30 09:57:52,653 - adapters.mixins.export_mixin - INFO - [PERF] Counted explicit entity types via SS in 0.188s: 11 total
+2026-12-30 09:57:52,824 - adapters.mixins.layer_mixin - INFO - [PERF] Layer counting via SelectionSets took 0.165s
+2026-12-30 09:57:52,866 - adapters.mixins.layer_mixin - INFO - Layer '0' extracted color: 7 (white)
+2026-12-30 09:57:53,014 - adapters.mixins.layer_mixin - INFO - Layer 'MUROS' extracted color: 7 (white)
+2026-12-30 09:57:53,089 - adapters.mixins.layer_mixin - INFO - Layer 'MUEBLES' extracted color: 7 (white)
+2026-12-30 09:57:53,151 - adapters.mixins.layer_mixin - INFO - Layer 'PUERTAS' extracted color: 7 (white)
+2026-12-30 09:57:53,223 - adapters.mixins.layer_mixin - INFO - Layer 'PRUEBA' extracted color: 7 (white)
+2026-12-30 09:57:53,312 - adapters.mixins.block_mixin - INFO - Found 0 blocks in drawing
+2026-12-30 09:57:53,350 - adapters.mixins.block_mixin - INFO - [PERF] Block counting via SelectionSets took 0.035s
+2026-12-30 09:57:53,383 - adapters.mixins.block_mixin - INFO - Found 0 blocks in drawing
+2026-12-30 09:57:53,384 - web.api - INFO - Dashboard cache refreshed: autocad, drawing 'Dibujo87.dwg' — Total Entities: 11, 5 layers, 0 blocks.
+2026-12-30 09:57:53,434 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 09:57:53,434 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 09:57:53,435 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 09:57:53,435 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 09:57:53,435 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 09:57:53,435 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 09:57:53,435 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 09:57:53,435 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 09:57:53,435 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 09:57:53,435 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 09:57:53,436 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 09:57:53,593 - ezdxf - INFO - relative point size is not supported
+2026-12-30 09:58:05,858 - adapters.mixins.file_mixin - INFO - Found 2 open drawings: ['Dibujo68.dwg', 'Dibujo87.dwg']
+2026-12-30 09:58:06,318 - adapters.mixins.export_mixin - INFO - [PERF] Counted explicit entity types via SS in 0.459s: 12 total
+2026-12-30 09:58:06,645 - adapters.mixins.layer_mixin - INFO - [PERF] Layer counting via SelectionSets took 0.316s
+2026-12-30 09:58:06,708 - adapters.mixins.layer_mixin - INFO - Layer '0' extracted color: 7 (white)
+2026-12-30 09:58:06,833 - adapters.mixins.layer_mixin - INFO - Layer 'MUROS' extracted color: 7 (white)
+2026-12-30 09:58:06,941 - adapters.mixins.layer_mixin - INFO - Layer 'MUEBLES' extracted color: 7 (white)
+2026-12-30 09:58:07,130 - adapters.mixins.layer_mixin - INFO - Layer 'PUERTAS' extracted color: 7 (white)
+2026-12-30 09:58:07,643 - adapters.mixins.layer_mixin - INFO - Layer 'PRUEBA' extracted color: 7 (white)
+2026-12-30 09:58:08,538 - adapters.mixins.block_mixin - INFO - Found 0 blocks in drawing
+2026-12-30 09:58:08,871 - adapters.mixins.block_mixin - INFO - [PERF] Block counting via SelectionSets took 0.325s
+2026-12-30 09:58:09,039 - adapters.mixins.block_mixin - INFO - Found 0 blocks in drawing
+2026-12-30 09:58:09,041 - web.api - INFO - Dashboard cache refreshed: autocad, drawing 'Dibujo87.dwg' — Total Entities: 12, 5 layers, 0 blocks.
+2026-12-30 09:58:09,250 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 09:58:09,250 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 09:58:09,251 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 09:58:09,251 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 09:58:09,251 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 09:58:09,251 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 09:58:09,251 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 09:58:09,251 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 09:58:09,251 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 09:58:09,251 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 09:58:09,252 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 09:58:09,579 - ezdxf - INFO - relative point size is not supported
+2026-12-30 09:58:33,891 - adapters.mixins.file_mixin - INFO - Found 2 open drawings: ['Dibujo68.dwg', 'Dibujo87.dwg']
+2026-12-30 09:58:34,169 - adapters.mixins.export_mixin - INFO - [PERF] Counted explicit entity types via SS in 0.276s: 9 total
+2026-12-30 09:58:34,331 - adapters.mixins.layer_mixin - INFO - [PERF] Layer counting via SelectionSets took 0.162s
+2026-12-30 09:58:34,356 - adapters.mixins.layer_mixin - INFO - Layer '0' extracted color: 7 (white)
+2026-12-30 09:58:34,411 - adapters.mixins.layer_mixin - INFO - Layer 'MUROS' extracted color: 7 (white)
+2026-12-30 09:58:34,473 - adapters.mixins.layer_mixin - INFO - Layer 'MUEBLES' extracted color: 7 (white)
+2026-12-30 09:58:34,520 - adapters.mixins.layer_mixin - INFO - Layer 'PUERTAS' extracted color: 7 (white)
+2026-12-30 09:58:34,557 - adapters.mixins.layer_mixin - INFO - Layer 'PRUEBA' extracted color: 7 (white)
+2026-12-30 09:58:34,611 - adapters.mixins.block_mixin - INFO - Found 0 blocks in drawing
+2026-12-30 09:58:34,634 - adapters.mixins.block_mixin - INFO - [PERF] Block counting via SelectionSets took 0.022s
+2026-12-30 09:58:34,685 - adapters.mixins.block_mixin - INFO - Found 0 blocks in drawing
+2026-12-30 09:58:34,686 - web.api - INFO - Dashboard cache refreshed: autocad, drawing 'Dibujo87.dwg' — Total Entities: 9, 5 layers, 0 blocks.
+2026-12-30 09:58:34,773 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 09:58:34,774 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 09:58:34,774 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 09:58:34,774 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 09:58:34,774 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 09:58:34,774 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 09:58:34,774 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 09:58:34,775 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 09:58:34,775 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 09:58:34,775 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 09:58:34,775 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 09:58:34,937 - ezdxf - INFO - relative point size is not supported
+2026-12-30 10:01:53,812 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 10:01:53,812 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 10:01:53,812 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 10:01:53,813 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 10:01:53,813 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 10:01:53,816 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 10:01:53,817 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 10:01:53,817 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 10:01:53,817 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 10:01:53,817 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 10:01:53,817 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 10:01:54,612 - ezdxf - INFO - relative point size is not supported
+2026-12-30 10:03:19,306 - adapters.mixins.connection_mixin - INFO - Connecting to autocad...
+2026-12-30 10:03:19,309 - adapters.mixins.connection_mixin - INFO - autocad instance found (active via GetActiveObject)
+2026-12-30 10:03:19,342 - adapters.mixins.connection_mixin - INFO - Using existing active document
+2026-12-30 10:03:19,345 - adapters.mixins.connection_mixin - INFO - ✓ Successfully connected to autocad
+2026-12-30 10:03:19,363 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 10:03:19,363 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 10:03:19,363 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 10:03:19,363 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 10:03:19,363 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 10:03:19,363 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 10:03:19,363 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 10:03:19,363 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 10:03:19,363 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 10:03:19,363 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 10:03:19,363 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 10:03:19,458 - ezdxf - INFO - relative point size is not supported
+2026-12-30 10:03:21,466 - adapters.mixins.file_mixin - INFO - Found 2 open drawings: ['Dibujo68.dwg', 'Dibujo87.dwg']
+2026-12-30 10:03:21,604 - adapters.mixins.export_mixin - INFO - [PERF] Counted explicit entity types via SS in 0.136s: 46 total
+2026-12-30 10:03:21,724 - adapters.mixins.layer_mixin - INFO - [PERF] Layer counting via SelectionSets took 0.118s
+2026-12-30 10:03:21,752 - adapters.mixins.layer_mixin - INFO - Layer '0' extracted color: 7 (white)
+2026-12-30 10:03:21,796 - adapters.mixins.layer_mixin - INFO - Layer 'MUROS' extracted color: 7 (white)
+2026-12-30 10:03:21,837 - adapters.mixins.layer_mixin - INFO - Layer 'MUEBLES' extracted color: 7 (white)
+2026-12-30 10:03:21,876 - adapters.mixins.layer_mixin - INFO - Layer 'PUERTAS' extracted color: 7 (white)
+2026-12-30 10:03:21,914 - adapters.mixins.layer_mixin - INFO - Layer 'PRUEBA' extracted color: 7 (white)
+2026-12-30 10:03:21,952 - adapters.mixins.layer_mixin - INFO - Layer 'JARDIN' extracted color: 7 (white)
+2026-12-30 10:03:22,003 - adapters.mixins.block_mixin - INFO - Found 0 blocks in drawing
+2026-12-30 10:03:22,030 - adapters.mixins.block_mixin - INFO - [PERF] Block counting via SelectionSets took 0.026s
+2026-12-30 10:03:22,051 - adapters.mixins.block_mixin - INFO - Found 0 blocks in drawing
+2026-12-30 10:03:22,052 - web.api - INFO - Dashboard cache refreshed: autocad, drawing 'Dibujo87.dwg' — Total Entities: 46, 6 layers, 0 blocks.
+2026-12-30 10:03:22,090 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 10:03:22,091 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 10:03:22,091 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 10:03:22,091 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 10:03:22,091 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 10:03:22,091 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 10:03:22,091 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 10:03:22,091 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 10:03:22,091 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 10:03:22,091 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 10:03:22,091 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 10:03:22,186 - ezdxf - INFO - relative point size is not supported
+2026-12-30 10:04:29,970 - adapters.mixins.file_mixin - INFO - Found 2 open drawings: ['Dibujo68.dwg', 'Dibujo87.dwg']
+2026-12-30 10:04:30,113 - adapters.mixins.export_mixin - INFO - [PERF] Counted explicit entity types via SS in 0.143s: 58 total
+2026-12-30 10:04:30,218 - adapters.mixins.layer_mixin - INFO - [PERF] Layer counting via SelectionSets took 0.104s
+2026-12-30 10:04:30,255 - adapters.mixins.layer_mixin - INFO - Layer '0' extracted color: 7 (white)
+2026-12-30 10:04:30,288 - adapters.mixins.layer_mixin - INFO - Layer 'MUROS' extracted color: 7 (white)
+2026-12-30 10:04:30,325 - adapters.mixins.layer_mixin - INFO - Layer 'MUEBLES' extracted color: 7 (white)
+2026-12-30 10:04:30,356 - adapters.mixins.layer_mixin - INFO - Layer 'PUERTAS' extracted color: 7 (white)
+2026-12-30 10:04:30,387 - adapters.mixins.layer_mixin - INFO - Layer 'PRUEBA' extracted color: 7 (white)
+2026-12-30 10:04:30,425 - adapters.mixins.layer_mixin - INFO - Layer 'JARDIN' extracted color: 7 (white)
+2026-12-30 10:04:30,455 - adapters.mixins.layer_mixin - INFO - Layer 'COCHE' extracted color: 7 (white)
+2026-12-30 10:04:30,486 - adapters.mixins.layer_mixin - INFO - Layer 'CAMINO' extracted color: 7 (white)
+2026-12-30 10:04:30,525 - adapters.mixins.block_mixin - INFO - Found 0 blocks in drawing
+2026-12-30 10:04:30,547 - adapters.mixins.block_mixin - INFO - [PERF] Block counting via SelectionSets took 0.022s
+2026-12-30 10:04:30,569 - adapters.mixins.block_mixin - INFO - Found 0 blocks in drawing
+2026-12-30 10:04:30,569 - web.api - INFO - Dashboard cache refreshed: autocad, drawing 'Dibujo87.dwg' — Total Entities: 58, 8 layers, 0 blocks.
+2026-12-30 10:04:30,592 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 10:04:30,592 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 10:04:30,592 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 10:04:30,592 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 10:04:30,593 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 10:04:30,593 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 10:04:30,593 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 10:04:30,593 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 10:04:30,593 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 10:04:30,593 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 10:04:30,593 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 10:04:30,687 - ezdxf - INFO - relative point size is not supported
+2026-12-30 10:35:42,769 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 10:35:42,770 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 10:35:43,009 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 10:35:43,010 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 10:35:43,010 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 10:35:43,010 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 10:35:43,011 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 10:35:43,022 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 10:35:43,022 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 10:35:43,022 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 10:35:43,022 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 10:35:43,023 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 10:35:43,024 - mcp_tools.helpers - INFO - Starting dashboard on http://127.0.0.1:8895
+2026-12-30 10:39:26,961 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 10:39:27,075 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 10:39:27,075 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 10:39:27,075 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 10:39:27,075 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 10:39:27,076 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 10:39:31,074 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 10:39:31,190 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 10:39:31,191 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 10:39:31,191 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 10:39:31,191 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 10:39:31,191 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 10:39:33,516 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 10:39:33,619 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 10:39:33,619 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 10:39:33,619 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 10:39:33,619 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 10:39:33,619 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 10:39:49,054 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 10:39:49,161 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 10:39:49,161 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 10:39:49,161 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 10:39:49,161 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 10:39:49,161 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 10:39:51,652 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 10:39:51,828 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 10:39:51,828 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 10:39:51,828 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 10:39:51,828 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 10:39:51,829 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 10:39:55,450 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 10:39:55,610 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 10:39:55,610 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 10:39:55,610 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 10:39:55,610 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 10:39:55,610 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 10:40:04,741 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 10:40:05,219 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 10:40:05,219 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 10:40:05,219 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 10:40:05,219 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 10:40:05,219 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 10:40:08,197 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 10:40:08,266 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 10:40:08,266 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 10:40:08,266 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 10:40:08,266 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 10:40:08,267 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 10:40:11,143 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 10:40:11,242 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 10:40:11,242 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 10:40:11,242 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 10:40:11,242 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 10:40:11,243 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 10:40:14,023 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 10:40:14,121 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 10:40:14,121 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 10:40:14,121 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 10:40:14,121 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 10:40:14,121 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 10:40:14,122 - mcp_tools.helpers - INFO - Starting dashboard on http://127.0.0.1:8896
+2026-12-30 10:40:32,131 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 10:40:32,259 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 10:40:32,259 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 10:40:32,259 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 10:40:32,259 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 10:40:32,260 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 10:40:37,161 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 10:40:37,363 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 10:40:37,363 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 10:40:37,363 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 10:40:37,363 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 10:40:37,364 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 10:40:42,911 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 10:40:43,149 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 10:40:43,150 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 10:40:43,150 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 10:40:43,150 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 10:40:43,153 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 10:41:51,186 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 10:41:53,607 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 10:41:53,608 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 10:41:53,608 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 10:41:53,608 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 10:41:53,609 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 10:42:02,958 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 10:42:03,150 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 10:42:03,150 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 10:42:03,150 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 10:42:03,150 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 10:42:03,151 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 10:42:08,989 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 10:42:09,114 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 10:42:09,114 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 10:42:09,114 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 10:42:09,115 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 10:42:09,115 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 10:59:32,428 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 10:59:32,586 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 10:59:32,586 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 10:59:32,586 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 10:59:32,586 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 10:59:32,587 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:01:24,188 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:01:24,484 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:01:24,484 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:01:24,484 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:01:24,484 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:01:24,485 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:01:28,738 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:01:28,917 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:01:28,917 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:01:28,917 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:01:28,917 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:01:28,918 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:02:33,778 - adapters.adapter_manager - INFO - Auto-detecting zwcad (only_if_running=True)...
+2026-12-30 11:02:33,778 - adapters.mixins.connection_mixin - INFO - Connecting to zwcad...
+2026-12-30 11:02:34,780 - adapters.adapter_manager - INFO - Auto-detecting autocad (only_if_running=True)...
+2026-12-30 11:02:34,780 - adapters.mixins.connection_mixin - INFO - Connecting to autocad...
+2026-12-30 11:02:34,789 - adapters.mixins.connection_mixin - INFO - autocad instance found (active via GetActiveObject)
+2026-12-30 11:02:34,813 - adapters.mixins.connection_mixin - INFO - Using existing active document
+2026-12-30 11:02:34,815 - adapters.mixins.connection_mixin - INFO - ✓ Successfully connected to autocad
+2026-12-30 11:02:34,815 - adapters.adapter_manager - INFO - Auto-detected: autocad is available and active
+2026-12-30 11:02:35,592 - adapters.mixins.file_mixin - INFO - Created new blank drawing
+2026-12-30 11:18:38,095 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:18:38,249 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:18:38,249 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:18:38,249 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:18:38,250 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:18:38,250 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:18:41,022 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:18:41,154 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:18:41,154 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:18:41,154 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:18:41,154 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:18:41,154 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:18:45,428 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:18:45,540 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:18:45,540 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:18:45,540 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:18:45,540 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:18:45,541 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:19:07,960 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:19:08,087 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:19:08,087 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:19:08,087 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:19:08,087 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:19:08,088 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:19:10,805 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:19:10,934 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:19:10,934 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:19:10,934 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:19:10,934 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:19:10,935 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:19:13,629 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:19:13,744 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:19:13,744 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:19:13,744 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:19:13,744 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:19:13,745 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:22:28,884 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:22:28,994 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:22:28,994 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:22:28,994 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:22:28,994 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:22:28,995 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:22:33,301 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:22:33,366 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:22:33,366 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:22:33,366 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:22:33,366 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:22:33,367 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:22:37,882 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:22:38,054 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:22:38,054 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:22:38,054 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:22:38,054 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:22:38,056 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:24:55,226 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:24:55,337 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:24:55,337 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:24:55,337 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:24:55,337 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:24:55,338 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:24:59,801 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:24:59,901 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:24:59,902 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:24:59,902 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:24:59,902 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:24:59,903 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:25:04,113 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:25:04,216 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:25:04,217 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:25:04,217 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:25:04,217 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:25:04,218 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:26:48,838 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:26:48,949 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:26:48,949 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:26:48,949 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:26:48,949 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:26:48,951 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:26:52,308 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:26:52,467 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:26:52,467 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:26:52,468 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:26:52,468 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:26:52,469 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:26:56,112 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:26:56,217 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:26:56,217 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:26:56,217 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:26:56,218 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:26:56,219 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:28:39,535 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:28:39,647 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:28:39,648 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:28:39,648 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:28:39,648 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:28:39,649 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:28:43,860 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:28:43,958 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:28:43,959 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:28:43,959 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:28:43,959 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:28:43,960 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:28:48,197 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:28:48,294 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:28:48,295 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:28:48,295 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:28:48,295 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:28:48,297 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:29:45,534 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:29:45,721 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:29:45,722 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:29:45,722 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:29:45,722 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:29:55,197 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:29:55,367 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:29:55,371 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:29:55,371 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:29:55,372 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:29:55,372 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:30:00,580 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:30:00,692 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:30:00,692 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:30:00,693 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:30:00,693 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:30:00,694 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:30:04,418 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:30:04,483 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:30:04,483 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:30:04,483 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:30:04,483 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:30:04,484 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:30:30,231 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:30:30,286 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:30:30,286 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:30:30,286 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:30:30,286 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:31:12,902 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:31:13,078 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:31:13,078 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:31:13,078 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:31:13,078 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:31:13,079 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:31:16,840 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:31:16,926 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:31:16,926 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:31:16,926 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:31:16,927 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:31:16,928 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:31:24,702 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:31:24,778 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:31:24,778 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:31:24,778 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:31:24,778 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:31:24,779 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:31:29,363 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:31:29,449 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:31:29,449 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:31:29,449 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:31:29,449 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:31:50,776 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:31:50,912 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:31:50,912 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:31:50,912 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:31:50,912 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:31:50,913 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:31:55,221 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:31:55,310 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:31:55,311 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:31:55,311 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:31:55,311 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:31:55,312 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:31:59,424 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:31:59,593 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:31:59,593 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:31:59,593 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:31:59,593 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:31:59,594 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:32:20,840 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:32:21,060 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:32:21,061 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:32:21,061 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:32:21,062 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:32:32,193 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:32:32,339 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:32:32,339 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:32:32,339 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:32:32,339 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:32:32,340 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:32:37,672 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:32:37,804 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:32:37,804 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:32:37,804 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:32:37,804 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:32:37,805 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:32:42,172 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:32:42,285 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:32:42,286 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:32:42,286 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:32:42,286 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:32:42,288 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:32:59,581 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:32:59,683 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:32:59,683 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:32:59,683 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:32:59,683 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:43:57,528 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:43:57,764 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:43:57,764 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:43:57,764 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:43:57,764 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:44:10,855 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:44:10,916 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:44:10,916 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:44:10,916 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:44:10,916 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:45:42,892 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:45:42,963 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:45:42,963 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:45:42,963 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:45:42,963 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:45:42,964 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:45:46,672 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:45:46,748 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:45:46,748 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:45:46,748 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:45:46,748 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:45:46,749 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 11:45:49,716 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 11:45:49,787 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 11:45:49,788 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 11:45:49,788 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 11:45:49,788 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 11:45:49,788 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:06:26,493 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:06:26,706 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:06:26,708 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:06:26,708 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:06:26,708 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:06:26,710 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:06:27,627 - httpx2 - INFO - HTTP Request: GET https://pypi.org/pypi/fastmcp/json "HTTP/1.1 200 OK"
+2026-12-30 12:06:33,824 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:06:33,913 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:06:33,913 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:06:33,914 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:06:33,914 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:06:33,914 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:06:39,281 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:06:39,414 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:06:39,415 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:06:39,415 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:06:39,415 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:06:39,415 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:10:12,789 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:10:12,920 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:10:12,920 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:10:12,920 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:10:12,920 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:10:12,921 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:10:17,541 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:10:17,678 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:10:17,678 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:10:17,678 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:10:17,678 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:10:17,679 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:10:23,630 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:10:23,781 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:10:23,781 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:10:23,781 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:10:23,781 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:10:23,782 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:12:33,698 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:12:33,822 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:12:33,823 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:12:33,823 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:12:33,823 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:12:33,824 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:12:39,986 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:12:40,097 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:12:40,097 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:12:40,097 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:12:40,097 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:12:40,098 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:12:45,016 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:12:45,116 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:12:45,116 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:12:45,116 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:12:45,116 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:12:45,117 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:12:53,264 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:12:53,349 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:12:53,350 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:12:53,350 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:12:53,350 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:12:53,878 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 12:12:53,878 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 12:12:53,878 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 12:12:53,879 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 12:12:53,879 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 12:12:53,879 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 12:12:53,879 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 12:12:53,879 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 12:12:53,879 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 12:12:53,879 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 12:12:53,879 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 12:12:53,882 - mcp_tools.helpers - INFO - Working on DXF files, without any CAD application
+2026-12-30 12:12:53,882 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:12:54,449 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 12:12:54,449 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 12:12:54,449 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 12:12:54,449 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 12:12:54,449 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 12:12:54,449 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 12:12:54,449 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 12:12:54,449 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 12:12:54,449 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 12:12:54,449 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 12:12:54,449 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 12:12:54,575 - mcp_tools.confirm - INFO - The user did not confirm: delete 1 entities
+2026-12-30 12:12:54,588 - mcp_tools.confirm - INFO - The user did not confirm: close the active drawing and lose its unsaved changes
+2026-12-30 12:12:57,891 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:12:58,018 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:12:58,019 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:12:58,019 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:12:58,019 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:12:58,672 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 12:12:58,672 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 12:12:58,672 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 12:12:58,672 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 12:12:58,672 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 12:12:58,672 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 12:12:58,672 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 12:12:58,673 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 12:12:58,673 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 12:12:58,673 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 12:12:58,673 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 12:12:58,675 - mcp_tools.helpers - INFO - Working on DXF files, without any CAD application
+2026-12-30 12:12:58,675 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:12:59,429 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 12:12:59,429 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 12:12:59,429 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 12:12:59,429 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 12:12:59,429 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 12:12:59,429 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 12:12:59,430 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 12:12:59,430 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 12:12:59,430 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 12:12:59,430 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 12:12:59,430 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 12:13:03,639 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:13:03,759 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:13:03,759 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:13:03,759 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:13:03,759 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:13:04,439 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 12:13:04,439 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 12:13:04,439 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 12:13:04,439 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 12:13:04,440 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 12:13:04,440 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 12:13:04,440 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 12:13:04,440 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 12:13:04,440 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 12:13:04,441 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 12:13:04,441 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 12:13:04,443 - mcp_tools.helpers - INFO - Working on DXF files, without any CAD application
+2026-12-30 12:13:04,443 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:13:05,212 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 12:13:05,212 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 12:13:05,212 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 12:13:05,212 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 12:13:05,212 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 12:13:05,212 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 12:13:05,212 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 12:13:05,213 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 12:13:05,213 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 12:13:05,213 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 12:13:05,213 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 12:13:05,242 - mcp_tools.confirm - INFO - The user did not confirm: delete 1 entities
+2026-12-30 12:13:05,254 - mcp_tools.confirm - INFO - The user did not confirm: close the active drawing and lose its unsaved changes
+2026-12-30 12:13:08,439 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:13:08,517 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:13:08,518 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:13:08,518 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:13:08,518 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:13:08,898 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 12:13:08,898 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 12:13:08,898 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 12:13:08,901 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 12:13:08,902 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 12:13:08,902 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 12:13:08,902 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 12:13:08,903 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 12:13:08,903 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 12:13:08,903 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 12:13:08,903 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 12:13:08,907 - mcp_tools.helpers - INFO - Working on DXF files, without any CAD application
+2026-12-30 12:13:08,907 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:13:09,443 - ezdxf - INFO - creating ACAD_COLOR dictionary
+2026-12-30 12:13:09,443 - ezdxf - INFO - creating ACAD_GROUP dictionary
+2026-12-30 12:13:09,443 - ezdxf - INFO - creating ACAD_LAYOUT dictionary
+2026-12-30 12:13:09,443 - ezdxf - INFO - creating ACAD_MATERIAL dictionary
+2026-12-30 12:13:09,443 - ezdxf - INFO - creating ACAD_MLEADERSTYLE dictionary
+2026-12-30 12:13:09,443 - ezdxf - INFO - creating ACAD_MLINESTYLE dictionary
+2026-12-30 12:13:09,443 - ezdxf - INFO - creating ACAD_PLOTSETTINGS dictionary
+2026-12-30 12:13:09,443 - ezdxf - INFO - creating ACAD_PLOTSTYLENAME dictionary
+2026-12-30 12:13:09,444 - ezdxf - INFO - creating ACAD_SCALELIST dictionary
+2026-12-30 12:13:09,444 - ezdxf - INFO - creating ACAD_TABLESTYLE dictionary
+2026-12-30 12:13:09,444 - ezdxf - INFO - creating ACAD_VISUALSTYLE dictionary
+2026-12-30 12:13:13,144 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:13:13,216 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:13:13,216 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:13:13,218 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:13:13,218 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:13:13,219 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:14:02,827 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:14:02,995 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:14:02,995 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:14:02,995 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:14:02,996 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:14:02,997 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:14:09,326 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:14:09,451 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:14:09,451 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:14:09,451 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:14:09,451 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:14:09,452 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:14:15,321 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:14:15,432 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:14:15,432 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:14:15,433 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:14:15,433 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:14:15,433 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:14:47,621 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:14:47,621 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:14:47,824 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:14:47,825 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:14:47,825 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:14:47,825 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:14:47,825 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:14:47,825 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:15:04,045 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:15:04,169 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:15:04,170 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:15:04,170 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:15:04,170 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:15:20,325 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:15:20,325 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:15:20,489 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:15:20,489 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:15:20,489 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:15:20,489 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:15:20,491 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:15:20,491 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:15:20,492 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:15:20,492 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:15:20,594 - adapters.mixins.connection_mixin - INFO - Connecting to bricscad...
+2026-12-30 12:15:20,629 - adapters.mixins.connection_mixin - INFO - Using existing active document
+2026-12-30 12:15:20,631 - adapters.mixins.connection_mixin - INFO - Connecting to autocad...
+2026-12-30 12:15:20,634 - adapters.mixins.connection_mixin - INFO - ✓ Successfully connected to bricscad
+2026-12-30 12:15:20,675 - adapters.mixins.connection_mixin - INFO - Using existing active document
+2026-12-30 12:15:20,678 - adapters.mixins.connection_mixin - INFO - ✓ Successfully connected to autocad
+2026-12-30 12:15:20,707 - adapters.mixins.connection_mixin - INFO - MULTICAD_NO_LAUNCH is set: attaching to a running instance only.
+2026-12-30 12:15:20,707 - adapters.mixins.connection_mixin - INFO - MULTICAD_NO_LAUNCH is set: attaching to a running instance only.
+2026-12-30 12:15:20,707 - adapters.mixins.connection_mixin - INFO - Connecting to bricscad...
+2026-12-30 12:15:20,707 - adapters.mixins.connection_mixin - INFO - Connecting to autocad...
+2026-12-30 12:15:20,739 - adapters.mixins.connection_mixin - INFO - Using existing active document
+2026-12-30 12:15:20,747 - adapters.mixins.connection_mixin - INFO - ✓ Successfully connected to bricscad
+2026-12-30 12:15:20,756 - adapters.mixins.connection_mixin - INFO - Using existing active document
+2026-12-30 12:15:20,761 - adapters.mixins.connection_mixin - INFO - ✓ Successfully connected to autocad
+2026-12-30 12:15:32,114 - adapters.mixins.file_mixin - INFO - Created new blank drawing
+2026-12-30 12:15:32,672 - adapters.mixins.file_mixin - INFO - Created new blank drawing
+2026-12-30 12:15:33,521 - mcp_tools.confirm - INFO - The user did not confirm: delete entities: 1
+2026-12-30 12:15:34,420 - mcp_tools.confirm - INFO - The user did not confirm: close the active drawing and lose its unsaved changes
+2026-12-30 12:15:34,721 - mcp_tools.confirm - INFO - The user did not confirm: delete entities: 1
+2026-12-30 12:15:35,809 - adapters.mixins.file_mixin - INFO - Closed drawing: Dibujo94.dwg (save_changes=False). Switched to: Dibujo89.dwg
+2026-12-30 12:15:35,914 - adapters.mixins.file_mixin - INFO - Found 4 open drawings: ['Dibujo68.dwg', 'Dibujo87.dwg', 'Dibujo88.dwg', 'Dibujo89.dwg']
+2026-12-30 12:15:36,722 - mcp_tools.confirm - INFO - The user did not confirm: close the active drawing and lose its unsaved changes
+2026-12-30 12:15:37,256 - adapters.mixins.file_mixin - INFO - Switched to drawing: Dibujo89.dwg
+2026-12-30 12:15:37,979 - adapters.mixins.file_mixin - INFO - Closed drawing: Dibujo89.dwg (save_changes=False). Switched to: Dibujo16.dwg
+2026-12-30 12:15:38,127 - adapters.mixins.file_mixin - INFO - Found 2 open drawings: ['Dibujo7.dwg', 'Dibujo16.dwg']
+2026-12-30 12:15:38,246 - adapters.mixins.file_mixin - INFO - Switched to drawing: Dibujo16.dwg
+2026-12-30 12:15:58,709 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:15:58,828 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:15:59,185 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:15:59,185 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:15:59,185 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:15:59,185 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:15:59,187 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:15:59,187 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:15:59,187 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:15:59,187 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:16:15,319 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:16:15,581 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:16:15,581 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:16:15,581 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:16:15,582 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:16:15,583 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:16:22,136 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:16:22,246 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:16:22,246 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:16:22,246 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:16:22,246 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:16:22,247 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:16:26,548 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:16:26,656 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:16:26,656 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:16:26,656 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:16:26,656 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:16:26,657 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:19:21,597 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:19:21,597 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:19:21,706 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:19:21,706 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:19:21,707 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:19:21,707 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:19:21,707 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:19:21,707 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:19:21,707 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:19:21,707 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:19:21,832 - adapters.mixins.connection_mixin - INFO - Connecting to autocad...
+2026-12-30 12:19:21,846 - adapters.mixins.connection_mixin - INFO - Connecting to bricscad...
+2026-12-30 12:19:21,887 - adapters.mixins.connection_mixin - INFO - Using existing active document
+2026-12-30 12:19:21,894 - adapters.mixins.connection_mixin - INFO - ✓ Successfully connected to autocad
+2026-12-30 12:19:21,902 - adapters.mixins.connection_mixin - INFO - Using existing active document
+2026-12-30 12:19:21,907 - adapters.mixins.connection_mixin - INFO - ✓ Successfully connected to bricscad
+2026-12-30 12:19:21,945 - adapters.mixins.connection_mixin - INFO - MULTICAD_NO_LAUNCH is set: attaching to a running instance only.
+2026-12-30 12:19:21,945 - adapters.mixins.connection_mixin - INFO - MULTICAD_NO_LAUNCH is set: attaching to a running instance only.
+2026-12-30 12:19:21,945 - adapters.mixins.connection_mixin - INFO - Connecting to autocad...
+2026-12-30 12:19:21,946 - adapters.mixins.connection_mixin - INFO - Connecting to bricscad...
+2026-12-30 12:19:22,019 - adapters.mixins.connection_mixin - INFO - Using existing active document
+2026-12-30 12:19:22,027 - adapters.mixins.connection_mixin - INFO - ✓ Successfully connected to bricscad
+2026-12-30 12:19:22,036 - adapters.mixins.connection_mixin - INFO - Using existing active document
+2026-12-30 12:19:22,043 - adapters.mixins.connection_mixin - INFO - ✓ Successfully connected to autocad
+2026-12-30 12:19:25,167 - adapters.mixins.file_mixin - INFO - Created new blank drawing
+2026-12-30 12:19:26,005 - adapters.mixins.file_mixin - INFO - Created new blank drawing
+2026-12-30 12:19:26,477 - mcp_tools.confirm - INFO - The user did not confirm: close the active drawing and lose its unsaved changes
+2026-12-30 12:19:27,495 - adapters.mixins.file_mixin - INFO - Closed drawing: Dibujo97.dwg (save_changes=False). Switched to: Dibujo89.dwg
+2026-12-30 12:19:27,525 - adapters.mixins.file_mixin - INFO - Found 4 open drawings: ['Dibujo68.dwg', 'Dibujo87.dwg', 'Dibujo88.dwg', 'Dibujo89.dwg']
+2026-12-30 12:19:27,625 - adapters.mixins.file_mixin - INFO - Switched to drawing: Dibujo89.dwg
+2026-12-30 12:19:28,040 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:19:28,108 - mcp_tools.confirm - INFO - The user did not confirm: close the active drawing and lose its unsaved changes
+2026-12-30 12:19:28,148 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:19:28,148 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:19:28,148 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:19:28,148 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:19:28,149 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:19:28,608 - adapters.mixins.file_mixin - INFO - Closed drawing: Dibujo92.dwg (save_changes=False). Switched to: Dibujo16.dwg
+2026-12-30 12:19:28,622 - adapters.mixins.file_mixin - INFO - Found 2 open drawings: ['Dibujo7.dwg', 'Dibujo16.dwg']
+2026-12-30 12:19:28,702 - adapters.mixins.file_mixin - INFO - Switched to drawing: Dibujo16.dwg
+2026-12-30 12:19:31,262 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:19:31,324 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:19:31,324 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:19:31,325 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:19:31,325 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:19:31,325 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:19:33,696 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:19:33,753 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:19:33,754 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:19:33,754 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:19:33,754 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:19:33,754 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:19:51,919 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:19:52,000 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:19:52,000 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:19:52,000 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:19:52,000 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:19:52,000 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:19:55,105 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:19:55,161 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:19:55,161 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:19:55,161 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:19:55,161 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:19:55,162 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...
+2026-12-30 12:19:57,814 - mcp_tools.helpers - INFO - Registering MCP tools...
+2026-12-30 12:19:57,877 - mcp_tools.helpers - INFO - All MCP tools registered successfully
+2026-12-30 12:19:57,877 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server v0.2.0...
+2026-12-30 12:19:57,877 - mcp_tools.helpers - INFO - Supported CAD types: autocad, zwcad, gcad, bricscad
+2026-12-30 12:19:57,877 - mcp_tools.helpers - INFO - CAD applications will be connected on first tool use (lazy loading)
+2026-12-30 12:19:57,878 - mcp_tools.helpers - INFO - Starting multiCAD-MCP server in stdio mode...

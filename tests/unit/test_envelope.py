@@ -5,11 +5,11 @@ import math
 
 import pytest
 
-from adapters.ezdxf_adapter import EzdxfAdapter
-from core import CADOperationError
-from mcp_tools.decorators import set_current_adapter
-from mcp_tools.shorthand import parse_entity_ops_input
-from mcp_tools.tools.entities import ENTITY_DISPATCH
+from multicad_mcp.adapters.ezdxf_adapter import EzdxfAdapter
+from multicad_mcp.core import CADOperationError
+from multicad_mcp.mcp_tools.decorators import set_current_adapter
+from multicad_mcp.mcp_tools.shorthand import parse_entity_ops_input
+from multicad_mcp.mcp_tools.tools.entities import ENTITY_DISPATCH
 
 ROOM = [(0, 0), (10, 0), (10, 8), (0, 8)]  # South, east, north and west
 

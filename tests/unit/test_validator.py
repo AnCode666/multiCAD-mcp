@@ -9,7 +9,7 @@ Tests auto-correction features:
 - Default value application
 """
 
-from mcp_tools.validator import (
+from multicad_mcp.mcp_tools.validator import (
     autocorrect_spec,
     coerce_bool,
     coerce_number,

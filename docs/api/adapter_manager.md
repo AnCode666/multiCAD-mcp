@@ -2,7 +2,7 @@
 
 Singleton registry that manages adapter instances and active CAD type detection.
 
-::: adapters.adapter_manager
+::: multicad_mcp.adapters.adapter_manager
     options:
       show_source: false
       members_order: source

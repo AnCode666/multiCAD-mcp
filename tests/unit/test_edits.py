@@ -7,14 +7,19 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from adapters import AutoCADAdapter
-from adapters.corners import arc_of, cut_corner
-from adapters.crossings import Piece, arc_pieces, polyline_pieces, split_piece
-from adapters.dxf.geometry import read_pieces
-from adapters.ezdxf_adapter import EzdxfAdapter
-from adapters.offsetting import choose_side, offset_path, signed_area
-from mcp_tools.shorthand import parse_entity_op_shorthand
-from mcp_tools.tools.entities import register_entity_tools
+from multicad_mcp.adapters import AutoCADAdapter
+from multicad_mcp.adapters.corners import arc_of, cut_corner
+from multicad_mcp.adapters.crossings import (
+    Piece,
+    arc_pieces,
+    polyline_pieces,
+    split_piece,
+)
+from multicad_mcp.adapters.dxf.geometry import read_pieces
+from multicad_mcp.adapters.ezdxf_adapter import EzdxfAdapter
+from multicad_mcp.adapters.offsetting import choose_side, offset_path, signed_area
+from multicad_mcp.mcp_tools.shorthand import parse_entity_op_shorthand
+from multicad_mcp.mcp_tools.tools.entities import register_entity_tools
 
 SQUARE = [(0, 0), (10, 0), (10, 8), (0, 8)]
 DUMBBELL = [(0, 0), (10, 0), (10, 4.5), (20, 4.5), (20, 0), (30, 0)]
@@ -171,7 +176,9 @@ def dxf(tool):
 
     def run(operation, *entities):
         handles = [entity.dxf.handle for entity in entities]
-        with patch("adapters.adapter_manager.get_adapter", return_value=adapter):
+        with patch(
+            "multicad_mcp.adapters.adapter_manager.get_adapter", return_value=adapter
+        ):
             result = json.loads(tool(operation.format(*handles)))["results"][0]
         found = [result["handle"]] if result.get("handle") else []
         found += result.get("handles", [])
@@ -355,7 +362,10 @@ def cad(tool):
         by_handle = {item.Handle: item for item in entities}
         document.HandleToObject.side_effect = by_handle.__getitem__
         with (
-            patch("adapters.adapter_manager.get_adapter", return_value=adapter),
+            patch(
+                "multicad_mcp.adapters.adapter_manager.get_adapter",
+                return_value=adapter,
+            ),
             patch("win32com.client.VARIANT", lambda _kind, values: tuple(values)),
         ):
             return json.loads(tool(operation))["results"][0]

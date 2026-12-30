@@ -11,7 +11,7 @@ Tests all shorthand parsing scenarios including:
 - Multi-line and semicolon-separated inputs
 """
 
-from mcp_tools.shorthand import (
+from multicad_mcp.mcp_tools.shorthand import (
     parse_block_op_shorthand,
     parse_drawing_input,
     parse_entity_op_shorthand,

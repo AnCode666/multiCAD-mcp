@@ -23,8 +23,6 @@ verify_*.py
 debug_*.py
 dxf_dump.txt
 
-# Logging
-logs/multicad_mcp.log
 
 
 # Local configuration
