@@ -44,13 +44,20 @@ def color_index(color: str | int) -> int:
     return color
 
 
+_COLOR_NAMES = {number: name for name, number in COLOR_MAP.items()}
+
+
+def color_name(color: int) -> str:
+    """Return the name of an ACI color, or its number if it has none."""
+    return "ByLayer" if color == AC_BY_LAYER else _COLOR_NAMES.get(color, str(color))
+
+
 # Special color constants
 AC_BY_BLOCK = 0  # Color ByBlock
 AC_BY_LAYER = 256  # Color ByLayer (for entities only)
 
 # ========== Selection Set Names ==========
 
-SS_SELECT = "_select_ss"
 SS_TEXT_SEARCH = "_text_search_ss"
 SS_AREA = "_area_ss"
 SS_INSPECTION = "_inspection_ss"

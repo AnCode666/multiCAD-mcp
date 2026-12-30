@@ -59,16 +59,21 @@ def layer_pattern(name: str) -> str:
     return re.sub(r"([#@.*?~\[\],`-])", r"`\1", name)
 
 
-def select_in_model(selection: Any, code: int, pattern: str | int) -> None:
-    """Add to a selection set the entities of model space that match a DXF code."""
+def select_all(selection: Any, filters: Dict[int, str | int]) -> None:
+    """Add to a selection set the entities of every layout that match some DXF codes."""
     origin = _array(pythoncom.VT_R8, [0.0, 0.0, 0.0])
     selection.Select(
         SELECTION_SET_ALL,
         origin,
         origin,
-        _array(pythoncom.VT_I2, [code, _DXF_LAYOUT]),
-        _array(pythoncom.VT_VARIANT, [pattern, "Model"]),
+        _array(pythoncom.VT_I2, list(filters)),
+        _array(pythoncom.VT_VARIANT, list(filters.values())),
     )
+
+
+def select_in_model(selection: Any, code: int, pattern: str | int) -> None:
+    """Add to a selection set the entities of model space that match a DXF code."""
+    select_all(selection, {code: pattern, _DXF_LAYOUT: "Model"})
 
 
 def is_closed(entity: Any, kind: str) -> bool:

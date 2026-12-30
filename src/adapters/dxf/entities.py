@@ -322,22 +322,6 @@ class DxfEntityMixin(DxfBase, EntityMixin):
         """Return the handles of the selection."""
         return [h for h in self._selected if h in self._dxf.entitydb]
 
-    def has_selection(self) -> bool:
-        """Return whether something is selected."""
-        return bool(self.get_selected_entity_handles())
-
-    def get_selection_info(self) -> Dict[str, Any]:
-        """Return the ``count``, ``handles``, ``types`` and ``layers`` of the selection."""
-        entities = [
-            self._entity(handle) for handle in self.get_selected_entity_handles()
-        ]
-        return {
-            "count": len(entities),
-            "handles": [entity.dxf.handle for entity in entities],
-            "types": [object_name(entity) for entity in entities],
-            "layers": sorted({entity.dxf.layer for entity in entities}),
-        }
-
     # What the search of texts of EntityMixin needs
 
     def _iter_texts(

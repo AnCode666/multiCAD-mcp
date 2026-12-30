@@ -40,7 +40,7 @@ def test_export_reports_progress_without_blocking_the_server():
         seen.append((progress, total))
         first_progress.set()
 
-    def extract(only_selected, limit, progress_callback):
+    def extract(only_selected, limit, offset, progress_callback):
         progress_callback(1, 2)
         # Only set if the event loop keeps running during the extraction
         assert first_progress.wait(5), "progress did not arrive during the export"

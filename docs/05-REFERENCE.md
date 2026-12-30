@@ -356,7 +356,8 @@ switch|drawing_name           → switch|floor_plan.dwg
 Extract entity data as JSON or export to Excel (3 sheets: Entities, Layers, Blocks).
 
 ```
-scope=all, format=json              # all entities as JSON
+scope=all, format=json              # the first 500 entities as JSON
+scope=all, format=json, offset=500  # the next ones (limit changes how many)
 scope=all, format=excel             # export to [drawing_name]_data.xlsx
 scope=selected, format=json         # selected entities as JSON
 scope=selected, format=excel, filename=selection.xlsx

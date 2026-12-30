@@ -95,7 +95,6 @@ multiCAD-mcp/
 │   │   ├── shorthand.py       # Command parsing logic
 │   │   ├── validator.py       # Spec validation and correction
 │   │   └── tools/             # 9 unified tools
-│   ├── ui/                    # UI resources and templates
 │   └── web/                   # Web dashboard API and static files
 ├── tests/                     # 181 pytest tests
 ├── docs/                      # Documentation

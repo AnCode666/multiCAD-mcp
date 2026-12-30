@@ -37,14 +37,6 @@ class CoordinateModel(BaseModel):
                 f"Coordinate must be 2D or 3D tuple, got {len(coord)} elements"
             )
 
-    def to_tuple_3d(self) -> Tuple[float, float, float]:
-        """Convert to 3D tuple (always returns 3 elements)."""
-        return (self.x, self.y, self.z)
-
-    def to_tuple_2d(self) -> Tuple[float, float]:
-        """Convert to 2D tuple (ignores z)."""
-        return (self.x, self.y)
-
     @field_validator("x", "y", "z")
     @classmethod
     def validate_numeric(cls, v: float) -> float:
@@ -76,11 +68,6 @@ class ColorValidator(BaseModel):
         if isinstance(v, str) and not v.strip().isdecimal():
             return v.strip().lower().replace(" ", "_")
         return index
-
-    def to_aci(self) -> int:
-        """Convert color to ACI index."""
-        return color_index(self.color)
-
 
 class LayerValidator(BaseModel):
     """
@@ -401,30 +388,6 @@ class CreateLayerRequest(BaseModel):
         return self
 
 
-class ModifyLayerRequest(BaseModel):
-    """Request model for modifying a layer."""
-
-    name: str
-    color: Optional[Union[str, int]] = None
-    lineweight: Optional[int] = None
-    on: Optional[bool] = None
-    frozen: Optional[bool] = None
-    locked: Optional[bool] = None
-
-    @model_validator(mode="after")
-    def validate_all(self) -> "ModifyLayerRequest":
-        """Validate all fields."""
-        LayerValidator(layer=self.name)
-
-        if self.color is not None:
-            ColorValidator(color=self.color)
-
-        if self.lineweight is not None:
-            LineWeightValidator(lineweight=self.lineweight)
-
-        return self
-
-
 # ========== Entity Request Models ==========
 
 
@@ -488,23 +451,6 @@ class MoveEntityRequest(BaseModel):
         return self
 
 
-class CopyEntityRequest(BaseModel):
-    """Request model for copying entities."""
-
-    handles: List[str] = Field(min_length=1)
-    displacement: Tuple[float, float] | Tuple[float, float, float]
-
-    @model_validator(mode="after")
-    def validate_all(self) -> "CopyEntityRequest":
-        """Validate all fields."""
-        for handle in self.handles:
-            EntityHandleValidator(handle=handle)
-
-        CoordinateModel.from_tuple(self.displacement)
-
-        return self
-
-
 class RotateEntityRequest(BaseModel):
     """Request model for rotating entities."""
 
@@ -542,51 +488,6 @@ class ScaleEntityRequest(BaseModel):
 
 
 # ========== Drawing Request Models (continued) ==========
-
-
-class DrawLeaderRequest(BaseModel):
-    """Request model for drawing a leader (dimension leader line)."""
-
-    points: List[Tuple[float, float] | Tuple[float, float, float]] = Field(
-        min_length=2, description="At least 2 points required for a leader"
-    )
-    text: Optional[str] = Field(default=None, description="Optional annotation text")
-    text_height: float = Field(
-        gt=0, default=2.5, description="Height of annotation text"
-    )
-    layer: str = "0"
-    color: Union[str, int] = "white"
-    leader_type: str = Field(
-        default="line_with_arrow",
-        description="Leader type: line_with_arrow, line_no_arrow, spline_with_arrow, spline_no_arrow",
-    )
-
-    @model_validator(mode="after")
-    def validate_all(self) -> "DrawLeaderRequest":
-        """Validate all fields."""
-        # Validate all points
-        for point in self.points:
-            CoordinateModel.from_tuple(point)
-
-        # Validate color
-        ColorValidator(color=self.color)
-
-        # Validate layer
-        LayerValidator(layer=self.layer)
-
-        # Validate leader_type
-        valid_types = [
-            "line_with_arrow",
-            "line_no_arrow",
-            "spline_with_arrow",
-            "spline_no_arrow",
-        ]
-        if self.leader_type.lower() not in valid_types:
-            raise ValueError(
-                f"Invalid leader_type '{self.leader_type}'. Must be one of: {valid_types}"
-            )
-
-        return self
 
 
 class DrawMLeaderRequest(BaseModel):

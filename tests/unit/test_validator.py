@@ -9,7 +9,6 @@ Tests auto-correction features:
 - Default value application
 """
 
-import pytest
 
 from mcp_tools.validator import (
     fuzzy_match_color,
@@ -17,10 +16,6 @@ from mcp_tools.validator import (
     coerce_bool,
     normalize_coordinate,
     autocorrect_spec,
-    validate_color,
-    validate_required_fields,
-    VALID_COLORS,
-    COLOR_ALIASES,
 )
 
 
@@ -252,57 +247,6 @@ class TestAutocorrectSpec:
 
 
 # ========== Validation Tests ==========
-
-
-class TestValidateColor:
-    """Tests for color validation."""
-
-    def test_valid_colors(self):
-        """Test valid colors return None."""
-        for color in VALID_COLORS:
-            assert validate_color(color) is None
-
-    def test_invalid_color(self):
-        """Test invalid colors return error message."""
-        result = validate_color("xyz")
-        # Should either return None (passed through) or error message
-        # In current implementation, unmatched colors pass through
-        # This test documents that behavior
-
-
-class TestValidateRequiredFields:
-    """Tests for required field validation."""
-
-    def test_all_present(self):
-        """Test all fields present returns None."""
-        spec = {"start": "0,0", "end": "10,10"}
-        result = validate_required_fields(spec, ["start", "end"], "line")
-        assert result is None
-
-    def test_missing_field(self):
-        """Test missing field returns error."""
-        spec = {"start": "0,0"}
-        result = validate_required_fields(spec, ["start", "end"], "line")
-        assert result is not None
-        assert "end" in result
-
-    def test_multiple_missing(self):
-        """Test multiple missing fields."""
-        spec = {}
-        result = validate_required_fields(spec, ["start", "end"], "line")
-        assert result is not None
-        assert "start" in result
-        assert "end" in result
-
-    def test_none_value_counts_as_missing(self):
-        """Test None values count as missing."""
-        spec = {"start": "0,0", "end": None}
-        result = validate_required_fields(spec, ["start", "end"], "line")
-        assert result is not None
-        assert "end" in result
-
-
-# ========== Integration Tests ==========
 
 
 class TestValidatorIntegration:

@@ -10,7 +10,7 @@ Provides:
 """
 
 import difflib
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, Union
 
 
 # ========== Color Constants ==========
@@ -268,50 +268,3 @@ def autocorrect_spec(spec: Dict[str, Any], context: str = "") -> Dict[str, Any]:
 
 
 # ========== Validation Helpers ==========
-
-
-def validate_color(color: str) -> Optional[str]:
-    """
-    Validate a color value.
-
-    Args:
-        color: Color to validate
-
-    Returns:
-        Error message if invalid, None if valid
-    """
-    if not isinstance(color, str):
-        return None  # Let adapter handle numeric colors
-
-    color_lower = color.lower()
-
-    # Check if it's a valid color or can be fuzzy-matched
-    corrected = fuzzy_match_color(color_lower)
-
-    if corrected != color_lower and corrected not in VALID_COLORS:
-        return f"Unknown color '{color}'. Valid colors: {', '.join(VALID_COLORS)}"
-
-    return None
-
-
-def validate_required_fields(
-    spec: Dict[str, Any], required: List[str], context: str = ""
-) -> Optional[str]:
-    """
-    Validate that required fields are present.
-
-    Args:
-        spec: Specification to validate
-        required: List of required field names
-        context: Context for error message
-
-    Returns:
-        Error message if validation fails, None if valid
-    """
-    missing = [f for f in required if f not in spec or spec[f] is None]
-
-    if missing:
-        ctx_str = f" for {context}" if context else ""
-        return f"Missing required fields{ctx_str}: {', '.join(missing)}"
-
-    return None

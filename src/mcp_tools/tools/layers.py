@@ -223,12 +223,6 @@ def _info(spec: Dict[str, Any]) -> Dict[str, Any]:
         "success": True,
         "count": len(layers),
         "layers": layers,
-        "_meta": {
-            "ui": {
-                "resourceUri": "ui://multicad/layer_panel",
-                "data": {"layers": layers},
-            }
-        },
     }
 
 

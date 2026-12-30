@@ -34,7 +34,7 @@ def cad():
         assert batch_size == 1 or source is document.ModelSpace
         return iter(ENTITIES)
 
-    with patch("adapters.mixins.selection_mixin.iter_entities", iterate):
+    with patch("adapters.mixins.inspection_mixin.iter_entities", iterate):
         yield state
 
 

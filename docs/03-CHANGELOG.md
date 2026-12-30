@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Active drawing**: every tool works on the drawing that is active in the CAD, also if the user changed it by hand.
 - **Colors and layers**: an unknown color is an error, instead of white, and a missing layer is created, instead of using layer 0.
 - **Select** uses the filters of the CAD, so it is several times faster in large drawings. `select|type|line` finds only lines, not polylines or construction lines, and a failed search is an error instead of an empty result.
+- **JSON export** returns 500 entities, without the empty values, and says where to continue (`limit`, `offset`). The answers of `export_data`, `manage_layers` and `manage_blocks` no longer have a second copy of the data. An export that fails says why.
 - **Copy and paste** do not use the clipboard. `paste` returns the new handles.
 
 ### Added
@@ -53,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Export**: arcs had no length in AutoCAD, frozen layers were shown as visible, and in BricsCAD the blocks were counted as 0 and the locked layers were left out. A text that starts with `=` is no longer an Excel formula.
 - **Claude Desktop** could not use any tool: "this connection serves the handshake protocol era" (#33).
 - **`manage_session`** did not wait for the other calls, and `summary` could describe the previous drawing after changing it by hand.
 - **Two calls at once** could draw in different drawings. Now only one uses the CAD at a time, and the dashboard waits too.

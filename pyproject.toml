@@ -67,7 +67,6 @@ multicad-mcp = "server:main"
 
 [tool.setuptools.package-data]
 web = ["static/*"]
-ui = ["templates/*"]
 
 [tool.mypy]
 python_version = "3.10"

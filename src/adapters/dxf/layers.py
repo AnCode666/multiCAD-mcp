@@ -8,17 +8,11 @@ from ezdxf.entities import Layer
 
 from adapters.dxf.base import DxfBase, is_valid_name
 from core import ColorError, LayerError, LineWeight
-from mcp_tools.constants import COLOR_MAP
+from mcp_tools.constants import color_name
 
 logger = logging.getLogger(__name__)
 
 _NEVER_DELETED = ("0", "defpoints")
-_COLOR_NAMES = {number: name for name, number in COLOR_MAP.items()}
-
-
-def color_name(color: int) -> str:
-    """Return the name of a color, or its number if it has none."""
-    return _COLOR_NAMES.get(color, str(color))
 
 
 class DxfLayerMixin(DxfBase):

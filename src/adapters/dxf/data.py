@@ -3,11 +3,10 @@
 import json
 import logging
 from collections import Counter
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, TYPE_CHECKING
 
 from adapters.dxf.base import DxfBase, object_name
 from adapters.dxf.geometry import read_pieces
-from adapters.dxf.layers import color_name
 from adapters.dxf.outlines import (
     arc_length,
     is_flat_polyline,
@@ -22,27 +21,14 @@ from adapters.mixins.entity_data_mixin import (
     drawing_units,
     update_metadata,
 )
-from adapters.mixins.export_mixin import ExportMixin
+from adapters.mixins.export_mixin import PROGRESS_INTERVAL, ExportMixin
+from adapters.mixins.inspection_mixin import COUNTED_TYPES
 from adapters.outline_geometry import outline_area, outline_length
 from core import CADOperationError
+from mcp_tools.constants import color_name
 
 logger = logging.getLogger(__name__)
 
-_COUNTED_TYPES = {
-    "LINE": "Line",
-    "LWPOLYLINE": "Polyline",
-    "POLYLINE": "Polyline2D",
-    "CIRCLE": "Circle",
-    "ARC": "Arc",
-    "TEXT": "Text",
-    "MTEXT": "MText",
-    "INSERT": "Block",
-    "SPLINE": "Spline",
-    "ELLIPSE": "Ellipse",
-    "HATCH": "Hatch",
-    "DIMENSION": "Dimension",
-}
-_PROGRESS_INTERVAL = 1000
 _WINDOW_REACH = 1.0  # Metres from the outline to the middle of a window, at most
 
 
@@ -83,6 +69,10 @@ def _measures(entity: Any) -> Dict[str, float]:
 
 class DxfDataMixin(DxfBase, ExportMixin):
     """Mixin for data. The Excel file is written as with a CAD."""
+
+    if TYPE_CHECKING:
+
+        def get_selected_entity_handles(self) -> List[str]: ...
 
     def measure_areas(
         self, handles: Optional[List[str]] = None, layer: Optional[str] = None
@@ -190,7 +180,7 @@ class DxfDataMixin(DxfBase, ExportMixin):
         """Return how many entities there are of the most common types."""
         counts = Counter(entity.dxftype() for entity in self._all_entities())
         return {
-            name: counts[kind] for kind, name in _COUNTED_TYPES.items() if counts[kind]
+            name: counts[kind] for kind, name in COUNTED_TYPES.items() if counts[kind]
         }
 
     def extract_drawing_data(
@@ -212,18 +202,17 @@ class DxfDataMixin(DxfBase, ExportMixin):
         entities = entities[offset : offset + limit if limit > 0 else None]
         rows = []
         for number, entity in enumerate(entities, 1):
-            color = entity.dxf.color
             rows.append(
                 {
                     "Handle": entity.dxf.handle,
                     "ObjectType": object_name(entity),
                     "Layer": entity.dxf.layer,
-                    "Color": "ByLayer" if color == 256 else color_name(color),
+                    "Color": color_name(entity.dxf.color),
                     **_measures(entity),
                     "Name": entity.dxf.name if entity.dxftype() == "INSERT" else "",
                 }
             )
-            done = number == len(entities) or number % _PROGRESS_INTERVAL == 0
+            done = number == len(entities) or number % PROGRESS_INTERVAL == 0
             if progress_callback and done:
                 progress_callback(number, len(entities))
         return rows

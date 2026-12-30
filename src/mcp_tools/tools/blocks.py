@@ -136,17 +136,7 @@ def _list(spec: Dict[str, Any]) -> Dict[str, Any]:
     """
     adapter = get_current_adapter()
     blocks = adapter.list_blocks()
-    result = {"success": True, "count": len(blocks), "blocks": blocks}
-
-    if blocks:
-        result["_meta"] = {
-            "ui": {
-                "resourceUri": "ui://multicad/block_browser",
-                "data": {"blocks": blocks},
-            }
-        }
-
-    return result
+    return {"success": True, "count": len(blocks), "blocks": blocks}
 
 
 def _info(spec: Dict[str, Any]) -> Dict[str, Any]:

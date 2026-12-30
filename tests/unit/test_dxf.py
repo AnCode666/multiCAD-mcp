@@ -7,6 +7,7 @@ from pathlib import Path
 
 import ezdxf
 import pytest
+from openpyxl import load_workbook
 from fastmcp import Client, FastMCP
 from PIL import Image
 
@@ -445,5 +446,6 @@ def test_export(adapter, tmp_path):
     assert (circle["ObjectType"], circle["Color"]) == ("AcDbCircle", "red")
     assert (circle["Area"], line["Length"]) == (314.159, 5)
     assert (arc["Length"], arc["Radius"]) == (31.416, 10)
-    assert adapter.export_to_excel("data.xlsx")
-    assert (tmp_path / "sheets" / "data.xlsx").is_file()
+    path = adapter.export_to_excel("data.xlsx")
+    assert path == str(tmp_path / "sheets" / "data.xlsx")
+    assert load_workbook(path).sheetnames == ["Drawing Data", "Layers", "Blocks"]

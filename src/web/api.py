@@ -127,11 +127,8 @@ def api_cad_export() -> dict:
 
         adapter = get_adapter(only_if_running=True)
         if adapter:
-            success = adapter.export_to_excel()
-            return {
-                "success": success,
-                "detail": "Exportado con éxito" if success else "Error al exportar",
-            }
+            path = adapter.export_to_excel()
+            return {"success": True, "detail": f"Exportado: {path}"}
         else:
             return {
                 "success": False,
@@ -188,12 +185,6 @@ class DashboardCache:
         """Read cache from dashboard thread."""
         with self._lock:
             return self._data.get(key, default)
-
-    def snapshot(self) -> Dict[str, Any]:
-        """Get a full copy of the cache."""
-        with self._lock:
-            return dict(self._data)
-
 
 _cache = DashboardCache()
 
