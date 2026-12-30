@@ -57,6 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Screenshot** showed the windows in front of the CAD instead of the CAD. It no longer takes the focus either, and it works in BricsCAD.
 - **Export**: arcs had no length in AutoCAD, frozen layers were shown as visible, and in BricsCAD the blocks were counted as 0 and the locked layers were left out. A text that starts with `=` is no longer an Excel formula.
 - **Disconnect** connected again at once to refresh the dashboard. The dashboard also said that it was connected after closing the CAD.
 - **Connecting** waited one second for each CAD that was not open.
