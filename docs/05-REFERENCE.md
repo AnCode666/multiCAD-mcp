@@ -433,6 +433,14 @@ save|plan.pdf|pdf|A1
 
 ---
 
+## Confirmation
+
+`manage_files` asks the user before what `undo` cannot bring back: `save` with `overwrite` and `close|false`. It asks once for all the operations of a call.
+
+- Without a yes, **no operation of that call** is done, not even the others.
+- The client shows the question (MCP *elicitation*). If it cannot, the operations run without asking.
+- Each tool also tells the client what it can do: `prompt_user` changes nothing, `manage_entities`, `manage_layers`, `manage_blocks`, `manage_layouts` and `manage_files` can delete or replace, and the rest only add or change (`readOnlyHint`, `destructiveHint`).
+
 ## Common Parameters
 
 ### Coordinates

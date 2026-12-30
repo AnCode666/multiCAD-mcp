@@ -156,7 +156,7 @@ LAYOUT_DISPATCH: Dispatch = {
 def register_layout_tools(mcp):
     """Register the layout tool with FastMCP."""
 
-    @cad_tool(mcp, "manage_layouts")
+    @cad_tool(mcp, "manage_layouts", destructive=True)
     def manage_layouts(
         operations: OperationsInput,
     ) -> str:

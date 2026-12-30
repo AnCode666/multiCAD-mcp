@@ -69,7 +69,7 @@ def _parse_request(text: str) -> PromptUserRequest:
 def register_interaction_tools(mcp):
     """Register the tool to ask the user with FastMCP."""
 
-    @cad_tool(mcp, "prompt_user")
+    @cad_tool(mcp, "prompt_user", read_only=True)
     def prompt_user(
         input: OperationsInput,
         timeout: Annotated[

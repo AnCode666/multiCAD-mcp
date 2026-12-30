@@ -326,7 +326,7 @@ BLOCK_DISPATCH: Dispatch = {
 def register_block_tools(mcp) -> None:
     """Register unified block management tool with FastMCP."""
 
-    @cad_tool(mcp, "manage_blocks")
+    @cad_tool(mcp, "manage_blocks", destructive=True)
     def manage_blocks(
         operations: OperationsInput,
     ) -> str:

@@ -732,7 +732,7 @@ ENTITY_DISPATCH: Dispatch = {
 def register_entity_tools(mcp):
     """Register unified entity management tool with FastMCP."""
 
-    @cad_tool(mcp, "manage_entities")
+    @cad_tool(mcp, "manage_entities", destructive=True)
     def manage_entities(
         operations: OperationsInput,
     ) -> str:

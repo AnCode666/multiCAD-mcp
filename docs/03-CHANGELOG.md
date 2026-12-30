@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Confirmation**: the user has to accept what has no undo (`save` with `overwrite`, `close|false`), if the MCP client can ask. Every tool also says if it only reads or if it can delete.
 - **Progress reporting** for batch drawing and data export.
 - **Command line**: `multicad-mcp` with `--transport`, `--host`, `--port` and `--no-dashboard`. Contributed by Jose Manuel Caamaño (#5).
 - **Native lists and objects**: Tools accept real JSON arrays and objects as well as text. Contributed by Jose Manuel Caamaño (#5).
