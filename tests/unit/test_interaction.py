@@ -2,7 +2,7 @@
 
 import json
 import threading
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, call, patch
 
 import pythoncom
 import pytest
@@ -214,7 +214,8 @@ async def test_invalid_requests_do_not_reach_the_cad(request_text):
     result = await call_tool(adapter, {"input": request_text})
     assert result["success"] is False
     assert result["error"]
-    assert adapter.mock_calls == []
+    # Only the decorator uses it, to find the active drawing
+    assert adapter.mock_calls == [call.check_document_change()]
 
 
 async def call_tool(adapter, arguments):

@@ -31,10 +31,10 @@ from core import (
     ConfigManager,
 )
 from mcp_tools.constants import (
-    COLOR_MAP,
     AUTOCAD_WINDOW_CLASSES,
     CLICK_DELAY,
     CLICK_HOLD_DELAY,
+    color_index,
 )
 
 logger = logging.getLogger(__name__)
@@ -366,9 +366,8 @@ class UtilityMixin:
         return degrees * math.pi / 180.0
 
     def _get_color_index(self, color_name: str) -> int:
-        """Get CAD color index from color name."""
-        color_name = color_name.lower().replace(" ", "_")
-        return COLOR_MAP.get(color_name, 7)  # Default white
+        """Get CAD color index from color name or number."""
+        return color_index(color_name)
 
     def _apply_properties(
         self,
@@ -377,16 +376,28 @@ class UtilityMixin:
         color: str | int,
         lineweight: int = 0,
     ) -> None:
-        """Apply common properties to an entity."""
+        """Apply common properties to a new entity. Create its layer if needed.
+
+        Raises:
+            CADOperationError: If they cannot be applied. The entity is deleted.
+        """
         try:
-            entity.Layer = layer
-            if isinstance(color, str):
-                color = self._get_color_index(color)
-            entity.Color = color
+            entity.Color = color_index(color)
             if lineweight > 0:
                 entity.LineWeight = self.validate_lineweight(lineweight)
+            try:
+                entity.Layer = layer  # The last: it can be locked
+            except Exception:
+                self._get_document("draw").Layers.Add(layer)
+                entity.Layer = layer
         except Exception as e:
-            logger.warning(f"Failed to apply properties: {e}")
+            try:
+                entity.Delete()
+            except Exception as error:
+                logger.warning(f"Could not delete the incomplete entity: {error}")
+            raise CADOperationError(
+                "draw", f"layer '{layer}' or color '{color}' not applied: {e}"
+            ) from e
 
     def _track_entity(self, entity: Any, entity_type: str) -> None:
         """Track entity in drawing state."""

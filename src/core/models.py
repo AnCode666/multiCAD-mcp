@@ -6,7 +6,7 @@ Provides runtime validation for coordinates, colors, layers, and drawing request
 
 from typing import Literal, Tuple, Optional, Union, List
 from pydantic import BaseModel, Field, field_validator, model_validator
-from mcp_tools.constants import COLOR_MAP
+from mcp_tools.constants import color_index
 
 
 class CoordinateModel(BaseModel):
@@ -72,29 +72,14 @@ class ColorValidator(BaseModel):
     @classmethod
     def validate_color(cls, v: Union[str, int]) -> Union[str, int]:
         """Validate color is either a known name or valid ACI index."""
-        if isinstance(v, str):
-            # Normalize to lowercase with underscores
-            color_name = v.lower().replace(" ", "_")
-            if color_name not in COLOR_MAP:
-                valid_colors = ", ".join(sorted(COLOR_MAP.keys()))
-                raise ValueError(
-                    f"Invalid color name '{v}'. Valid colors: {valid_colors}"
-                )
-            return color_name
-        elif isinstance(v, int):
-            # Validate ACI index range (0-256)
-            # 0-255 are standard colors, 256 is ByLayer
-            if not (0 <= v <= 256):
-                raise ValueError(f"ACI color index must be 0-256, got {v}")
-            return v
-        else:
-            raise ValueError(f"Color must be string or int, got {type(v)}")
+        index = color_index(v)
+        if isinstance(v, str) and not v.strip().isdecimal():
+            return v.strip().lower().replace(" ", "_")
+        return index
 
     def to_aci(self) -> int:
         """Convert color to ACI index."""
-        if isinstance(self.color, int):
-            return self.color
-        return COLOR_MAP.get(self.color, 7)  # Default to white
+        return color_index(self.color)
 
 
 class LayerValidator(BaseModel):

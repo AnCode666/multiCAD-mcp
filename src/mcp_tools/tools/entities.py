@@ -119,6 +119,22 @@ def _select(spec: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _edit_result(found: Dict[str, Any], detail: str) -> Dict[str, Any]:
+    """Build the result of a change to several entities. It fails if none changed."""
+    changed, skipped = found["changed"], found["skipped"]
+    result: Dict[str, Any] = {
+        "success": bool(changed),
+        "count": len(changed),
+        "detail": detail,
+    }
+    if skipped:
+        result["skipped"] = grouped_handles(skipped)
+        result["detail"] += f", skipped {sum(map(len, skipped.values()))}"
+    if not changed:
+        result["error"] = "; ".join(skipped) or "no entities given"
+    return result
+
+
 def _move(spec: Dict[str, Any]) -> Dict[str, Any]:
     """Move entities by a displacement offset.
 
@@ -133,14 +149,10 @@ def _move(spec: Dict[str, Any]) -> Dict[str, Any]:
         handles=handle_list,
         displacement=(spec["offset_x"], spec["offset_y"]),
     )
-    success = get_current_adapter().move_entities(
+    found = get_current_adapter().move_entities(
         validated.handles, spec["offset_x"], spec["offset_y"]
     )
-    return {
-        "success": success,
-        "count": len(handle_list),
-        "detail": f"Moved by ({spec['offset_x']}, {spec['offset_y']})",
-    }
+    return _edit_result(found, f"Moved by ({spec['offset_x']}, {spec['offset_y']})")
 
 
 def _rotate(spec: Dict[str, Any]) -> Dict[str, Any]:
@@ -158,14 +170,13 @@ def _rotate(spec: Dict[str, Any]) -> Dict[str, Any]:
         base_point=(spec["center_x"], spec["center_y"]),
         angle=spec["angle"],
     )
-    success = get_current_adapter().rotate_entities(
+    found = get_current_adapter().rotate_entities(
         validated.handles, spec["center_x"], spec["center_y"], validated.angle
     )
-    return {
-        "success": success,
-        "count": len(handle_list),
-        "detail": f"Rotated {spec['angle']}° around ({spec['center_x']}, {spec['center_y']})",
-    }
+    return _edit_result(
+        found,
+        f"Rotated {spec['angle']}° around ({spec['center_x']}, {spec['center_y']})",
+    )
 
 
 def _scale(spec: Dict[str, Any]) -> Dict[str, Any]:
@@ -183,17 +194,16 @@ def _scale(spec: Dict[str, Any]) -> Dict[str, Any]:
         base_point=(spec["center_x"], spec["center_y"]),
         scale_factor=spec["scale_factor"],
     )
-    success = get_current_adapter().scale_entities(
+    found = get_current_adapter().scale_entities(
         validated.handles,
         spec["center_x"],
         spec["center_y"],
         validated.scale_factor,
     )
-    return {
-        "success": success,
-        "count": len(handle_list),
-        "detail": f"Scaled {spec['scale_factor']}x around ({spec['center_x']}, {spec['center_y']})",
-    }
+    return _edit_result(
+        found,
+        f"Scaled {spec['scale_factor']}x around ({spec['center_x']}, {spec['center_y']})",
+    )
 
 
 def _set_color(spec: Dict[str, Any]) -> Dict[str, Any]:
@@ -207,12 +217,8 @@ def _set_color(spec: Dict[str, Any]) -> Dict[str, Any]:
     """
     handle_list = parse_handles(spec["handles"])
     color = spec["color"]
-    success = get_current_adapter().change_entity_color(handle_list, color)
-    return {
-        "success": success,
-        "count": len(handle_list),
-        "detail": f"Color set to '{color}'",
-    }
+    found = get_current_adapter().change_entity_color(handle_list, color)
+    return _edit_result(found, f"Color set to '{color}'")
 
 
 def _set_layer(spec: Dict[str, Any]) -> Dict[str, Any]:
@@ -226,12 +232,8 @@ def _set_layer(spec: Dict[str, Any]) -> Dict[str, Any]:
     """
     handle_list = parse_handles(spec["handles"])
     layer_name = spec["layer_name"]
-    success = get_current_adapter().change_entity_layer(handle_list, layer_name)
-    return {
-        "success": success,
-        "count": len(handle_list),
-        "detail": f"Moved to layer '{layer_name}'",
-    }
+    found = get_current_adapter().change_entity_layer(handle_list, layer_name)
+    return _edit_result(found, f"Moved to layer '{layer_name}'")
 
 
 def _set_color_bylayer(spec: Dict[str, Any]) -> Dict[str, Any]:
@@ -256,20 +258,18 @@ def _set_color_bylayer(spec: Dict[str, Any]) -> Dict[str, Any]:
         logger.warning(f"Failed to parse handles in set_color_bylayer: {e}")
         return {"success": False, "error": f"Invalid handles format: {e}"}
 
-    try:
-        result = get_current_adapter().set_entities_color_bylayer(handles_list)
-        return {
-            "success": result.get("changed", 0) > 0,
-            "count": result.get("total", len(handles_list)),
-            "detail": f"Set {result.get('changed', 0)} entities to ByLayer color",
-        }
-    except Exception as e:
-        logger.error(f"set_color_bylayer failed: {e}")
-        return {"success": False, "error": str(e)}
+    result = get_current_adapter().set_entities_color_bylayer(handles_list)
+    found: Dict[str, Any] = {"changed": [], "skipped": {}}
+    for item in result["results"]:
+        if item["success"]:
+            found["changed"].append(item["handle"])
+        else:
+            found["skipped"].setdefault(item["error"], []).append(item["handle"])
+    return _edit_result(found, "Color set to ByLayer")
 
 
 def _copy(spec: Dict[str, Any]) -> Dict[str, Any]:
-    """Copy entities to the clipboard.
+    """Remember entities, to paste them in this or in another open drawing.
 
     Args:
         spec: Operation spec with keys: handles (str).
@@ -278,16 +278,8 @@ def _copy(spec: Dict[str, Any]) -> Dict[str, Any]:
         Dict with keys: success (bool), count (int), detail (str).
     """
     handle_list = parse_handles(spec["handles"])
-    success = get_current_adapter().copy_entities(handle_list)
-    return {
-        "success": success,
-        "count": len(handle_list),
-        "detail": (
-            f"Copied {len(handle_list)} entities to clipboard"
-            if success
-            else "Failed to copy entities"
-        ),
-    }
+    found = get_current_adapter().copy_entities(handle_list)
+    return _edit_result(found, "Copied, ready to paste")
 
 
 def _paste(spec: Dict[str, Any]) -> Dict[str, Any]:
@@ -308,12 +300,13 @@ def _paste(spec: Dict[str, Any]) -> Dict[str, Any]:
     except (ValueError, IndexError) as e:
         return {"success": False, "error": f"Invalid base_point coordinates: {e}"}
 
-    try:
-        get_current_adapter().paste_entities(bx, by)
-        return {"success": True, "detail": f"Pasted entities at ({bx}, {by})"}
-    except Exception as e:
-        logger.error(f"Paste failed: {e}")
-        return {"success": False, "error": str(e)}
+    handles = get_current_adapter().paste_entities(bx, by)
+    return {
+        "success": True,
+        "count": len(handles),
+        "handles": handles,
+        "detail": f"Pasted with the lower left corner at ({bx}, {by})",
+    }
 
 
 def _delete(spec: Dict[str, Any]) -> Dict[str, Any]:
@@ -327,15 +320,13 @@ def _delete(spec: Dict[str, Any]) -> Dict[str, Any]:
     """
     handle_list = parse_handles(spec["handles"])
     adapter = get_current_adapter()
-    deleted_count = 0
+    changed: List[str] = []
+    failed: List[str] = []
     for handle in handle_list:
-        if adapter.delete_entity(handle):
-            deleted_count += 1
-    return {
-        "success": deleted_count > 0,
-        "count": len(handle_list),
-        "detail": f"Deleted {deleted_count} entities",
-    }
+        (changed if adapter.delete_entity(handle) else failed).append(handle)
+    skipped = {"it does not exist or cannot be deleted": failed} if failed else {}
+    found = {"changed": changed, "skipped": skipped}
+    return _edit_result(found, f"Deleted {len(changed)} entities")
 
 
 def _text_options(spec: Dict[str, Any]) -> Dict[str, Any]:
@@ -669,7 +660,9 @@ def _label(spec: Dict[str, Any]) -> Dict[str, Any]:
         (float), skipped (dict, if any) and detail (str).
     """
     found = get_current_adapter().label_outlines(
-        required_handles(spec), height=positive_number(spec, "height"), layer=spec.get("layer")
+        required_handles(spec),
+        height=positive_number(spec, "height"),
+        layer=spec.get("layer"),
     )
     result = _annotation_result(found["labels"], found["skipped"], "labels", "Labelled")
     if found["labels"]:
@@ -802,6 +795,12 @@ def register_entity_tools(mcp):
                 boundary|x,y|layer            → boundary|5,5|ROOMS
                 envelope|handle|height|windows|window_height|party|north|units|filename
                                               → envelope|A1|2.7|WINDOWS|1.2|2,4
+
+                "color" = name, bylayer or number from 0 to 256. set_layer creates the
+                layer if needed. "count" is how many changed: the others are in "skipped".
+
+                paste puts the lower left corner of what was copied at the point, also in
+                another open drawing, and returns the new handles.
 
                 find_text and replace_text cover TEXT, MTEXT and block attributes in
                 model space and layouts, and ignore case by default. Run find_text

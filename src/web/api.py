@@ -1,19 +1,23 @@
 import collections
 import logging
 import threading
+from functools import wraps
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Callable, Dict, Optional, TypeVar
+from urllib.parse import urlsplit
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from __version__ import __version__
-from adapters.adapter_manager import AdapterRegistry, get_active_cad_type
-from core import get_supported_cads
+from adapters.adapter_manager import cad_lock
+from core import get_config, get_supported_cads
 
 logger = logging.getLogger(__name__)
+
+T = TypeVar("T")
 
 
 # ---------- In-memory log buffer for dashboard console ----------
@@ -74,9 +78,43 @@ log_handler.setLevel(logging.INFO)
 # FastAPI App
 api_app = FastAPI(title="multiCAD-MCP Dashboard API")
 
+_LOCAL_HOSTS = ("127.0.0.1", "localhost", "::1")
+
+
+@api_app.middleware("http")
+async def only_for_this_page(request: Request, call_next: Any) -> Response:
+    """Refuse the requests of other web pages, which could read the drawing.
+
+    A page can make its own name point to this computer, so the name is checked too,
+    unless the dashboard is open to the network.
+    """
+    host = request.headers.get("host", "")
+    origin = request.headers.get("origin")
+    is_local = get_config().dashboard.host in _LOCAL_HOSTS
+    if (is_local and urlsplit(f"//{host}").hostname not in _LOCAL_HOSTS) or (
+        origin is not None and urlsplit(origin).netloc != host
+    ):
+        return JSONResponse({"detail": "Request from another page"}, status_code=403)
+    return await call_next(request)
+
+
+def uses_cad(function: Callable[..., T]) -> Callable[..., T]:
+    """Wait until no other call is using the CAD.
+
+    The endpoints with it cannot be async: they would stop the whole server.
+    """
+
+    @wraps(function)
+    def wrapper(*args: Any, **kwargs: Any) -> T:
+        with cad_lock:
+            return function(*args, **kwargs)
+
+    return wrapper
+
 
 @api_app.post("/api/cad/export")
-async def api_cad_export() -> dict:
+@uses_cad
+def api_cad_export() -> dict:
     """Trigger an Excel export."""
     if not _cache.get("connected"):
         return {"success": False, "detail": "No CAD connection"}
@@ -102,7 +140,8 @@ async def api_cad_export() -> dict:
 
 
 @api_app.post("/api/cad/refresh")
-async def api_cad_trigger_refresh() -> dict:
+@uses_cad
+def api_cad_trigger_refresh() -> dict:
     """Trigger a manual refresh directly."""
     try:
         refresh_dashboard_cache()
@@ -329,21 +368,9 @@ async def api_health() -> dict:
     return {"status": "ok", "version": __version__}
 
 
-@api_app.get("/api/debug/registry")
-async def api_debug_registry() -> dict:
-    """Debug: check adapter registry and cache state."""
-    registry = AdapterRegistry.get_instance()
-    instances = registry.get_cad_instances()
-    return {
-        "registry_id": id(registry),
-        "active_cad_type": get_active_cad_type(),
-        "instances": list(instances.keys()),
-        "cache": _cache.snapshot(),
-    }
-
-
 @api_app.post("/api/cad/switch_drawing")
-async def api_cad_switch_drawing(request: SwitchDrawingRequest) -> dict:
+@uses_cad
+def api_cad_switch_drawing(request: SwitchDrawingRequest) -> dict:
     """Switch the active CAD drawing and trigger a cache refresh."""
     if not _cache.get("connected"):
         return {"success": False, "error": "No CAD connection"}
@@ -356,7 +383,8 @@ async def api_cad_switch_drawing(request: SwitchDrawingRequest) -> dict:
         return {"success": False, "error": "No active CAD adapter found"}
 
     try:
-        adapter.switch_drawing(request.drawing_name)
+        if not adapter.switch_drawing(request.drawing_name):
+            return {"success": False, "error": f"{request.drawing_name} is not open"}
         logger.info(f"Switched drawing to: {request.drawing_name}")
 
         # Trigger cache refresh synchronously
@@ -402,7 +430,8 @@ async def api_cad_blocks() -> dict:
 
 
 @api_app.get("/api/cad/entities")
-async def api_cad_entities(
+@uses_cad
+def api_cad_entities(
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=500, ge=1, le=2000),
     type: Optional[str] = Query(default=None),
@@ -503,6 +532,7 @@ async def api_cad_entities(
 
 
 @api_app.get("/api/cad/plan")
+@uses_cad
 def api_cad_plan() -> JSONResponse:
     """Get the visible part of the active drawing, to show it in the page.
 

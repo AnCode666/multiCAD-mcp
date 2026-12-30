@@ -241,7 +241,7 @@ def test_plan_of_an_empty_drawing(adapter):
 
 
 def test_plan_endpoint(adapter, monkeypatch):
-    client = TestClient(api.api_app)
+    client = TestClient(api.api_app, base_url="http://127.0.0.1")
     monkeypatch.setattr("adapters.adapter_manager.get_adapter", lambda **_: adapter)
     adapter.draw_line((0, 0), (10, 0))
     assert client.get("/api/cad/plan").json()["plan"]["name"] == "Drawing1.dxf"

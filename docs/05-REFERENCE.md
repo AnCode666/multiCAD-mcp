@@ -196,6 +196,12 @@ join|handles|tolerance       → join|A1,B2,C3
 boundary|x,y|layer           → boundary|5,5|ROOMS
 ```
 
+**Changes to several entities:** `count` is how many changed. The others are in `skipped`, with the reason. It is an error if none changed.
+
+**`set_color`:** a name, `bylayer`, or a number from 0 to 256. Another value is an error. **`set_layer`** creates the layer if needed.
+
+**`copy` and `paste`:** they do not use the clipboard of Windows. `paste` puts the lower left corner of what was copied at the point, also in another open drawing (only with a CAD), and returns the new handles.
+
 **`by`:** `color` | `layer` | `type`
 **`handles`:** comma-separated entity handles (e.g. `A1B2,C3D4`)
 
@@ -319,8 +325,8 @@ In both, `layer` is created if needed, and is the current one by default. A lock
 ## manage_files
 
 ```
-save|path_or_filename|format|paper  → save|plan.pdf|pdf|A1
-save|filename                 → save|backup.dwg
+save                          # save in its own file
+save|path_or_filename|format|paper|overwrite → save|plan.pdf|pdf|A1
 open|path                     → open|C:/drawings/plan.dwg
 new                           # create new drawing
 close|save_changes            → close|true
@@ -338,7 +344,10 @@ switch|drawing_name           → switch|floor_plan.dwg
 - A model in a 3D view, as in the BIM template of BricsCAD, is plotted in 3D. Change to a plan view first if you need one.
 - It is written with the PDF plotter of the CAD (`DWG To PDF` or `Print As PDF`). Without one, `Microsoft Print to PDF` is used, which has fewer paper sizes.
 - `open` accepts DWG and DXF files. If the file is already open, it becomes the active drawing.
-- Saving as DXF makes the open drawing that DXF file, as `SAVEAS` does in the CAD.
+- Saving with another name makes the open drawing the new file, as `SAVEAS` does in the CAD. The original stays as it was last saved.
+- If the name belongs to another drawing, it is an error. Use `save|plan.dwg|||true` to replace it. A PDF is always replaced.
+- `close` is an error if there are unsaved changes: use `close|true` to save them or `close|false` to discard them. A DXF without a CAD does not know if it changed, so it always asks unless it is blank.
+- `switch` and `open` are an error if the CAD does not go to the drawing.
 
 ---
 

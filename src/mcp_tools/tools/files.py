@@ -37,6 +37,8 @@ def _save(spec: Dict[str, Any]) -> Dict[str, Any]:
         spec: Operation spec with keys: filepath (str, optional), filename (str, optional),
             format (str, optional): 'dwg', 'dxf' or 'pdf'. By default, the extension of
             the file, or the usual one of the CAD. paper (str, optional): 'A4' to 'A0', for PDF.
+            overwrite (bool, optional): replace another drawing.
+            Without filepath and filename, the drawing is saved in its own file.
 
     Returns:
         Dict with keys: success (bool), detail (str), path (str, file actually written).
@@ -46,13 +48,17 @@ def _save(spec: Dict[str, Any]) -> Dict[str, Any]:
     extension = Path(filepath or filename).suffix.lower().lstrip(".")
     adapter = get_current_adapter()
     known = extension in ("dwg", "dxf", "pdf")
-    fmt = spec.get("format") or (extension if known else adapter.default_format)
+    has_name = bool(filepath or filename)
+    usual = (extension if known else adapter.default_format) if has_name else ""
+    fmt = spec.get("format") or usual
+    original = adapter._get_document("save").FullName
 
     saved_path = adapter.save_drawing(
         filepath=filepath,
         filename=filename,
         format=fmt,
         paper=spec.get("paper") or "",
+        overwrite=bool(spec.get("overwrite", False)),
     )
 
     if saved_path:
@@ -64,6 +70,12 @@ def _save(spec: Dict[str, Any]) -> Dict[str, Any]:
                 "requested location. To save elsewhere, set "
                 "output.allow_arbitrary_paths to true in config.json and use an "
                 "absolute path"
+            )
+        moved = original and Path(original) != Path(saved_path)
+        if moved and Path(saved_path).suffix.lower() != ".pdf":
+            detail += (
+                f". The open drawing is now {saved_path}: "
+                f"{original} stays as it was last saved"
             )
         return {"success": True, "detail": detail, "path": saved_path}
 
@@ -120,17 +132,18 @@ def _close(spec: Dict[str, Any]) -> Dict[str, Any]:
     """Close the current drawing.
 
     Args:
-        spec: Operation spec with keys: save_changes (bool, optional, default False).
+        spec: Operation spec with keys: save_changes (bool, optional). Without it, it is
+            an error to have unsaved changes.
 
     Returns:
         Dict with keys: success (bool), detail (str).
     """
-    save_changes = spec.get("save_changes", False)
+    save_changes = spec.get("save_changes")
     adapter = get_current_adapter()
     success = adapter.close_drawing(save_changes=save_changes)
 
     if success:
-        action = "saved and closed" if save_changes else "closed without saving"
+        action = "saved and closed" if save_changes else "closed"
         open_drawings = adapter.get_open_drawings()
         detail = f"Drawing {action}"
         if open_drawings:
@@ -232,8 +245,8 @@ def register_file_tools(mcp):
         Args:
             operations: Operations in SHORTHAND format (one per line):
 
-                save|path_or_filename|format|paper → save|plan.pdf|pdf|A1
-                save|filename                 → save|backup.dwg
+                save                          → save (in its own file)
+                save|path_or_filename|format|paper|overwrite → save|plan.pdf|pdf|A1
                 open|path                     → open|C:/drawings/plan.dwg
                 new                           → new
                 close|save_changes            → close|true
@@ -245,7 +258,9 @@ def register_file_tools(mcp):
                 "paper" = "A4", "A3", "A2", "A1", "A0", only for PDF: the drawing is scaled
                 to fit it. Without it, an active layout is plotted on its own sheet at its
                 real scale, and the model is fitted to A3.
-                "save_changes" = true/false (default: false)
+                "overwrite" = true to replace another drawing. Without it, that is an error
+                "save_changes" = true to save, false to discard the changes. Without it,
+                closing a drawing with unsaved changes is an error
 
                 Example:
                     save|backup.dwg

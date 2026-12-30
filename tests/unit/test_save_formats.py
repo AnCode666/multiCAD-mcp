@@ -176,7 +176,7 @@ def test_unknown_format(cad):
         ("save|plan|PDF|a1", ("PDF", "a1")),
         ("save|plan.dxf", ("dxf", "")),
         ("save|plan", ("dwg", "")),
-        ("save", ("dwg", "")),
+        ("save", ("", "")),  # In its own file
     ],
 )
 @pytest.mark.asyncio
@@ -199,6 +199,7 @@ def test_open_goes_to_the_drawing_if_it_is_already_open(tmp_path):
     other, plan = MagicMock(FullName=""), MagicMock(FullName=str(path))
     application = MagicMock()
     application.Documents.__iter__.return_value = [other, plan]
+    application.ActiveDocument = plan
     adapter._get_application = MagicMock(return_value=application)
 
     assert adapter.open_drawing(str(path))

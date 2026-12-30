@@ -70,8 +70,9 @@ class DxfFileMixin(DxfBase, FileMixin):
         self,
         filepath: str = "",
         filename: str = "",
-        format: str = "dxf",
+        format: str = "",
         paper: str = "",
+        overwrite: bool = False,
     ) -> Optional[str]:
         """Save the drawing as DXF or PDF, in the same folder as with a CAD.
 
@@ -80,7 +81,7 @@ class DxfFileMixin(DxfBase, FileMixin):
         """
         if format.lower() == "dwg":
             raise unavailable("save as DWG", "Save it as DXF, which any CAD can open")
-        return super().save_drawing(filepath, filename, format, paper)
+        return super().save_drawing(filepath, filename, format, paper, overwrite)
 
     def _plot_pdf(self, document: Any, target: Path, paper: str) -> None:
         layout = active_layout(document.drawing)
@@ -108,19 +109,19 @@ class DxfFileMixin(DxfBase, FileMixin):
                 return True
         return False
 
-    def close_drawing(self, save_changes: bool = False) -> bool:
+    def close_drawing(self, save_changes: Optional[bool] = None) -> bool:
         """Close the active drawing. There is always one open: if needed, a blank one.
 
         Raises:
-            CADOperationError: If the changes are to be saved and it has no file yet.
+            CADOperationError: If it is not said what to do with the changes, or they
+                are to be saved and it has no file yet.
         """
         document = self.document
+        # shortcut: a DXF does not say if it changed, so ask unless it is blank
+        if document.file is not None or len(self._model) or save_changes:
+            self._check_changes(save_changes, document.file is not None)
         if save_changes:
-            if document.file is None:
-                raise CADOperationError(
-                    "close", "save the drawing first: it has no file"
-                )
-            document.SaveAs(document.FullName)
+            document.Save()
         self._documents.remove(document)
         self._activate(self._documents[-1] if self._documents else self._new_document())
         return True

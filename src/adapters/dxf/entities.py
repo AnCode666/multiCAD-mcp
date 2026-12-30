@@ -82,7 +82,7 @@ class DxfEntityMixin(DxfBase, EntityMixin):
             layout.delete_entity(entity)
 
         self._selected = [item for item in self._selected if item != handle.upper()]
-        return self._edit([handle], delete)
+        return bool(self._edit([handle], delete)["changed"])
 
     def get_entity_properties(self, handle: str) -> Dict[str, Any]:
         """Return the common properties of an entity, or nothing if it does not exist."""
@@ -109,19 +109,23 @@ class DxfEntityMixin(DxfBase, EntityMixin):
             if LineWeight.is_valid(properties.get("lineweight", -4)):
                 entity.dxf.lineweight = properties["lineweight"]
 
-        return self._edit([handle], change)
+        return bool(self._edit([handle], change)["changed"])
 
     @staticmethod
     def _paint(entity: Any, color: int) -> None:
         entity.dxf.discard("true_color")  # It would hide the other
         entity.dxf.color = color
 
-    def change_entity_color(self, handles: List[str], color: str | int) -> bool:
+    def change_entity_color(
+        self, handles: List[str], color: str | int
+    ) -> Dict[str, Any]:
         """Change the color of some entities."""
         index = self._color(color)
         return self._edit(handles, lambda entity: self._paint(entity, index))
 
-    def change_entity_layer(self, handles: List[str], layer_name: str) -> bool:
+    def change_entity_layer(
+        self, handles: List[str], layer_name: str
+    ) -> Dict[str, Any]:
         """Move some entities to a layer, created if needed."""
         name = self._use_layer(layer_name)
         return self._edit(handles, lambda entity: entity.dxf.set("layer", name))
@@ -151,14 +155,14 @@ class DxfEntityMixin(DxfBase, EntityMixin):
 
     def move_entities(
         self, handles: List[str], offset_x: float, offset_y: float
-    ) -> bool:
+    ) -> Dict[str, Any]:
         """Move some entities."""
         matrix = Matrix44.translate(offset_x, offset_y, 0)
         return self._edit(handles, lambda entity: _transform(entity, matrix))
 
     def rotate_entities(
         self, handles: List[str], center_x: float, center_y: float, angle: float
-    ) -> bool:
+    ) -> Dict[str, Any]:
         """Rotate some entities, with the angle in degrees."""
         turn = Matrix44.z_rotate(math.radians(angle))
         matrix = _around(center_x, center_y, turn)
@@ -166,10 +170,10 @@ class DxfEntityMixin(DxfBase, EntityMixin):
 
     def scale_entities(
         self, handles: List[str], center_x: float, center_y: float, scale_factor: float
-    ) -> bool:
+    ) -> Dict[str, Any]:
         """Scale some entities."""
         if scale_factor <= 0:
-            return False
+            raise CADOperationError("scale", "the factor must be greater than 0")
         resize = Matrix44.scale(scale_factor, scale_factor, scale_factor)
         matrix = _around(center_x, center_y, resize)
 
@@ -181,11 +185,12 @@ class DxfEntityMixin(DxfBase, EntityMixin):
 
         return self._edit(handles, scale)
 
-    def copy_entities(self, handles: List[str]) -> bool:
+    def copy_entities(self, handles: List[str]) -> Dict[str, Any]:
         """Keep a copy of some entities, to paste it in the same drawing."""
-        copies = self._for_each(handles, lambda entity: entity.copy(), {})
+        skipped: Dict[str, List[str]] = {}
+        copies = self._for_each(handles, lambda entity: entity.copy(), skipped)
         self._clipboard = (self.document, list(copies.values()))
-        return bool(copies)
+        return {"changed": list(copies), "skipped": skipped}
 
     def paste_entities(self, base_point_x: float, base_point_y: float) -> List[str]:
         """Paste the copied entities with their lower left corner at a point.
