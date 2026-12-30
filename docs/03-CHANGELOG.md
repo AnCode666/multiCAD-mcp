@@ -52,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Claude Desktop** could not use any tool: "this connection serves the handshake protocol era" (#33).
 - **`manage_session`** did not wait for the other calls, and `summary` could describe the previous drawing after changing it by hand.
 - **Two calls at once** could draw in different drawings. Now only one uses the CAD at a time, and the dashboard waits too.
 - **Switch** in BricsCAD said that it worked while its window was minimised, but the active drawing was the same.
