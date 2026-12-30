@@ -10,9 +10,9 @@ import pytest
 from fastmcp import Client, FastMCP
 from PIL import Image
 
-from core.models import DrawCircleRequest
-from mcp_tools.operations import run_operations
-from mcp_tools.tools import register_session_tools
+from multicad_mcp.core.models import DrawCircleRequest
+from multicad_mcp.mcp_tools.operations import run_operations
+from multicad_mcp.mcp_tools.tools import register_session_tools
 
 
 def _fail(_spec):
@@ -90,7 +90,9 @@ def test_a_picture_is_an_image_and_not_text(tmp_path, operation):
             )
             return result.content
 
-    with patch("mcp_tools.tools.session.get_adapter", return_value=adapter):
+    with patch(
+        "multicad_mcp.mcp_tools.tools.session.get_adapter", return_value=adapter
+    ):
         text, image = asyncio.run(call(operation))
         only_text = asyncio.run(call("list_supported"))
     assert json.loads(text.text)["results"][0]["path"] == str(path)

@@ -9,12 +9,15 @@ import pythoncom
 from fastmcp import Client, FastMCP
 from fastmcp.exceptions import ToolError
 
-from adapters import AutoCADAdapter
-from adapters.mixins.interaction_mixin import _drawing_view
-from core import CADBusyError, CADOperationError
-from mcp_tools.tools.interaction import _parse_request, register_interaction_tools
+from multicad_mcp.adapters import AutoCADAdapter
+from multicad_mcp.adapters.mixins.interaction_mixin import _drawing_view
+from multicad_mcp.core import CADBusyError, CADOperationError
+from multicad_mcp.mcp_tools.tools.interaction import (
+    _parse_request,
+    register_interaction_tools,
+)
 
-MIXIN = "adapters.mixins.interaction_mixin"
+MIXIN = "multicad_mcp.adapters.mixins.interaction_mixin"
 
 
 def com_error(code, description=None):
@@ -221,7 +224,9 @@ async def test_invalid_requests_do_not_reach_the_cad(request_text):
 async def call_tool(adapter, arguments):
     mcp = FastMCP("test")
     register_interaction_tools(mcp)
-    with patch("adapters.adapter_manager.get_adapter", return_value=adapter):
+    with patch(
+        "multicad_mcp.adapters.adapter_manager.get_adapter", return_value=adapter
+    ):
         async with Client(mcp) as client:
             response = await client.call_tool("prompt_user", arguments)
     return json.loads(response.content[0].text)
@@ -241,6 +246,6 @@ async def test_tool():
 
 @pytest.mark.asyncio
 async def test_server_offers_the_tool():
-    from server import mcp
+    from multicad_mcp.server import mcp
 
     assert "prompt_user" in [tool.name for tool in await mcp.list_tools()]

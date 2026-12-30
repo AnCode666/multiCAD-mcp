@@ -7,9 +7,9 @@ from unittest.mock import MagicMock, patch
 import pytest
 from fastmcp import Client, FastMCP
 
-from adapters import AutoCADAdapter
-from core import CADOperationError
-from mcp_tools.tools.files import register_file_tools
+from multicad_mcp.adapters import AutoCADAdapter
+from multicad_mcp.core import CADOperationError
+from multicad_mcp.mcp_tools.tools.files import register_file_tools
 
 AUTOCAD = "DWG To PDF.pc3"
 AUTOCAD_MEDIA = (
@@ -68,7 +68,7 @@ def cad(tmp_path):
         adapter.resolve_export_path = lambda name, _folder: str(tmp_path / name)
         return adapter, document
 
-    with patch("adapters.mixins.plot_mixin.PLOT_TIMEOUT", 0.3):
+    with patch("multicad_mcp.adapters.mixins.plot_mixin.PLOT_TIMEOUT", 0.3):
         yield build
 
 
@@ -185,7 +185,9 @@ async def test_tool_takes_the_format_from_the_name(operation, expected):
     adapter.save_drawing.return_value = "C:/out/plan"
     mcp = FastMCP("test")
     register_file_tools(mcp)
-    with patch("adapters.adapter_manager.get_adapter", return_value=adapter):
+    with patch(
+        "multicad_mcp.adapters.adapter_manager.get_adapter", return_value=adapter
+    ):
         async with Client(mcp) as client:
             response = await client.call_tool("manage_files", {"operations": operation})
     assert json.loads(response.content[0].text)["succeeded"] == 1

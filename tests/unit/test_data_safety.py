@@ -14,15 +14,15 @@ import win32gui
 from fastmcp import Client, FastMCP
 from starlette.testclient import TestClient
 
-from adapters import AutoCADAdapter, adapter_manager
-from adapters.ezdxf_adapter import EzdxfAdapter
-from core import CADOperationError, get_config
-from mcp_tools.tools import (
+from multicad_mcp.adapters import AutoCADAdapter, adapter_manager
+from multicad_mcp.adapters.ezdxf_adapter import EzdxfAdapter
+from multicad_mcp.core import CADOperationError, get_config
+from multicad_mcp.mcp_tools.tools import (
     register_entity_tools,
     register_file_tools,
     register_session_tools,
 )
-from web.api import api_app
+from multicad_mcp.web.api import api_app
 
 mcp = FastMCP("test")
 register_entity_tools(mcp)
@@ -418,7 +418,7 @@ def test_the_dashboard_on_the_network_only_checks_the_origin(monkeypatch):
 
 def test_the_dashboard_waits_for_its_turn(monkeypatch):
     refreshed = MagicMock()
-    monkeypatch.setattr("web.api.refresh_dashboard_cache", refreshed)
+    monkeypatch.setattr("multicad_mcp.web.api.refresh_dashboard_cache", refreshed)
     client = TestClient(api_app, base_url="http://127.0.0.1")
     with adapter_manager.cad_lock:
         call_ = threading.Thread(target=client.post, args=("/api/cad/refresh",))

@@ -223,14 +223,14 @@ Cache is automatically populated when:
 
 ## Configuration
 
-The dashboard provides a real-time view of the CAD state. This is configurable in `src/config.json`:
+The dashboard provides a real-time view of the CAD state. This is configurable in `%USERPROFILE%\.multicad-mcp\config.json`:
 
 - **Dashboard Port**: Change `dashboard.port` to your preferred port.
 - **Manual Refresh**: Click the "Refrescar" button to sync with current CAD state.
 
 ### Static Files
 
-Dashboard static files are located in `src/web/static/`. The server automatically mounts these at `/static/`.
+Dashboard static files are located in `src/multicad_mcp/web/static/`. The server automatically mounts these at `/static/`.
 
 ## Performance Considerations
 

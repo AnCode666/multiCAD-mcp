@@ -69,14 +69,14 @@ list_layers()      # Check layer visibility
 
 ### Changes not taking effect
 
-- Restart server after editing `src/config.json`
-- Verify JSON syntax: `python -m json.tool src/config.json`
+- Restart server after editing `%USERPROFILE%\.multicad-mcp\config.json`
+- Verify JSON syntax: `python -m json.tool "$HOME\.multicad-mcp\config.json"`
 
 ## Debug Tools
 
 ### Enable debug logging
 
-Edit `src/config.json`:
+Edit `%USERPROFILE%\.multicad-mcp\config.json`:
 ```json
 {"logging_level": "DEBUG"}
 ```
@@ -103,7 +103,7 @@ Browse to `http://localhost:3000` to test tools interactively.
 ### Test connection directly
 
 ```python
-from adapters import AutoCADAdapter
+from multicad_mcp.adapters import AutoCADAdapter
 adapter = AutoCADAdapter("autocad")
 adapter.connect()
 print(f"Connected: {adapter.is_connected()}")

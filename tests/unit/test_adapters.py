@@ -6,8 +6,9 @@ Tests adapter interface implementation and context managers.
 from unittest.mock import MagicMock, patch
 
 import pytest
-from src.adapters import AutoCADAdapter
-from src.core import CADInterface
+
+from multicad_mcp.adapters import AutoCADAdapter
+from multicad_mcp.core import CADInterface
 
 
 class TestAdapterInstantiation:
@@ -59,7 +60,7 @@ class TestContextManagers:
 
         with patch.object(adapter, "connect", return_value=False):
             # Should raise CADConnectionError if connection fails
-            from core.exceptions import CADConnectionError
+            from multicad_mcp.core.exceptions import CADConnectionError
 
             with pytest.raises(CADConnectionError):
                 with adapter:
@@ -69,7 +70,7 @@ class TestContextManagers:
         """Test that com_session properly initializes/uninitializes COM."""
         import sys
 
-        from src.adapters.autocad_adapter import com_session
+        from multicad_mcp.adapters.autocad_adapter import com_session
 
         if sys.platform != "win32":
             pytest.skip("COM only available on Windows")
@@ -89,7 +90,7 @@ class TestContextManagers:
 
     def test_selection_set_manager_creates_and_deletes(self):
         """Test that SelectionSetManager creates and deletes selection sets."""
-        from src.adapters.autocad_adapter import SelectionSetManager
+        from multicad_mcp.adapters.autocad_adapter import SelectionSetManager
 
         mock_document = MagicMock()
         mock_ss = MagicMock()
@@ -105,7 +106,7 @@ class TestContextManagers:
 
     def test_selection_set_manager_handles_existing(self):
         """Test that SelectionSetManager deletes existing selection set."""
-        from src.adapters.autocad_adapter import SelectionSetManager
+        from multicad_mcp.adapters.autocad_adapter import SelectionSetManager
 
         mock_document = MagicMock()
         mock_existing_ss = MagicMock()
@@ -128,7 +129,7 @@ class TestCADInterfaceContract:
 
     def test_adapter_implements_cad_interface(self):
         """Test that AutoCADAdapter implements CADInterface."""
-        from src.adapters.autocad_adapter import AutoCADAdapter
+        from multicad_mcp.adapters.autocad_adapter import AutoCADAdapter
 
         # Verify adapter inherits from CADInterface (check in MRO)
         mro_names = [c.__name__ for c in AutoCADAdapter.__mro__]
@@ -233,7 +234,7 @@ class TestLineWeightValidation:
 
     def test_lineweight_is_valid_check(self):
         """Test lineweight validity check."""
-        from src.core.cad_interface import LineWeight
+        from multicad_mcp.core.cad_interface import LineWeight
 
         assert LineWeight.is_valid(0) is True
         assert LineWeight.is_valid(50) is True
@@ -247,7 +248,7 @@ class TestColorEnums:
 
     def test_color_enum_has_standard_colors(self):
         """Test that Color enum has standard colors."""
-        from src.core.cad_interface import Color
+        from multicad_mcp.core.cad_interface import Color
 
         assert hasattr(Color, "BLACK")
         assert hasattr(Color, "RED")
@@ -257,7 +258,7 @@ class TestColorEnums:
 
     def test_color_enum_values_are_rgb_tuples(self):
         """Test that color values are RGB tuples."""
-        from src.core.cad_interface import Color
+        from multicad_mcp.core.cad_interface import Color
 
         for color in Color:
             assert isinstance(color.value, tuple)
@@ -278,7 +279,7 @@ class TestRefreshViewUndoRedo:
         2. SendCommand with REDRAW (most reliable visual update)
         3. Window click simulation (forces UI update)
         """
-        from src.adapters.autocad_adapter import AutoCADAdapter
+        from multicad_mcp.adapters.autocad_adapter import AutoCADAdapter
 
         adapter = AutoCADAdapter("autocad")
 
@@ -308,7 +309,7 @@ class TestRefreshViewUndoRedo:
         Removing refresh_view from undo/redo avoids contaminating
         the undo/redo stack with extra refresh commands.
         """
-        from src.adapters.autocad_adapter import AutoCADAdapter
+        from multicad_mcp.adapters.autocad_adapter import AutoCADAdapter
 
         adapter = AutoCADAdapter("autocad")
 
@@ -335,7 +336,7 @@ class TestRefreshViewUndoRedo:
         Removing refresh_view from undo/redo avoids contaminating
         the undo/redo stack with extra refresh commands.
         """
-        from src.adapters.autocad_adapter import AutoCADAdapter
+        from multicad_mcp.adapters.autocad_adapter import AutoCADAdapter
 
         adapter = AutoCADAdapter("autocad")
 
@@ -368,7 +369,7 @@ class TestDataExport:
 
     def test_normalize_coordinate_utility(self):
         """Test that CADInterface.normalize_coordinate works properly."""
-        from core import CADInterface
+        from multicad_mcp.core import CADInterface
 
         # Test 2D coordinate
         result_2d = CADInterface.normalize_coordinate((10.5, 20.5))
@@ -448,7 +449,7 @@ class TestBlockCreation:
             mock_existing_block  # Block exists (doesn't raise)
         )
 
-        from core.exceptions import CADOperationError
+        from multicad_mcp.core.exceptions import CADOperationError
 
         with (
             patch.object(adapter, "_validate_connection"),
@@ -565,7 +566,7 @@ class TestBlockCreation:
         mock_blocks.Item.side_effect = Exception("Block doesn't exist")
         mock_selection.Count = 0  # No selection
 
-        from core.exceptions import CADOperationError
+        from multicad_mcp.core.exceptions import CADOperationError
 
         with (
             patch.object(adapter, "_validate_connection"),
@@ -582,7 +583,7 @@ class TestBlockCreation:
         """Test that invalid block name raises error."""
         adapter = AutoCADAdapter("autocad")
 
-        from core.exceptions import InvalidParameterError
+        from multicad_mcp.core.exceptions import InvalidParameterError
 
         # Mock COM objects
         mock_app = MagicMock()

@@ -9,8 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Settings and logs** are in the folder of the user, `%USERPROFILE%\.multicad-mcp`. If you edited `src/config.json`, copy to `config.json` in that folder only what you changed. A `config.json` in the current folder is no longer read, the log no longer grows without a limit, and a wrong value is an error.
+- **One package**: the code is in `multicad_mcp`, so `from adapters import …` is now `from multicad_mcp.adapters import …`. Starting it with `src/server.py` still works.
 - **FastMCP 4.2 / MCP SDK 2.4**: Raised the minimum versions, and moved to the `fastmcp` import path. They need **Python 3.11** or newer.
-- **Safer default**: `output.allow_arbitrary_paths` now ships as `false`. Set it to `true` in `src/config.json` to save outside the output directory.
+- **Safer default**: `output.allow_arbitrary_paths` now ships as `false`. Set it to `true` in `config.json` to save outside the output directory.
 - **Save**: `save` alone saves the drawing in its own file. It is an error to replace another drawing without `overwrite` (`save|plan.dwg|||true`).
 - **Close**: `close` is an error if there are unsaved changes, instead of discarding them. Use `close|true` or `close|false`.
 - **Active drawing**: every tool works on the drawing that is active in the CAD, also if the user changed it by hand.

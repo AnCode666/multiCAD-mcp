@@ -2,7 +2,7 @@
 
 Drawing file operations: open, save, close, new, and multi-drawing management.
 
-::: adapters.mixins.file_mixin.FileMixin
+::: multicad_mcp.adapters.mixins.file_mixin.FileMixin
     options:
       show_source: false
       members_order: source

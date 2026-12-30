@@ -5,14 +5,17 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from adapters import AutoCADAdapter
-from core import CADOperationError, InvalidParameterError
-from mcp_tools.shorthand import (
+from multicad_mcp.adapters import AutoCADAdapter
+from multicad_mcp.core import CADOperationError, InvalidParameterError
+from multicad_mcp.mcp_tools.shorthand import (
     SESSION_OP_FIELDS,
     parse_session_input,
     parse_session_op_shorthand,
 )
-from mcp_tools.tools.session import SESSION_DISPATCH, register_session_tools
+from multicad_mcp.mcp_tools.tools.session import (
+    SESSION_DISPATCH,
+    register_session_tools,
+)
 
 
 @pytest.mark.parametrize(
@@ -173,7 +176,9 @@ def test_manage_session_runs_shorthand_and_reports_errors(adapter):
     register_session_tools(mcp)
     manage_session = mcp.tool.return_value.call_args.args[0]
 
-    with patch("mcp_tools.tools.session.get_adapter", return_value=adapter):
+    with patch(
+        "multicad_mcp.mcp_tools.tools.session.get_adapter", return_value=adapter
+    ):
         result = json.loads(manage_session("zw|0,0|10,5\nview|sideways\nzc\nnope"))
 
     assert [r["success"] for r in result["results"]] == [True, False, False, False]
@@ -190,10 +195,13 @@ def test_a_screenshot_only_shows_the_cad(tmp_path, minimised):
     path = str(tmp_path / "cad.png")
     adapter.resolve_export_path = MagicMock(return_value=path)
     with (
-        patch("adapters.mixins.view_mixin.win32gui.IsIconic", return_value=minimised),
-        patch("adapters.mixins.view_mixin.win32gui.ShowWindow") as show,
-        patch("adapters.mixins.view_mixin.time.sleep"),
-        patch("adapters.mixins.view_mixin.ImageGrab.grab") as grab,
+        patch(
+            "multicad_mcp.adapters.mixins.view_mixin.win32gui.IsIconic",
+            return_value=minimised,
+        ),
+        patch("multicad_mcp.adapters.mixins.view_mixin.win32gui.ShowWindow") as show,
+        patch("multicad_mcp.adapters.mixins.view_mixin.time.sleep"),
+        patch("multicad_mcp.adapters.mixins.view_mixin.ImageGrab.grab") as grab,
     ):
         assert adapter.get_screenshot() == {"path": path}
     grab.assert_called_once_with(window=42)

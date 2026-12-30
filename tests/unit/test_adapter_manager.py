@@ -4,11 +4,11 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from adapters import AutoCADAdapter
-from adapters.adapter_manager import AdapterRegistry
-from core import CADBusyError, CADConnectionError
+from multicad_mcp.adapters import AutoCADAdapter
+from multicad_mcp.adapters.adapter_manager import AdapterRegistry
+from multicad_mcp.core import CADBusyError, CADConnectionError
 
-CONNECTION = "adapters.mixins.connection_mixin"
+CONNECTION = "multicad_mcp.adapters.mixins.connection_mixin"
 
 
 @pytest.fixture
@@ -34,7 +34,7 @@ def detect():
             return MagicMock(connect=connect)
 
         registry = AdapterRegistry()
-        with patch("adapters.AutoCADAdapter", side_effect=build):
+        with patch("multicad_mcp.adapters.AutoCADAdapter", side_effect=build):
             registry.get_adapter()
         return registry.get_cad_type(), launched
 

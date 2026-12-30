@@ -8,11 +8,11 @@ import pytest
 import pythoncom
 from fastmcp import Client, FastMCP
 
-from adapters import AutoCADAdapter
-from adapters.com_reader import EntityReader, iter_entities
-from core import CADBusyError
-from mcp_tools.tools.entities import register_entity_tools
-from mcp_tools.tools.layers import register_layer_tools
+from multicad_mcp.adapters import AutoCADAdapter
+from multicad_mcp.adapters.com_reader import EntityReader, iter_entities
+from multicad_mcp.core import CADBusyError
+from multicad_mcp.mcp_tools.tools.entities import register_entity_tools
+from multicad_mcp.mcp_tools.tools.layers import register_layer_tools
 
 
 def line(handle, start, end, layer="walls"):
@@ -73,7 +73,7 @@ def audit(*spaces):
     with (
         patch("win32com.client.dynamic.Dispatch", side_effect=lambda item: item),
         patch(
-            "adapters.mixins.audit_mixin.iter_entities",
+            "multicad_mcp.adapters.mixins.audit_mixin.iter_entities",
             side_effect=lambda block, _ids: iter(block),
         ),
     ):
@@ -175,7 +175,9 @@ def test_unreadable_entity_does_not_stop_the_audit():
 
 
 def test_busy_cad_stops_the_audit():
-    with patch("adapters.mixins.audit_mixin.busy_timeouts", side_effect=[0, 1]):
+    with patch(
+        "multicad_mcp.adapters.mixins.audit_mixin.busy_timeouts", side_effect=[0, 1]
+    ):
         with pytest.raises(CADBusyError):
             audit([Unreadable(), Unreadable()])
 
@@ -224,7 +226,9 @@ def test_purge_ignores_external_reference_layers():
 
 def test_purge_stops_if_the_cad_is_busy():
     run, deleted, document = purge(("walls", IN_USE), ("empty", None))
-    with patch("adapters.mixins.layer_mixin.busy_timeouts", side_effect=[0, 1]):
+    with patch(
+        "multicad_mcp.adapters.mixins.layer_mixin.busy_timeouts", side_effect=[0, 1]
+    ):
         with pytest.raises(CADBusyError):
             run()
     assert deleted == []
@@ -234,7 +238,9 @@ def test_purge_stops_if_the_cad_is_busy():
 async def call_tool(register, name, operations, adapter):
     mcp = FastMCP("test")
     register(mcp)
-    with patch("adapters.adapter_manager.get_adapter", return_value=adapter):
+    with patch(
+        "multicad_mcp.adapters.adapter_manager.get_adapter", return_value=adapter
+    ):
         async with Client(mcp) as client:
             response = await client.call_tool(name, {"operations": operations})
     return json.loads(response.content[0].text)["results"][0]

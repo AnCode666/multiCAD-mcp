@@ -107,15 +107,14 @@ You can ask your AI assistant to execute complex tasks that require multiple too
 
 ## Configuration
 
-Edit `src/config.json` to customize:
+Create `%USERPROFILE%\.multicad-mcp\config.json` with only what you want to change. For example:
 
 ```json
 {
   "logging_level": "INFO",
   "cad": {
     "autocad": {
-      "startup_wait_time": 20,
-      "command_delay": 0.5
+      "startup_wait_time": 20
     }
   },
   "dashboard": {
@@ -132,7 +131,6 @@ Edit `src/config.json` to customize:
 
 - **`logging_level`**: Set to `DEBUG`, `INFO`, `WARNING`, or `ERROR` to control log verbosity
 - **`startup_wait_time`**: Seconds to wait for CAD application to start (increase if CAD is slow)
-- **`command_delay`**: Delay between commands in seconds
 - **`dashboard.port`**: Web dashboard port (default: 8888)
 - **`open_dashboard`**: [host, port] — open web dashboard in browser (default from config.json: 8888)
 - **`output.directory`**: Default directory for saved drawings and exports
@@ -144,22 +142,22 @@ Edit `src/config.json` to customize:
 
 multiCAD-mcp generates detailed logs to help diagnose issues:
 
-**Log Location**: `logs/multicad_mcp.log` (created automatically in the project's `logs/` directory)
+**Log Location**: `%USERPROFILE%\.multicad-mcp\logs\multicad_mcp.log` (created automatically. A large one is renamed to `multicad_mcp.old.log` at the next start)
 
 **View logs**:
 
 ```powershell
 # View latest 50 log entries
-Get-Content logs/multicad_mcp.log -Tail 50
+Get-Content "$HOME\.multicad-mcp\logs\multicad_mcp.log" -Tail 50
 
 # View all logs
-Get-Content logs/multicad_mcp.log
+Get-Content "$HOME\.multicad-mcp\logs\multicad_mcp.log"
 
 # Monitor logs in real-time (updates automatically)
-Get-Content logs/multicad_mcp.log -Wait -Tail 10
+Get-Content "$HOME\.multicad-mcp\logs\multicad_mcp.log" -Wait -Tail 10
 ```
 
-**Adjust log level** in `src/config.json`:
+**Adjust log level** in `%USERPROFILE%\.multicad-mcp\config.json`:
 
 ```json
 {
@@ -186,7 +184,7 @@ Available levels (from most to least verbose):
 
 The dashboard provides a real-time view of the CAD state. You can manually refresh the data using the "Refresh Now" button.
 
-- **Dashboard Port**: Change `dashboard.port` in `src/config.json` to your preferred port.
+- **Dashboard Port**: Change `dashboard.port` in `%USERPROFILE%\.multicad-mcp\config.json` to your preferred port.
 - **Manual Refresh**: Click the refresh button to sync with current CAD state.
 
 ### "Not connected"

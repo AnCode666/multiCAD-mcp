@@ -6,10 +6,10 @@ from unittest.mock import MagicMock
 import pytest
 from starlette.testclient import TestClient
 
-from adapters import adapter_manager
-from core import CADBusyError, CADConnectionError
-from mcp_tools.tools.session import _disconnect
-from web.api import _cache, api_app
+from multicad_mcp.adapters import adapter_manager
+from multicad_mcp.core import CADBusyError, CADConnectionError
+from multicad_mcp.mcp_tools.tools.session import _disconnect
+from multicad_mcp.web.api import _cache, api_app
 
 
 @pytest.fixture

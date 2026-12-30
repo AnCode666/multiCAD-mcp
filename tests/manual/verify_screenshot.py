@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 # Add src to path
 sys.path.append(os.path.join(os.path.dirname(__file__), '../../src'))
 
-from adapters import AutoCADAdapter
+from multicad_mcp.adapters import AutoCADAdapter
 
 def test_screenshot():
     logger.info("Testing screenshot functionality...")

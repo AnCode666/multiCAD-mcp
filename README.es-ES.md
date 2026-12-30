@@ -106,15 +106,14 @@ Puedes pedirle a tu asistente de IA que ejecute tareas complejas que requieren m
 
 ## Configuración
 
-Edita `src/config.json` para personalizar:
+Crea `%USERPROFILE%\.multicad-mcp\config.json` solo con lo que quieras cambiar. Por ejemplo:
 
 ```json
 {
   "logging_level": "INFO",
   "cad": {
     "autocad": {
-      "startup_wait_time": 20,
-      "command_delay": 0.5
+      "startup_wait_time": 20
     }
   },
   "dashboard": {
@@ -131,7 +130,6 @@ Edita `src/config.json` para personalizar:
 
 - **`logging_level`**: Establece `DEBUG`, `INFO`, `WARNING` o `ERROR` para controlar la verbosidad de los registros
 - **`startup_wait_time`**: Segundos de espera para que la aplicación CAD inicie (aumenta si el CAD es lento)
-- **`command_delay`**: Retardo entre comandos en segundos
 - **`dashboard.port`**: Puerto del panel web (predeterminado: 8888)
 - **`open_dashboard`**: [host, port] — abre el panel web en el navegador (predeterminado desde config.json: 8888)
 - **`output.directory`**: Directorio predeterminado para dibujos guardados y exportaciones
@@ -143,22 +141,22 @@ Edita `src/config.json` para personalizar:
 
 multiCAD-mcp genera registros detallados para ayudar a diagnosticar problemas:
 
-**Ubicación del Registro**: `logs/multicad_mcp.log` (se crea automáticamente en el directorio `logs/` del proyecto)
+**Ubicación del Registro**: `%USERPROFILE%\.multicad-mcp\logs\multicad_mcp.log` (se crea automáticamente. Si es grande, pasa a llamarse `multicad_mcp.old.log` en el siguiente arranque)
 
 **Ver registros**:
 
 ```powershell
 # Ver las últimas 50 entradas del registro
-Get-Content logs/multicad_mcp.log -Tail 50
+Get-Content "$HOME\.multicad-mcp\logs\multicad_mcp.log" -Tail 50
 
 # Ver todos los registros
-Get-Content logs/multicad_mcp.log
+Get-Content "$HOME\.multicad-mcp\logs\multicad_mcp.log"
 
 # Monitorear registros en tiempo real (se actualiza automáticamente)
-Get-Content logs/multicad_mcp.log -Wait -Tail 10
+Get-Content "$HOME\.multicad-mcp\logs\multicad_mcp.log" -Wait -Tail 10
 ```
 
-**Ajustar el nivel de registro** en `src/config.json`:
+**Ajustar el nivel de registro** en `%USERPROFILE%\.multicad-mcp\config.json`:
 
 ```json
 {
@@ -185,7 +183,7 @@ Niveles disponibles (de mayor a menor verbosidad):
 
 El panel ofrece una vista en tiempo real del estado del CAD. Puedes actualizar manualmente los datos usando el botón "Actualizar ahora".
 
-- **Puerto del Panel**: Cambia `dashboard.port` en `src/config.json` a tu puerto preferido.
+- **Puerto del Panel**: Cambia `dashboard.port` en `%USERPROFILE%\.multicad-mcp\config.json` a tu puerto preferido.
 - **Actualización Manual**: Haz clic en el botón de actualizar para sincronizar con el estado actual del CAD.
 
 ### "No conectado"

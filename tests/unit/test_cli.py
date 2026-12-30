@@ -4,8 +4,8 @@ from unittest.mock import patch
 
 import pytest
 
-import server
-from core import get_config
+from multicad_mcp import server
+from multicad_mcp.core import get_config
 
 
 @pytest.fixture(autouse=True)

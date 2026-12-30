@@ -12,9 +12,9 @@ import pythoncom
 import win32com.client
 import win32com.server.util
 
-from adapters import AutoCADAdapter, com_busy
-from adapters.mixins import export_mixin
-from core import CADBusyError
+from multicad_mcp.adapters import AutoCADAdapter, com_busy
+from multicad_mcp.adapters.mixins import export_mixin
+from multicad_mcp.core import CADBusyError
 
 
 class _Circle:

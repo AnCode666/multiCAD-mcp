@@ -6,17 +6,17 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from adapters import AutoCADAdapter
-from adapters.mixins.inspection_mixin import count_blocks
-from adapters.outline_geometry import in_outline
-from core import CADBusyError
-from mcp_tools.tools.entities import register_entity_tools
-from mcp_tools.tools.session import register_session_tools
+from multicad_mcp.adapters import AutoCADAdapter
+from multicad_mcp.adapters.mixins.inspection_mixin import count_blocks
+from multicad_mcp.adapters.outline_geometry import in_outline
+from multicad_mcp.core import CADBusyError
+from multicad_mcp.mcp_tools.tools.entities import register_entity_tools
+from multicad_mcp.mcp_tools.tools.session import register_session_tools
 
 SQUARE = ((0, 0), (10, 0), (10, 10), (0, 10))
 L_SHAPE = ((0, 0), (10, 0), (10, 5), (5, 5), (5, 10), (0, 10))
-READER = "adapters.mixins.entity_data_mixin.EntityReader"
-ITERATE = "adapters.mixins.inspection_mixin.iter_entities"
+READER = "multicad_mcp.adapters.mixins.entity_data_mixin.EntityReader"
+ITERATE = "multicad_mcp.adapters.mixins.inspection_mixin.iter_entities"
 
 
 @pytest.mark.parametrize(
@@ -66,8 +66,10 @@ def run(register, operations, document):
     register(mcp)
     tool = mcp.tool.return_value.call_args.args[0]
     with (
-        patch("adapters.adapter_manager.get_adapter", return_value=adapter),
-        patch("mcp_tools.tools.session.get_adapter", return_value=adapter),
+        patch(
+            "multicad_mcp.adapters.adapter_manager.get_adapter", return_value=adapter
+        ),
+        patch("multicad_mcp.mcp_tools.tools.session.get_adapter", return_value=adapter),
         patch("win32com.client.dynamic.Dispatch", lambda entity: entity),
         patch(READER, lambda entity, _ids: entity),
     ):
@@ -130,7 +132,10 @@ def test_at_with_a_busy_cad_is_an_error():
     broken = FakeEntity(Handle="A", ObjectName="AcDbCircle")
     with (
         patch(ITERATE, lambda *_args, **_kwargs: iter([broken])),
-        patch("adapters.mixins.inspection_mixin.busy_timeouts", side_effect=[0, 1]),
+        patch(
+            "multicad_mcp.adapters.mixins.inspection_mixin.busy_timeouts",
+            side_effect=[0, 1],
+        ),
         pytest.raises(CADBusyError),
     ):
         adapter.find_outlines_at(0, 0)
@@ -180,7 +185,10 @@ def test_summary_counts_the_layers_that_the_filter_skips():
     entities = [SimpleNamespace(Layer="base", ObjectName=name) for name in names]
     with (
         patch(ITERATE, lambda *_args: iter(entities)),
-        patch("adapters.mixins.inspection_mixin.drawing_units", lambda _: ("m", 1.0)),
+        patch(
+            "multicad_mcp.adapters.mixins.inspection_mixin.drawing_units",
+            lambda _: ("m", 1.0),
+        ),
     ):
         found = adapter.get_drawing_summary()
     assert found["layers"] == {"base": 3}

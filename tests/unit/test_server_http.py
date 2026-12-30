@@ -2,7 +2,7 @@
 
 from starlette.testclient import TestClient
 
-from server import build_http_app
+from multicad_mcp.server import build_http_app
 
 INITIALIZE = {
     "jsonrpc": "2.0",

@@ -6,19 +6,24 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from adapters import AutoCADAdapter
-from adapters.ezdxf_adapter import EzdxfAdapter
-from core import LineWeight
-from mcp_tools.constants import COLOR_MAP
-from mcp_tools.layer_templates import LAYER_TEMPLATE_ALIASES, LAYER_TEMPLATES
-from mcp_tools.tools.layers import register_layer_tools
+from multicad_mcp.adapters import AutoCADAdapter
+from multicad_mcp.adapters.ezdxf_adapter import EzdxfAdapter
+from multicad_mcp.core import LineWeight
+from multicad_mcp.mcp_tools.constants import COLOR_MAP
+from multicad_mcp.mcp_tools.layer_templates import (
+    LAYER_TEMPLATE_ALIASES,
+    LAYER_TEMPLATES,
+)
+from multicad_mcp.mcp_tools.tools.layers import register_layer_tools
 
 
 def run(adapter, operation):
     mcp = MagicMock()
     register_layer_tools(mcp)
     tool = mcp.tool.return_value.call_args.args[0]
-    with patch("adapters.adapter_manager.get_adapter", return_value=adapter):
+    with patch(
+        "multicad_mcp.adapters.adapter_manager.get_adapter", return_value=adapter
+    ):
         return json.loads(tool(operation))["results"][0]
 
 

@@ -10,8 +10,9 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
-from src.adapters import AutoCADAdapter
-from src.adapters.adapter_manager import AdapterRegistry
+
+from multicad_mcp.adapters import AutoCADAdapter
+from multicad_mcp.adapters.adapter_manager import AdapterRegistry
 
 
 class TestPathTraversal:
@@ -45,7 +46,9 @@ class TestPathTraversal:
 
             mock_config = MagicMock()
             mock_config.output.allow_arbitrary_paths = False
-            with patch("src.adapters.mixins.utility_mixin.ConfigManager") as mock_cm:
+            with patch(
+                "multicad_mcp.adapters.mixins.utility_mixin.ConfigManager"
+            ) as mock_cm:
                 mock_cm.return_value.config = mock_config
                 with pytest.raises(Exception):  # Catch any exception
                     adapter._validate_export_path(traversal_path, output_dir)
@@ -62,7 +65,9 @@ class TestPathTraversal:
             mock_config_instance = MagicMock()
             mock_config_instance.output.directory = str(output_dir)
 
-            with patch("core.get_config", return_value=mock_config_instance):
+            with patch(
+                "multicad_mcp.core.get_config", return_value=mock_config_instance
+            ):
                 # Safe path should work
                 result = adapter.resolve_export_path("my_drawing.dwg", "drawings")
                 assert "drawings" in result
@@ -80,7 +85,9 @@ class TestPathTraversal:
             mock_config_instance = MagicMock()
             mock_config_instance.output.directory = str(output_dir)
 
-            with patch("core.get_config", return_value=mock_config_instance):
+            with patch(
+                "multicad_mcp.core.get_config", return_value=mock_config_instance
+            ):
                 # Only the filename part should be used
                 result = adapter.resolve_export_path("../other/file.dwg", "drawings")
                 assert "file.dwg" in result
@@ -125,9 +132,9 @@ class TestCommandInjection:
 class TestThreadSafety:
     """Test suite for thread safety of singletons."""
 
-    def test_adapter_registry_thread_safe(self):
+    def test_adapter_registry_thread_safe(self, monkeypatch):
         """Test that AdapterRegistry singleton is thread-safe."""
-        AdapterRegistry.reset()
+        monkeypatch.setattr(AdapterRegistry, "_instance", None)
         instances = []
         lock = threading.Lock()
 
@@ -149,11 +156,11 @@ class TestThreadSafety:
         for instance in instances[1:]:
             assert instance is first_instance
 
-    def test_config_manager_thread_safe(self):
+    def test_config_manager_thread_safe(self, monkeypatch):
         """Test that ConfigManager singleton is thread-safe."""
-        from src.core.config import ConfigManager
+        from multicad_mcp.core.config import ConfigManager
 
-        ConfigManager.reset()
+        monkeypatch.setattr(ConfigManager, "_instance", None)
         instances = []
         lock = threading.Lock()
 
@@ -203,7 +210,9 @@ class TestInputValidation:
             mock_config_instance = MagicMock()
             mock_config_instance.output.directory = str(output_dir)
 
-            with patch("core.get_config", return_value=mock_config_instance):
+            with patch(
+                "multicad_mcp.core.get_config", return_value=mock_config_instance
+            ):
                 # Should handle unicode gracefully
                 result = adapter.resolve_export_path("drawing_tm.dwg", "drawings")
                 assert result is not None

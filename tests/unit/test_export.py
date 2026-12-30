@@ -7,9 +7,9 @@ from unittest.mock import MagicMock, patch
 import pytest
 from openpyxl import load_workbook
 
-from adapters import AutoCADAdapter
-from core import CADOperationError
-from mcp_tools.tools.export import register_export_tools
+from multicad_mcp.adapters import AutoCADAdapter
+from multicad_mcp.core import CADOperationError
+from multicad_mcp.mcp_tools.tools.export import register_export_tools
 
 
 class Entity(SimpleNamespace):
@@ -52,7 +52,7 @@ def adapter(tmp_path):
         assert batch_size == 1 or source is ENTITIES
         return iter(source)
 
-    with patch("adapters.mixins.export_mixin.iter_entities", iterate):
+    with patch("multicad_mcp.adapters.mixins.export_mixin.iter_entities", iterate):
         yield adapter
 
 
@@ -60,7 +60,9 @@ def export(adapter, **arguments):
     mcp = MagicMock()
     register_export_tools(mcp)
     tool = mcp.tool.return_value.call_args.args[0]
-    with patch("adapters.adapter_manager.get_adapter", return_value=adapter):
+    with patch(
+        "multicad_mcp.adapters.adapter_manager.get_adapter", return_value=adapter
+    ):
         return json.loads(tool(**arguments))
 
 

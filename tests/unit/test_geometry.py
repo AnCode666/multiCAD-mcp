@@ -9,13 +9,13 @@ from unittest.mock import MagicMock
 import pytest
 from fastapi.testclient import TestClient
 
-from adapters import AutoCADAdapter, crossings
-from adapters.crossings import Piece, arc_pieces, middle
-from adapters.ezdxf_adapter import EzdxfAdapter
-from core import CADOperationError
-from mcp_tools.decorators import set_current_adapter
-from mcp_tools.tools.entities import ENTITY_DISPATCH
-from web import api
+from multicad_mcp.adapters import AutoCADAdapter, crossings
+from multicad_mcp.adapters.crossings import Piece, arc_pieces, middle
+from multicad_mcp.adapters.ezdxf_adapter import EzdxfAdapter
+from multicad_mcp.core import CADOperationError
+from multicad_mcp.mcp_tools.decorators import set_current_adapter
+from multicad_mcp.mcp_tools.tools.entities import ENTITY_DISPATCH
+from multicad_mcp.web import api
 
 FAR = (440000.0, 4470000.0)  # Coordinates of a real survey
 
@@ -242,7 +242,9 @@ def test_plan_of_an_empty_drawing(adapter):
 
 def test_plan_endpoint(adapter, monkeypatch):
     client = TestClient(api.api_app, base_url="http://127.0.0.1")
-    monkeypatch.setattr("adapters.adapter_manager.get_adapter", lambda **_: adapter)
+    monkeypatch.setattr(
+        "multicad_mcp.adapters.adapter_manager.get_adapter", lambda **_: adapter
+    )
     adapter.draw_line((0, 0), (10, 0))
     assert client.get("/api/cad/plan").json()["plan"]["name"] == "Drawing1.dxf"
     adapter.get_plan = MagicMock(side_effect=CADOperationError("plan", "no copy"))

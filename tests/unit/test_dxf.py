@@ -11,11 +11,11 @@ from fastmcp import Client, FastMCP
 from openpyxl import load_workbook
 from PIL import Image
 
-import server
-from adapters import adapter_manager
-from adapters.ezdxf_adapter import EzdxfAdapter
-from core import get_config
-from mcp_tools.tools import (
+from multicad_mcp import server
+from multicad_mcp.adapters import adapter_manager
+from multicad_mcp.adapters.ezdxf_adapter import EzdxfAdapter
+from multicad_mcp.core import get_config
+from multicad_mcp.mcp_tools.tools import (
     register_block_tools,
     register_drawing_tools,
     register_entity_tools,
