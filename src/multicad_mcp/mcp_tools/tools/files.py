@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 
 
 def _warning() -> Dict[str, str]:
-    """Return what was lost in the conversion of a DWG without a CAD, if anything."""
+    """Return what a DWG loses without a CAD, if the drawing is one."""
     warning = getattr(get_current_adapter(), "warning", "")
     return {"warning": warning} if warning else {}
 
@@ -265,7 +265,7 @@ def register_file_tools(mcp):
 
                 "format" = "dwg", "dxf", "pdf" (default: the extension, or "dwg".
                 Without a CAD application, "dxf")
-                "warning" in the answer = what a DWG lost without a CAD: tell the user
+                "warning" in the answer = what a DWG loses without a CAD: tell the user
                 "paper" = "A4", "A3", "A2", "A1", "A0", only for PDF: the drawing is scaled
                 to fit it. Without it, an active layout is plotted on its own sheet at its
                 real scale, and the model is fitted to A3.

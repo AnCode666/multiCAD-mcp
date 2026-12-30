@@ -1,5 +1,6 @@
 """Command line options of the server."""
 
+import socket
 from unittest.mock import patch
 
 import pytest
@@ -23,11 +24,30 @@ def runners(monkeypatch):
 
 def test_stdio_starts_the_dashboard_in_background(runners):
     stdio, http, thread = runners
-    server.main(["--transport", "stdio", "--port", "9001"])
+    server.main(["--transport", "stdio"])
 
     stdio.assert_called_once_with(transport="stdio")
-    assert thread.call_args.kwargs["args"] == ("127.0.0.1", 9001)
+    (listener,) = thread.call_args.kwargs["args"]
+    with listener:
+        assert listener.getsockname() == ("127.0.0.1", get_config().dashboard.port)
     http.assert_not_called()
+
+
+def test_a_second_server_has_its_own_dashboard(runners):
+    with socket.create_server(("127.0.0.1", 0)) as first:
+        taken = first.getsockname()[1]
+        server.main(["--transport", "stdio", "--port", str(taken)])
+        with runners[2].call_args.kwargs["args"][0]:
+            assert get_config().dashboard.port > taken
+
+
+def test_the_tools_work_without_a_free_port(runners, monkeypatch):
+    stdio, _, thread = runners
+    monkeypatch.setattr(server, "_PORTS_TO_TRY", 1)
+    with socket.create_server(("127.0.0.1", 0)) as first:
+        server.main(["--transport", "stdio", "--port", str(first.getsockname()[1])])
+    stdio.assert_called_once()
+    thread.assert_not_called()
 
 
 def test_no_dashboard(runners):

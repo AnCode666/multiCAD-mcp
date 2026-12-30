@@ -9,6 +9,7 @@ Supports AutoCAD, ZWCAD, GstarCAD, and other COM-compatible CAD software.
 
 import argparse
 import logging
+import socket
 import sys
 import threading
 from collections.abc import Sequence
@@ -19,6 +20,7 @@ from fastmcp import FastMCP
 from multicad_mcp.__version__ import __title__, __version__
 from multicad_mcp.adapters.adapter_manager import use_adapter
 from multicad_mcp.core import get_config, get_supported_cads
+from multicad_mcp.core.config import DashboardConfig
 from multicad_mcp.mcp_tools.helpers import setup_logging, setup_utf8_encoding
 from multicad_mcp.mcp_tools.protocol import accept_mixed_protocol
 from multicad_mcp.mcp_tools.tools import (
@@ -110,6 +112,9 @@ logger.info(f"Supported CAD types: {', '.join(get_supported_cads())}")
 logger.info("CAD applications will be connected on first tool use (lazy loading)")
 
 
+_PORTS_TO_TRY = 20
+
+
 def _parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     """Parse the command line options."""
     parser = argparse.ArgumentParser(prog="multicad-mcp", description=__title__)
@@ -137,15 +142,41 @@ def _parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def _run_dashboard(host: str, port: int) -> None:
+def _listen(host: str, port: int) -> socket.socket:
+    """Take the port, or the next free one: each server has its own drawings.
+
+    Raises:
+        OSError: If none can be used.
+    """
+    family = socket.AF_INET6 if ":" in host else socket.AF_INET
+    last = port + _PORTS_TO_TRY - 1
+    for candidate in range(port, last):
+        try:
+            return socket.create_server((host, candidate), family=family)
+        except OSError as e:
+            logger.info(f"Port {candidate} cannot be used: {e}")
+    return socket.create_server((host, last), family=family)
+
+
+def _run_dashboard(listener: socket.socket) -> None:
     """Serve the dashboard alone (stdio mode, background thread)."""
     try:
-        logger.info(f"Starting dashboard on http://{host}:{port}")
-        uvicorn.run(api_app, host=host, port=port, log_level="warning")
-    except OSError as e:
-        logger.warning(f"Could not start dashboard on http://{host}:{port}: {e}")
+        config = uvicorn.Config(api_app, log_level="warning")
+        uvicorn.Server(config).run(sockets=[listener])
     except Exception as e:
         logger.warning(f"Dashboard error: {e}")
+
+
+def _start_dashboard(dashboard: DashboardConfig) -> None:
+    """Start the dashboard, and store the port that it got for open_dashboard."""
+    try:
+        listener = _listen(dashboard.host, dashboard.port)
+    except (OSError, OverflowError) as e:
+        logger.warning(f"Could not start the dashboard on {dashboard.host}: {e}")
+        return
+    dashboard.port = listener.getsockname()[1]
+    logger.info(f"Starting dashboard on http://{dashboard.host}:{dashboard.port}")
+    threading.Thread(target=_run_dashboard, args=(listener,), daemon=True).start()
 
 
 def main(argv: Sequence[str] | None = None) -> None:
@@ -183,9 +214,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             logger.info("Starting multiCAD-MCP server in stdio mode...")
 
             if not args.no_dashboard:
-                threading.Thread(
-                    target=_run_dashboard, args=(host, port), daemon=True
-                ).start()
+                _start_dashboard(dashboard)
 
             accept_mixed_protocol(mcp)
             mcp.run(transport="stdio")

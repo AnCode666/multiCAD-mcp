@@ -404,7 +404,7 @@ def register_session_tools(mcp):
                 - redo:           [count] (default count: 1)
 
                 Dashboard:
-                - open_dashboard: [host, port] — open web dashboard in browser (default from config.json)
+                - open_dashboard: [host, port] — open the web dashboard of this server in the browser. It finds its address: say host or port only if the user does
 
                 Shorthand example:
                 connect|bricscad

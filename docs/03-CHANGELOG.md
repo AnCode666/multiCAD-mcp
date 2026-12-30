@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Which CAD is used**: say it in the prompt, and `connect|bricscad` or `connect|dxf` (without a CAD) changes it at any time. With no CAD open, or several, the assistant gets the options of the computer to propose them, instead of opening or using one on its own.
 - **Settings and logs** are in the folder of the user, `%USERPROFILE%\.multicad-mcp`. If you edited `src/config.json`, copy to `config.json` in that folder only what you changed. A `config.json` in the current folder is no longer read, the log no longer grows without a limit, and a wrong value is an error.
+- **Several servers at once**: each one has its own dashboard, on the next free port if 8888 is taken. `open_dashboard` opens the one with your drawing.
 - **One package**: the code is in `multicad_mcp`, so `from adapters import …` is now `from multicad_mcp.adapters import …`. Starting it with `src/server.py` still works.
 - **FastMCP 4.2 / MCP SDK 2.4**: Raised the minimum versions, and moved to the `fastmcp` import path. They need **Python 3.11** or newer.
 - **Safer default**: `output.allow_arbitrary_paths` now ships as `false`. Set it to `true` in `config.json` to save outside the output directory.

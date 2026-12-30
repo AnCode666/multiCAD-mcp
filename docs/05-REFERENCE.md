@@ -426,9 +426,9 @@ save|plan.pdf|pdf|A1
 ```
 
 - Drawings are in memory: what is not saved is lost when the server stops. New ones are in millimetres.
-- DWG files need `cadcraft-cli.exe`, from the [releases of CADCraft](https://github.com/storytold/cadcraft/releases) (the portable zip for Windows), in `%USERPROFILE%\.multicad-mcp`. Tested with version 0.22.1.
+- DWG files need `cadcraft-cli.exe`, from the [releases of CADCraft](https://github.com/storytold/cadcraft/releases) (the portable zip for Windows), in `%USERPROFILE%\.multicad-mcp`. It has to be version 0.22.1: with another one, `open` and `save` give an error.
     - The DWG that was opened is never replaced: `save` needs another name, and `save|copy.dwg` writes a DWG in the version of the original. New drawings use the 2018 one.
-    - `warning` in the answer of `open` and `save` says what could not be read or written. Leaders lose the link with their text, and old polylines become modern ones, without a warning.
+    - `warning` in the answer of `open` and `save` says what could not be read or written.
     - External references with a relative path are not found if the copy is in another folder.
 - These need a CAD, and fail saying so: `undo`, `redo`, `screenshot`, `set_view_preset`, `set_visual_style`, `reload`, the area of regions and `prompt_user`.
 - `zoom_extents`, `zoom_window` and `zoom_center` set the view that a CAD shows when it opens the file.

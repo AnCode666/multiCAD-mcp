@@ -12,6 +12,8 @@ When the server is running, the dashboard is available at (default: 8888):
 http://localhost:8888
 ```
 
+Each server has its own drawings and its own dashboard. If the port is taken, for example because the MCP client starts two servers, the next free one is used. Ask the assistant to open the dashboard (`open_dashboard`), and it opens the right one.
+
 The dashboard provides a real-time monitor of the CAD state. It updates itself a few seconds after the MCP tools stop working on the drawing.
 
 It does not update itself, until you press "Refrescar", if:
