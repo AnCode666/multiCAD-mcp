@@ -10,7 +10,8 @@ Handles:
 
 import logging
 import threading
-from typing import Optional, Dict, Any
+from contextlib import contextmanager
+from typing import Iterator, Optional, Dict, Any
 
 from core import CADBusyError, CADConnectionError
 
@@ -18,6 +19,24 @@ logger = logging.getLogger(__name__)
 
 # A CAD does one thing at a time, and the tools share its selections and undo marks
 cad_lock = threading.RLock()
+
+_calls_done = 0
+
+
+@contextmanager
+def cad_call() -> Iterator[None]:
+    """Wait until no other call is using the CAD, and count this one when it ends."""
+    global _calls_done
+    with cad_lock:
+        try:
+            yield
+        finally:
+            _calls_done += 1
+
+
+def calls_done() -> int:
+    """Return how many tool calls have ended: with a new one, the drawing may differ."""
+    return _calls_done
 
 
 class AdapterRegistry:

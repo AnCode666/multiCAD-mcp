@@ -12,7 +12,13 @@ When the server is running, the dashboard is available at (default: 8888):
 http://localhost:8888
 ```
 
-The dashboard provides a real-time monitor of the CAD state. You can manually refresh the data using the "Refresh Now" button.
+The dashboard provides a real-time monitor of the CAD state. It updates itself a few seconds after the MCP tools stop working on the drawing.
+
+It does not update itself, until you press "Refrescar", if:
+- You change the drawing by hand in the CAD.
+- The last update took more than 8 seconds, because the CAD cannot do anything else meanwhile. A message says that the drawing may have changed.
+
+It waits while its browser tab is hidden, or while a list of entities or a block is open, so as not to close it.
 
 ## Features
 
@@ -36,7 +42,7 @@ The dashboard provides a real-time monitor of the CAD state. You can manually re
 - Turn layers on and off, only in the viewer
 - Click inside a closed polyline or circle to see its area, perimeter, layer, handle and name (the metadata `name`)
 
-The drawing is loaded when the section is opened, and again with "Refrescar". It is not updated after each change. Layers that are off or frozen, images and the content of external references are not shown.
+The drawing is loaded when the section is opened, and updated as the rest of the page. Layers that are off or frozen, images and the content of external references are not shown.
 
 **Download**
 - "Descargar HTML" saves the drawing and its viewer in a single file, which works without the server or a CAD. It is a copy: it does not change with the drawing.
@@ -52,8 +58,7 @@ With a CAD, the viewer uses a temporary DXF copy that the CAD writes. A drawing 
 - See locked/unlocked status
 
 **Real-time Updates**
-- Automatically syncs with CAD application
-- Reflects changes made via API or CAD UI
+- Reflects the changes made with the MCP tools, and after "Refrescar" those made in the CAD
 
 ### 4. Blocks Section
 
@@ -214,14 +219,14 @@ layers = cache.get("layers")  # From dashboard thread
 Cache is automatically populated when:
 - Server connects to CAD application
 - Manual refresh is triggered
-- MCP tools modify CAD data
+- The MCP tools have used the CAD, and are idle again
 
 ## Configuration
 
 The dashboard provides a real-time view of the CAD state. This is configurable in `src/config.json`:
 
 - **Dashboard Port**: Change `dashboard.port` to your preferred port.
-- **Manual Refresh**: Click the "Refresh Now" button to sync with current CAD state.
+- **Manual Refresh**: Click the "Refrescar" button to sync with current CAD state.
 
 ### Static Files
 
@@ -235,7 +240,7 @@ For drawings with 10,000+ entities:
 
 - Initial load may take 1-2 seconds
 - Entity filtering is recommended
-- Use manual refresh instead of auto-refresh for better responsiveness
+- Close the dashboard, or leave its tab hidden, if you do not need it
 
 ### Network Optimization
 
@@ -253,13 +258,13 @@ For drawings with 10,000+ entities:
 
 ### Stale Data
 
-1. Click "Refresh Now" button to force update
+1. Click the "Refrescar" button to force update
 2. Verify CAD window is not minimized
 3. Check for operation locks in CAD application
 
 ### Performance Issues
 
-1. Click the "Refresh Now" button
+1. Click the "Refrescar" button
 2. Filter entity list by type
 3. Verify CAD application performance
 

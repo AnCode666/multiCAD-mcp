@@ -101,10 +101,10 @@ def cad_tool(mcp: FastMCP, operation_name: str, **tool_kwargs: Any):
     def decorator(func: Callable[..., T]) -> Callable[..., T]:
         @wraps(func)
         def wrapper(*args, **kwargs) -> T:
-            from adapters.adapter_manager import cad_lock, get_adapter
+            from adapters.adapter_manager import cad_call, get_adapter
 
             try:
-                with cad_lock:
+                with cad_call():
                     adapter = get_adapter(None)
                     adapter.check_document_change()
                     set_current_adapter(adapter)

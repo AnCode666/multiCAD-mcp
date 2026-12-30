@@ -24,6 +24,13 @@ let planViewer = null;
 let planIsOld = true;
 let planRequest = 0;
 
+const POLL_MS = 2000;
+const SLOW_MS = 8000; // The CAD cannot do anything else meanwhile
+let lastCalls = 0; // Tool calls done by the server
+let shownCalls = 0; // Those that the page already shows
+let refreshMs = 0; // What the last refresh took, and the last drawing
+let planMs = 0;
+
 let logPollInterval = null;
 let logSeq = 0;
 
@@ -33,6 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
     refreshData();
     // Pre-load log buffer so Consola tab shows history immediately on first visit
     fetchLogs();
+    setTimeout(autoRefresh, POLL_MS);
 });
 
 // ========================
@@ -101,10 +109,7 @@ async function handleManualRefresh() {
     if (selDropdown) selDropdown.disabled = true;
 
     try {
-        const res = await fetch('/api/cad/refresh', { method: 'POST' });
-        const result = await res.json();
-        if (result.success) {
-            await refreshData();
+        if (await refreshNow()) {
             showToast('Datos actualizados', 'success');
         } else {
             showToast('Error de refresco', 'error');
@@ -114,6 +119,47 @@ async function handleManualRefresh() {
     } finally {
         setTimeout(() => btn.classList.remove('loading'), 400);
     }
+}
+
+/** Read the drawing again and show it. */
+async function refreshNow() {
+    shownCalls = lastCalls;
+    const start = performance.now();
+    const res = await fetch('/api/cad/refresh', { method: 'POST' });
+    const result = await res.json();
+    refreshMs = performance.now() - start;
+    if (result.success) await refreshData();
+    return result.success;
+}
+
+/** Refresh the page when the tools have used the CAD and are idle again. */
+async function autoRefresh() {
+    try {
+        if (document.hidden) return;
+        const { status } = await (await fetch('/api/cad/status')).json();
+        const isIdle = status.calls === lastCalls;
+        lastCalls = status.calls;
+        if (!isIdle || lastCalls === shownCalls || isUserReading()) return;
+
+        const showsPlan = document.getElementById('panel-plan')?.classList.contains('active');
+        if (refreshMs + (showsPlan ? planMs : 0) > SLOW_MS) {
+            shownCalls = lastCalls;
+            showToast('El dibujo puede haber cambiado. Pulsa Refrescar para verlo', 'info');
+            return;
+        }
+        await refreshNow();
+    } catch (err) {
+        console.error('Auto refresh error:', err);
+    } finally {
+        setTimeout(autoRefresh, POLL_MS);
+    }
+}
+
+/** Whether a refresh would close or move what the user is using. */
+function isUserReading() {
+    return document.activeElement?.id === 'drawing-selector'
+        || document.getElementById('refresh-all')?.classList.contains('loading')
+        || document.querySelector('.panel.active .accordion-section.open') !== null;
 }
 
 async function handleExport() {
@@ -139,6 +185,7 @@ async function handleExport() {
 async function handleDrawingSwitch(e) {
     const drawingName = e.target.value;
     if (!drawingName) return;
+    e.target.blur(); // Or autoRefresh would wait for it
 
     const selDropdown = document.getElementById('drawing-selector');
     if (selDropdown) selDropdown.disabled = true;
@@ -178,7 +225,7 @@ async function refreshData() {
             }
             updateUI();
             planIsOld = true;
-            if (document.getElementById('panel-plan')?.classList.contains('active')) loadPlan();
+            if (document.getElementById('panel-plan')?.classList.contains('active')) await loadPlan();
         }
     } catch (err) {
         console.error('Refresh error:', err);
@@ -586,6 +633,7 @@ async function loadPlan() {
     if (!container || !download) return;
     planIsOld = false;
     const request = ++planRequest;
+    const start = performance.now();
     const previous = planViewer?.state();
     const message = text => {
         planViewer?.close();
@@ -607,6 +655,7 @@ async function loadPlan() {
         if (!data.success) throw new Error(data.error);
         planViewer?.close();
         plan = data.plan;
+        planMs = performance.now() - start;
         planViewer = createPlan(container, plan, previous);
         setText('plan-name', plan.name);
         download.disabled = false;
@@ -779,7 +828,7 @@ function showToast(msg, type = 'success') {
     if (!t) return;
     t.textContent = msg;
     t.className = 'toast show';
-    t.style.backgroundColor = type === 'success' ? '#10b981' : '#ef4444';
+    t.style.backgroundColor = { success: '#10b981', info: '#2563eb' }[type] || '#ef4444';
     setTimeout(() => { t.className = 'toast'; }, 2500);
 }
 

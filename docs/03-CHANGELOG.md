@@ -46,11 +46,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Layer templates** in `manage_layers`: `template|aeco` creates a set of layers for architecture, `aia` with American names and `mep` for services. Contributed by Jose Manuel Caamaño (#19).
 - **Walls and windows for CE3X** in `manage_entities`: `envelope` measures the facades of a floor by orientation, with their windows, for the energy certificate. Contributed by Jose Manuel Caamaño (#19).
 - **PDF at its real scale**: `save|plan.pdf` plots the active layout on its own sheet. With a paper, such as `save|plan.pdf|pdf|A3`, it is fitted to it as before.
+- **Dashboard that updates itself** a few seconds after the tools stop working on the drawing.
 - **Open files** in `manage_files`: `open|C:/drawings/plan.dwg`.
 - **Continuous integration**: Unit tests and type checking on Windows for every pull request.
 
 ### Fixed
 
+- **`manage_session`** did not wait for the other calls, and `summary` could describe the previous drawing after changing it by hand.
 - **Two calls at once** could draw in different drawings. Now only one uses the CAD at a time, and the dashboard waits too.
 - **Switch** in BricsCAD said that it worked while its window was minimised, but the active drawing was the same.
 - **Move, rotate, scale, copy, color, layer and delete** counted entities that did not exist. Now they say which ones were skipped.
