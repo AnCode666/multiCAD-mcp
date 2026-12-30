@@ -20,6 +20,7 @@ from __version__ import __version__, __title__
 from adapters.adapter_manager import use_adapter
 from core import get_supported_cads, get_config
 from mcp_tools.helpers import setup_utf8_encoding, setup_logging
+from mcp_tools.protocol import accept_mixed_protocol
 from mcp_tools.tools import (
     register_session_tools,
     register_drawing_tools,
@@ -189,6 +190,7 @@ def main(argv: Sequence[str] | None = None) -> None:
                     target=_run_dashboard, args=(host, port), daemon=True
                 ).start()
 
+            accept_mixed_protocol(mcp)
             mcp.run(transport="stdio")
         else:
             logger.info("Starting multiCAD-MCP server in HTTP mode...")
