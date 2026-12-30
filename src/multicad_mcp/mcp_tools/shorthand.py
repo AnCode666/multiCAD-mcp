@@ -975,6 +975,7 @@ SESSION_OP_FIELDS: Dict[str, FieldList] = {
     ],
     "screenshot": [],
     "export_view": [],
+    "install_cadcraft": [],
     "open_dashboard": [
         ("host", False, None),
         ("port", False, None),

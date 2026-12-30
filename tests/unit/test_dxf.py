@@ -1,8 +1,12 @@
 """The tools work on DXF files without a CAD application (server --cad dxf)."""
 
 import asyncio
+import hashlib
+import io
 import json
 import math
+import struct
+import zipfile
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -139,11 +143,11 @@ def test_several_drawings():
 
 
 def test_files_that_cannot_be_used(tmp_path):
-    assert "cadcraft-cli.exe" in fail("manage_files", "save|plan.dwg")
+    assert "install_cadcraft" in fail("manage_files", "save|plan.dwg")
     assert not list((tmp_path / "drawings").iterdir())
     assert "no file" in fail("manage_files", f"open|{tmp_path / 'missing.dxf'}")
     for name, content, reason in (
-        ("a.dwg", "AC1032", "cadcraft-cli.exe"),
+        ("a.dwg", "AC1032", "install_cadcraft"),
         ("b.dwg", "something else", "not a valid"),
         ("a.dxf", "something else", "not a valid"),
         ("b.dxf", "  0\nSECTION\nbroken", "cannot be read"),
@@ -161,17 +165,21 @@ def converter(tmp_path, monkeypatch):
     program = tmp_path / "converter.exe"
     program.touch()
     monkeypatch.setattr(dwg, "CONVERTER", program)
-    says = {"stdout": "", "returncode": 0}
+    says = {"note": "", "error": ""}
 
-    def copy(command, **_options):
-        source, target = map(Path, command[2:])
-        content = source.read_bytes().removeprefix(b"AC1032")
-        is_dwg = target.suffix == ".dwg"
-        target.write_bytes((b"AC1032" if is_dwg else b"") + content)
-        lines = f"{source}: {says['stdout']}\n" if says["stdout"] else ""
-        return SimpleNamespace(**{**says, "stdout": f"{lines}wrote {target}\n"})
+    def answer(_command, **options):
+        if says["error"]:
+            return SimpleNamespace(stdout=b"\1" + says["error"].encode())
+        data = options["input"]
+        request, version = data[1], data[19 : 19 + data[18]]
+        content = data[19 + len(version) + (request == 2) :]
+        content = version + content.removeprefix(b"AC1032")
+        note = says["note"].encode()
+        notes = struct.pack("<I", len(note)) + note if note else b""
+        head = b"\0" + struct.pack("<I", bool(note)) + notes
+        return SimpleNamespace(stdout=head + struct.pack("<Q", len(content)) + content)
 
-    monkeypatch.setattr(dwg.subprocess, "run", copy)
+    monkeypatch.setattr(dwg.subprocess, "run", answer)
     return says
 
 
@@ -183,7 +191,7 @@ def test_a_dwg_is_opened_and_saved_as_another_file(tmp_path, converter):
     assert [item.name for item in original.parent.iterdir()] == ["plan.dwg"]
     run("manage_files", "close|false")
 
-    converter["stdout"] = "3 objects were left out"
+    converter["note"] = "3 objects were left out"
     opened = run("manage_files", f"open|{original}")[0]
     assert opened["warning"] == "3 objects were left out"
     draw("line|0,0|1,1")
@@ -193,7 +201,7 @@ def test_a_dwg_is_opened_and_saved_as_another_file(tmp_path, converter):
         fail("manage_files", operation)
     assert original.read_bytes() == before
 
-    converter["stdout"] = ""
+    converter["note"] = ""
     copy = run("manage_files", "save|copy.dwg")[0]
     assert "warning" not in copy and Path(copy["path"]).name == "copy.dwg"
     draw("line|0,0|2,2")
@@ -203,10 +211,49 @@ def test_a_dwg_is_opened_and_saved_as_another_file(tmp_path, converter):
     assert original.read_bytes() == before
 
 
+@pytest.mark.parametrize("answer", [b"", b"\0", b"\0" + bytes(12), b"\0\1\0\0\0\xff"])
+def test_an_unknown_answer_of_the_converter_is_an_error(
+    tmp_path, converter, monkeypatch, answer
+):
+    (tmp_path / "plan.dwg").write_bytes(b"AC1032")
+    reply = SimpleNamespace(stdout=answer)
+    monkeypatch.setattr(dwg.subprocess, "run", lambda *_, **_options: reply)
+    assert "install_cadcraft" in fail("manage_files", f"open|{tmp_path / 'plan.dwg'}")
+
+
+def test_another_version_of_the_converter_is_an_error(converter):
+    converter["error"] = "a request it can't read (a different bridge version?)"
+    assert "install_cadcraft" in fail("manage_files", "save|plan.dwg")
+
+
+@pytest.mark.parametrize("before", [None, b"old"])
+def test_cadcraft_is_installed_and_updated(tmp_path, monkeypatch, before):
+    program = tmp_path / "new" / "cadcraft-cli.exe"
+    monkeypatch.setattr(dwg, "CONVERTER", program)
+    if before:
+        program.parent.mkdir()
+        program.write_bytes(before)
+    else:
+        assert "install_cadcraft" in fail("manage_files", "save|plan.dwg")
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as files:
+        files.writestr(f"{dwg._PACKAGE}/cadcraft-cli.exe", b"new")
+    monkeypatch.setattr(dwg, "urlopen", lambda *_, **_k: io.BytesIO(archive.getvalue()))
+
+    assert "not the official" in fail("manage_session", "install_cadcraft")
+    assert (program.read_bytes() if program.exists() else None) == before
+
+    digest = hashlib.sha256(archive.getvalue()).hexdigest()
+    monkeypatch.setattr(dwg, "_SHA256", digest)
+    assert run("manage_session", "install_cadcraft")[0]["success"]
+    assert [item.name for item in program.parent.iterdir()] == [program.name]
+    assert program.read_bytes() == b"new"
+
+
 def test_a_failed_conversion_changes_nothing(tmp_path, converter):
     saved = Path(run("manage_files", "save|plan.dwg")[0]["path"])
     before = saved.read_bytes()
-    converter.update(returncode=1, stdout="disk full")
+    converter["error"] = "disk full"
     assert "disk full" in fail("manage_files", "save")
     assert saved.read_bytes() == before
     assert list(saved.parent.iterdir()) == [saved]

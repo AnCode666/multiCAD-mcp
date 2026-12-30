@@ -154,7 +154,10 @@ class DxfDocument:
         try:
             self.drawing.saveas(temporary)
             is_dwg = target.suffix.lower() == ".dwg"
-            self.warning = convert(temporary, written, "save") if is_dwg else ""
+            version = self.drawing.dxfversion if is_dwg else ""
+            self.warning = (
+                convert(temporary, written, "save", version) if is_dwg else ""
+            )
             os.replace(written, target)
         finally:
             temporary.unlink(missing_ok=True)
