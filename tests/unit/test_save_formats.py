@@ -181,7 +181,7 @@ def test_unknown_format(cad):
 )
 @pytest.mark.asyncio
 async def test_tool_takes_the_format_from_the_name(operation, expected):
-    adapter = MagicMock(default_format="dwg")
+    adapter = MagicMock(default_format="dwg", warning="")
     adapter.save_drawing.return_value = "C:/out/plan"
     mcp = FastMCP("test")
     register_file_tools(mcp)

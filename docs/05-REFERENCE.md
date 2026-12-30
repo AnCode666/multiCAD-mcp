@@ -413,7 +413,7 @@ titleblock|name|title|author|scale|sheet_number|date → titleblock|Plan_01|GROU
 
 ## DXF files without a CAD
 
-Start the server with `--cad dxf` to work on DXF files with no CAD application. All the tools and the web dashboard work as with one, and any CAD can open the files.
+Start the server with `--cad dxf` to work on DXF files, and optionally DWG, with no CAD application. All the tools and the web dashboard work as with one, and any CAD can open the files.
 
 ```
 open|C:/drawings/plan.dxf
@@ -422,7 +422,10 @@ save|plan.pdf|pdf|A1
 ```
 
 - Drawings are in memory: what is not saved is lost when the server stops. New ones are in millimetres.
-- DWG files cannot be opened or saved. Save them as DXF in the CAD first.
+- DWG files need `cadcraft-cli.exe`, from the [releases of CADCraft](https://github.com/storytold/cadcraft/releases) (the portable zip for Windows), in `%USERPROFILE%\.multicad-mcp`. Tested with version 0.22.1.
+    - The DWG that was opened is never replaced: `save` needs another name, and `save|copy.dwg` writes a DWG in the version of the original. New drawings use the 2018 one.
+    - `warning` in the answer of `open` and `save` says what could not be read or written. Leaders lose the link with their text, and old polylines become modern ones, without a warning.
+    - External references with a relative path are not found if the copy is in another folder.
 - These need a CAD, and fail saying so: `undo`, `redo`, `screenshot`, `set_view_preset`, `set_visual_style`, `reload`, the area of regions and `prompt_user`.
 - `zoom_extents`, `zoom_window` and `zoom_center` set the view that a CAD shows when it opens the file.
 - `export_view` writes an SVG file. It always has model space, and the PDF has the active layout or model space. Images and the content of external references are not drawn.

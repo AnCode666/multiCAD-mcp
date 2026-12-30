@@ -30,6 +30,12 @@ logger = logging.getLogger(__name__)
 # ========== Action Handlers ==========
 
 
+def _warning() -> Dict[str, str]:
+    """Return what was lost in the conversion of a DWG without a CAD, if anything."""
+    warning = getattr(get_current_adapter(), "warning", "")
+    return {"warning": warning} if warning else {}
+
+
 def _save(spec: Dict[str, Any]) -> Dict[str, Any]:
     """Save the current drawing to a file.
 
@@ -77,7 +83,7 @@ def _save(spec: Dict[str, Any]) -> Dict[str, Any]:
                 f". The open drawing is now {saved_path}: "
                 f"{original} stays as it was last saved"
             )
-        return {"success": True, "detail": detail, "path": saved_path}
+        return {"success": True, "detail": detail, "path": saved_path, **_warning()}
 
     return {"success": False, "detail": "Failed to save drawing"}
 
@@ -108,7 +114,7 @@ def _open(spec: Dict[str, Any]) -> Dict[str, Any]:
     if not _is_drawing(path):
         return {"success": False, "error": f"{path} is not a valid drawing"}
     if get_current_adapter().open_drawing(str(path)):
-        return {"success": True, "detail": f"Opened {path}"}
+        return {"success": True, "detail": f"Opened {path}", **_warning()}
     return {"success": False, "error": f"The CAD could not open {path}"}
 
 
@@ -258,7 +264,8 @@ def register_file_tools(mcp):
                 switch|drawing_name           → switch|floor_plan.dwg
 
                 "format" = "dwg", "dxf", "pdf" (default: the extension, or "dwg".
-                Without a CAD application, "dxf", and DWG files cannot be used)
+                Without a CAD application, "dxf")
+                "warning" in the answer = what a DWG lost without a CAD: tell the user
                 "paper" = "A4", "A3", "A2", "A1", "A0", only for PDF: the drawing is scaled
                 to fit it. Without it, an active layout is plotted on its own sheet at its
                 real scale, and the model is fitted to A3.

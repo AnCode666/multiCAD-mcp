@@ -22,6 +22,7 @@ from ezdxf.entities import Dimension, DXFGraphic
 from ezdxf.layouts import Modelspace
 from ezdxf.lldxf.validator import is_valid_table_name
 
+from multicad_mcp.adapters.dxf.dwg import convert
 from multicad_mcp.adapters.mixins.inspection_mixin import CAD_OBJECT_NAMES
 from multicad_mcp.core import CADOperationError, LineWeight
 from multicad_mcp.mcp_tools.constants import color_index
@@ -80,12 +81,14 @@ class _Block(NamedTuple):
 
 
 class DxfDocument:
-    """An open DXF drawing, with the few names that the shared code uses."""
+    """An open drawing, with the few names that the shared code uses."""
 
     def __init__(self, drawing: Drawing, name: str, path: Optional[Path] = None):
         self.drawing = drawing
         self.Name = name
         self.file = path
+        self.original: Optional[Path] = None  # The DWG it was read from
+        self.warning = ""  # What was lost the last time it was converted
 
     @classmethod
     def new(cls, name: str) -> "DxfDocument":
@@ -99,7 +102,8 @@ class DxfDocument:
 
     @property
     def Path(self) -> str:
-        return str(self.file.parent) if self.file else ""
+        path = self.file or self.original
+        return str(path.parent) if path else ""
 
     @property
     def Layers(self) -> List[_Layer]:
@@ -132,14 +136,29 @@ class DxfDocument:
         """Do nothing: there is no undo without a CAD."""
 
     def SaveAs(self, path: str, _file_type: int = 0) -> None:
-        """Write the drawing. An error leaves the previous file as it was."""
+        """Write the drawing. An error leaves the previous file as it was.
+
+        Raises:
+            CADOperationError: If it is the DWG that was opened, which may have things
+                that were not read, or it cannot be converted.
+        """
         target = Path(path)
+        if self.original and target.exists() and target.samefile(self.original):
+            raise CADOperationError(
+                "save",
+                f"without a CAD, the DWG that was opened is never replaced: {target}. "
+                "Use another name",
+            )
         temporary = target.with_name(f"{target.stem}.{time.time_ns()}.tmp.dxf")
+        written = temporary.with_suffix(target.suffix)
         try:
             self.drawing.saveas(temporary)
-            os.replace(temporary, target)
+            is_dwg = target.suffix.lower() == ".dwg"
+            self.warning = convert(temporary, written, "save") if is_dwg else ""
+            os.replace(written, target)
         finally:
             temporary.unlink(missing_ok=True)
+            written.unlink(missing_ok=True)
         self.file, self.Name = target, target.name
 
     def Save(self) -> None:
