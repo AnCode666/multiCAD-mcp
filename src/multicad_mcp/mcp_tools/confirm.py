@@ -1,7 +1,10 @@
 """Ask the user before an operation that has no undo."""
 
+import ctypes
 import logging
+import tempfile
 from functools import partial
+from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 
 import anyio.from_thread
@@ -29,6 +32,12 @@ Confirm = Tuple[Callable[[str], List[Dict[str, Any]]], Risks]
 
 _KEY = "confirm"
 _TITLE = "Go ahead"
+
+_YES = 6
+_SCREEN_MS = 120_000  # Less than what MCP clients wait
+_SCREEN_LINES, _SCREEN_CHARS = 35, 2500  # More would not fit in the window
+# Yes and No, warning, No by default, in front of everything
+_SCREEN_STYLE = 0x4 | 0x30 | 0x100 | 0x10000 | 0x40000
 
 
 def _describe(spec: Any, risks: Risks) -> Optional[str]:
@@ -85,8 +94,24 @@ def ask_first(
         None to go ahead. Otherwise, what the tool has to answer without doing anything.
     """
     deeds = delicate_operations(operations, confirm)
-    if not deeds:
+    ctx = _client_that_asks() if deeds else None
+    if ctx is None:
         return None
+    return _result(_ask(ctx, _question(deeds)), "; ".join(deeds))
+
+
+def ask_user(question: str) -> Union[None, str, InputRequiredResult]:
+    """Ask the user always, in a window of this computer if the client cannot ask.
+
+    Returns:
+        As ``ask_first``. Without an answer, it is a no.
+    """
+    ctx = _client_that_asks()
+    answer = _ask(ctx, question) if ctx else _ask_on_screen(question)
+    return _result(answer, question)
+
+
+def _client_that_asks() -> Optional[Context]:
     try:
         ctx = get_context()
         can_ask = ctx.session.check_client_capability(
@@ -94,15 +119,34 @@ def ask_first(
         )
     except RuntimeError:  # Without a client
         return None
-    if not can_ask:
-        return None
+    return ctx if can_ask else None
 
-    answer = _ask(ctx, _question(deeds))
+
+def _show(text: str) -> bool:
+    # As MessageBox, but it closes itself: a late yes would surprise the user
+    show = ctypes.WinDLL("user32").MessageBoxTimeoutW
+    return bool(show(None, text, "multiCAD-MCP", _SCREEN_STYLE, 0, _SCREEN_MS) == _YES)
+
+
+def _ask_on_screen(question: str) -> bool:
+    lines = question.splitlines()
+    if len(lines) <= _SCREEN_LINES and len(question) <= _SCREEN_CHARS:
+        return _show(question)
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        path = Path(folder) / "question.txt"
+        path.write_text(question, "utf-8")
+        start = "\n".join(lines[:_SCREEN_LINES])[:_SCREEN_CHARS]
+        return _show(f"{start}\n[…]\n\nIT DOES NOT FIT. Read all of it in:\n{path}")
+
+
+def _result(
+    answer: Union[bool, InputRequiredResult], deed: str
+) -> Union[None, str, InputRequiredResult]:
     if isinstance(answer, InputRequiredResult):
         return answer
     if answer:
         return None
-    logger.info("The user did not confirm: %s", "; ".join(deeds))
+    logger.info("The user did not confirm: %s", deed)
     error = (
         "The user did not confirm it, so no operation of this call was done. "
         "Do not try it in another way: ask the user what to do"

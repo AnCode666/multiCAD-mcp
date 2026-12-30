@@ -93,6 +93,7 @@ def cad_tool(
     mcp: FastMCP,
     operation_name: str,
     confirm: Optional[Confirm] = None,
+    before: Optional[Callable[..., Any]] = None,
     read_only: bool = False,
     destructive: bool = False,
 ):
@@ -116,6 +117,8 @@ def cad_tool(
         operation_name: Name of operation for error reporting
         confirm: Which of its operations the user has to confirm. The tool needs an
             ``operations`` argument, the first one.
+        before: Called first, with the arguments of the tool and without the CAD. If it
+            returns something, that is the answer and the tool does not run.
         read_only: Whether it never changes anything.
         destructive: Whether it can delete or replace something.
     """
@@ -125,6 +128,10 @@ def cad_tool(
         def wrapper(*args, **kwargs) -> Any:
             from multicad_mcp.adapters.adapter_manager import cad_call, get_adapter
 
+            if before:
+                answer = before(*args, **kwargs)
+                if answer is not None:
+                    return answer
             if confirm:
                 operations = args[0] if args else kwargs["operations"]
                 answer = ask_first(operations, confirm)

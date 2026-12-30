@@ -7,8 +7,9 @@ Asks the person at the CAD for a point, an entity, a distance or a text.
 import ctypes
 import logging
 import threading
+from contextlib import contextmanager
 from ctypes import wintypes
-from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional
+from typing import TYPE_CHECKING, Any, Callable, Dict, Iterator, List, Optional
 
 import pythoncom
 import win32com.client.dynamic
@@ -74,6 +75,34 @@ def _press_escape(hwnd: int) -> None:
     target = info.hwndFocus or _drawing_view(hwnd)
     win32gui.PostMessage(target, win32con.WM_KEYDOWN, win32con.VK_ESCAPE, 0x00010001)
     win32gui.PostMessage(target, win32con.WM_KEYUP, win32con.VK_ESCAPE, 0xC0010001)
+
+
+@contextmanager
+def escape_when_late(
+    hwnd: int, timeout: float, operation: str
+) -> Iterator[threading.Event]:
+    """Press Esc in the CAD, again and again, if what is inside takes too long.
+
+    Yields:
+        An event that is set when the time is up.
+    """
+    finished, timed_out = threading.Event(), threading.Event()
+
+    def cancel_when_late() -> None:
+        wait = timeout
+        while not finished.wait(wait):
+            timed_out.set()
+            wait = _ESCAPE_INTERVAL
+            try:
+                _press_escape(hwnd)
+            except Exception as e:
+                logger.warning(f"{operation}: could not cancel the request: {e}")
+
+    threading.Thread(target=cancel_when_late, daemon=True, name=operation).start()
+    try:
+        yield timed_out
+    finally:
+        finished.set()
 
 
 class InteractionMixin:
@@ -190,18 +219,7 @@ class InteractionMixin:
     ) -> Dict[str, Any]:
         """Run a request that blocks until the person answers, cancels or time is up."""
         busy_before = busy_timeouts()
-        finished, timed_out = threading.Event(), threading.Event()
-
-        def cancel_when_late(hwnd: int) -> None:
-            wait = timeout
-            while not finished.wait(wait):
-                timed_out.set()
-                wait = _ESCAPE_INTERVAL
-                try:
-                    _press_escape(hwnd)
-                except Exception as e:
-                    logger.warning(f"{operation}: could not cancel the request: {e}")
-
+        timed_out = threading.Event()
         try:
             document = self._get_document(operation)
             # Otherwise the request would mix with the command the user is running.
@@ -210,10 +228,8 @@ class InteractionMixin:
             utility = win32com.client.dynamic.Dispatch(document.Utility)
             hwnd = int(self._get_application(operation).HWND)
             win32gui.FlashWindow(hwnd, True)
-            threading.Thread(
-                target=cancel_when_late, args=(hwnd,), daemon=True, name=operation
-            ).start()
-            return {"success": True, **ask(utility)}
+            with escape_when_late(hwnd, timeout, operation) as timed_out:
+                return {"success": True, **ask(utility)}
         except (pythoncom.com_error, AttributeError) as e:
             if timed_out.is_set():
                 error = f"nobody answered in the CAD within {timeout:g} seconds"
@@ -232,5 +248,3 @@ class InteractionMixin:
                 error = "the user cancelled the request"
                 return {"success": False, "cancelled": True, "error": error}
             raise CADOperationError(operation, str(e)) from e
-        finally:
-            finished.set()

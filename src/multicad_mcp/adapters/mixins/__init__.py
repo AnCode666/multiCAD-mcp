@@ -21,6 +21,7 @@ from .inspection_mixin import InspectionMixin
 from .interaction_mixin import InteractionMixin
 from .layer_mixin import LayerMixin
 from .layout_mixin import LayoutMixin
+from .lisp_mixin import LispMixin
 from .manipulation_mixin import ManipulationMixin
 from .path_mixin import PathMixin
 from .plot_mixin import PlotMixin
@@ -113,6 +114,7 @@ __all__ = [
     "BlockMixin",
     "ExportMixin",
     "InteractionMixin",
+    "LispMixin",
     "AuditMixin",
     "PlotMixin",
     "EntityDataMixin",
