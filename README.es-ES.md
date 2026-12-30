@@ -18,7 +18,7 @@ multiCAD-mcp es un servidor MCP que te permite controlar tu software CAD utiliza
 ## Características
 
 - **Compatibilidad con múltiples CAD**: Funciona con AutoCAD®, ZWCAD®, GstarCAD® y BricsCAD®
-- **9 Herramientas MCP Unificadas**: Acceso limpio a **56 comandos CAD** para dibujo, capas, entidades, bloques y archivos
+- **10 Herramientas MCP Unificadas**: Acceso limpio a **56 comandos CAD** para dibujo, capas, entidades, bloques y archivos
 - **Tú eliges el programa en el prompt**: AutoCAD, BricsCAD, ZWCAD, GstarCAD o ninguno. El asistente puede mirar qué hay en el equipo y proponerlo
 - **Archivos DXF y DWG sin CAD**: Las mismas herramientas dibujan, miden y editan sin ninguna aplicación CAD ([cómo](docs/05-REFERENCE.md#dxf-files-without-a-cad))
 - **Atributos de Bloques** (v0.2.0+): Leer y escribir valores de atributos de bloques
@@ -75,7 +75,7 @@ Reemplaza `C:\path\to\multiCAD-mcp` con tu ruta de instalación real.
 
 ### Llamadas Directas a Herramientas
 
-multiCAD-mcp proporciona **7 herramientas MCP unificadas** que ofrecen acceso a **56 comandos CAD diferentes**. Esta arquitectura está diseñada para alta eficiencia, permitiendo que múltiples operaciones se despachen en una sola llamada, reduciendo la sobrecarga de la API hasta en un 70%.
+multiCAD-mcp proporciona **10 herramientas MCP unificadas** que ofrecen acceso a **56 comandos CAD diferentes**. Esta arquitectura está diseñada para alta eficiencia, permitiendo que múltiples operaciones se despachen en una sola llamada, reduciendo la sobrecarga de la API hasta en un 70%.
 
 - **Dibujo y Formas**: Líneas, círculos, arcos, rectángulos, polilíneas, curvas spline y tablas.
 - **Gestión de Bloques**: Crear bloques (desde entidades o selección), insertar (por lotes/individual), listar y auditoría.
@@ -84,6 +84,7 @@ multiCAD-mcp proporciona **7 herramientas MCP unificadas** que ofrecen acceso a 
 - **Gestión de Propiedades**: Cambiar color/capa (por lotes/individual) y establecer color PorCapa (ByLayer).
 - **Datos y Exportación**: Extraer datos (JSON), exportar a Excel (total o seleccionado) y depuración de entidades.
 - **Vista y Navegación**: Zoom a extents, ajustar vista y operaciones deshacer/rehacer.
+- **AutoLISP**: Ejecutar código en el CAD para lo que no tiene herramienta, siempre con tu permiso.
 - **Archivos y Sesión**: Guardar (DWG/DXF/PDF), nuevos/cerrar dibujos y cambio entre múltiples dibujos.
 - **Conexión y Control**: Ciclo de vida de conexión, diagnósticos y recuperación por lenguaje natural.
 

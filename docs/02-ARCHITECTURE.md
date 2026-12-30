@@ -42,7 +42,7 @@
 
 ### 1. Server (`server.py`)
 
-Entry point that registers **9 unified MCP tools** via FastMCP. These tools act as dispatchers for **61 specific CAD commands**.
+Entry point that registers **10 unified MCP tools** via FastMCP. These tools act as dispatchers for **62 specific CAD commands**.
 
 ### 2. Tools (`mcp_tools/tools/`)
 
@@ -56,6 +56,7 @@ Entry point that registers **9 unified MCP tools** via FastMCP. These tools act 
 | entities.py | `manage_entities` | 13 | Select, move, rotate, scale, color, find and replace text, audit |
 | export.py | `export_data` | 4 | Data extraction & Excel |
 | interaction.py | `prompt_user` | 4 | Ask the person at the CAD |
+| lisp.py | `run_lisp` | 1 | AutoLISP, with the permission of the user |
 | layouts.py | `manage_layouts` | 6 | Sheets to plot |
 
 `mcp_tools/operations.py` has the loop that all of them share: it checks each operation, runs it, and builds the JSON answer.

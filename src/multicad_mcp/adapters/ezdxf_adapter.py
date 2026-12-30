@@ -101,6 +101,10 @@ class EzdxfAdapter(
         """Fail: there is nobody at a CAD."""
         raise unavailable("prompt_entity")
 
+    def run_lisp(self, code: str, timeout: float = 60) -> Dict[str, Any]:
+        """Fail: only a CAD runs AutoLISP."""
+        raise unavailable("run_lisp")
+
 
 for _name in dir(EzdxfAdapter):
     if not _name.startswith("_") and callable(getattr(EzdxfAdapter, _name)):

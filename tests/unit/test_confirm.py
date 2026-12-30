@@ -113,4 +113,5 @@ def test_each_tool_says_what_it_can_do():
         "manage_blocks",
         "manage_layouts",
         "manage_files",
+        "run_lisp",
     }

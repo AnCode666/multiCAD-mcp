@@ -2,7 +2,7 @@
 
 ## Summary
 
-**9 unified MCP tools** providing access to **61 CAD commands** via a shorthand dispatch format:
+**10 unified MCP tools** providing access to **62 CAD commands** via a shorthand dispatch format:
 
 | Unified Tool | Actions | Category |
 |--------------|---------|----------|
@@ -14,6 +14,7 @@
 | `manage_entities` | select, move, rotate, scale, set_color, set_layer, set_color_bylayer, copy, paste, delete, find_text, replace_text, audit, area, set_metadata, get_metadata, at, intersections, snap, label, dimension_outline, offset, fillet, chamfer, explode, matchprop, trim, extend, join, boundary, envelope | Entities |
 | `export_data` | scope=all/selected, format=json/excel | Export |
 | `prompt_user` | point, entity, distance, string | Ask the user |
+| `run_lisp` | — | Run AutoLISP, with permission |
 | `manage_layouts` | create, list, activate, delete, viewport, titleblock | Sheets to plot |
 
 ---
@@ -389,6 +390,26 @@ Without an answer, `success` is `false` and the result has `cancelled` (Esc), `e
 
 ---
 
+## run_lisp
+
+Runs AutoLISP code in the active drawing, for what the other tools cannot do. It needs a CAD.
+
+| Argument | Meaning |
+|----------|---------|
+| `code` | One or more expressions. The value of the last one is the answer |
+| `name` | With `code`, save it with this name if it works. Alone, run the routine saved with it |
+| `timeout` | Seconds before cancelling it, from 5 to 600 (default 60) |
+
+Without `code` or `name`, it lists the saved routines. They are `.lsp` files in the `lisp` folder of the output directory, so they can also be loaded in the CAD by hand.
+
+- **The user always sees the code and has to accept it**, also for saved routines. If the MCP client cannot ask, a window of Windows does, on the computer with the CAD. Without an answer in 2 minutes, it is a no. AutoLISP can also change files and programs of the computer, and that has no undo: the question names the functions of the code that can do it, as a help, but read the code too. The question is in Spanish if Windows is, and otherwise in English.
+- All the changes to the drawing are one step for `undo`.
+- After `timeout`, Esc is sent to the CAD, and the answer has `timed_out`.
+- If the code fails or is cancelled, its changes to the drawing are undone, and the answer has `undone: true`. With `undone: false` a part may be done. That happens if undo is off, if the code undoes more than its own changes or uses the variable `USERI5`, if it leaves another drawing active, or if the CAD goes on working 10 seconds after the cancel.
+- Functions and variables stay in the drawing session, as when they are typed in the CAD.
+
+---
+
 ## manage_layouts
 
 ```
@@ -431,7 +452,7 @@ save|plan.pdf|pdf|A1
     - The DWG that was opened is never replaced: `save` needs another name, and `save|copy.dwg` writes a DWG in the version of the original. New drawings use the 2018 one.
     - `warning` in the answer of `open` and `save` says what could not be read or written.
     - External references with a relative path are not found if the copy is in another folder.
-- These need a CAD, and fail saying so: `undo`, `redo`, `screenshot`, `set_view_preset`, `set_visual_style`, `reload`, the area of regions and `prompt_user`.
+- These need a CAD, and fail saying so: `undo`, `redo`, `screenshot`, `set_view_preset`, `set_visual_style`, `reload`, the area of regions, `run_lisp` and `prompt_user`.
 - `zoom_extents`, `zoom_window` and `zoom_center` set the view that a CAD shows when it opens the file.
 - `export_view` writes an SVG file. It always has model space, and the PDF has the active layout or model space. Images and the content of external references are not drawn.
 - The area that `label` writes is a plain text: it does not change with the outline. Hatches do not follow their boundary either.
@@ -446,8 +467,8 @@ save|plan.pdf|pdf|A1
 `manage_files` asks the user before what `undo` cannot bring back: `save` with `overwrite` and `close|false`. It asks once for all the operations of a call.
 
 - Without a yes, **no operation of that call** is done, not even the others.
-- The client shows the question (MCP *elicitation*). If it cannot, the operations run without asking.
-- Each tool also tells the client what it can do: `prompt_user` changes nothing, `manage_entities`, `manage_layers`, `manage_blocks`, `manage_layouts` and `manage_files` can delete or replace, and the rest only add or change (`readOnlyHint`, `destructiveHint`).
+- The client shows the question (MCP *elicitation*). If it cannot, the operations run without asking. `run_lisp` is different: it [always asks](#run_lisp).
+- Each tool also tells the client what it can do: `prompt_user` changes nothing, `manage_entities`, `manage_layers`, `manage_blocks`, `manage_layouts`, `manage_files` and `run_lisp` can delete or replace, and the rest only add or change (`readOnlyHint`, `destructiveHint`).
 
 ## Common Parameters
 

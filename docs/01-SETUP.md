@@ -86,7 +86,7 @@ multiCAD-mcp/
 │       │   ├── dxf/               # Its parts
 │       │   └── adapter_manager.py # Which one is in use
 │       ├── mcp_tools/         # Shorthand, confirmation and shared code of the tools
-│       │   └── tools/         # The 9 tools
+│       │   └── tools/         # The 10 tools
 │       └── web/               # Web dashboard API and static files
 ├── tests/                     # pytest tests
 └── docs/                      # Documentation

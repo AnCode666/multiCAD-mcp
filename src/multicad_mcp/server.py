@@ -32,6 +32,7 @@ from multicad_mcp.mcp_tools.tools import (
     register_interaction_tools,
     register_layer_tools,
     register_layout_tools,
+    register_lisp_tools,
     register_session_tools,
 )
 from multicad_mcp.web.api import api_app, log_handler
@@ -62,6 +63,7 @@ def register_all_tools():
     - Export and data extraction
     - Questions to the person at the CAD
     - Layouts
+    - AutoLISP
     """
     logger.info("Registering MCP tools...")
 
@@ -91,6 +93,9 @@ def register_all_tools():
 
     register_layout_tools(mcp)
     logger.debug("  ✓ Layout tools registered")
+
+    register_lisp_tools(mcp)
+    logger.debug("  ✓ AutoLISP tools registered")
 
     logger.info("All MCP tools registered successfully")
 

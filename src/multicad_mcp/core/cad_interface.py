@@ -1322,6 +1322,22 @@ class CADInterface(ABC):
         """
         pass
 
+    # ========== AutoLISP ==========
+
+    @abstractmethod
+    def run_lisp(self, code: str, timeout: float = 60) -> Dict[str, Any]:
+        """
+        Run AutoLISP code in the active drawing.
+
+        Args:
+            code: One or more expressions
+            timeout: Seconds to wait before cancelling it
+
+        Returns:
+            Dict: "success" and "value", or "error"
+        """
+        pass
+
     # ========== User Interaction ==========
 
     @abstractmethod

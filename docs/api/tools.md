@@ -1,6 +1,6 @@
 # MCP Tools
 
-The 9 unified MCP tools exposed to Claude (or any MCP client). Each tool uses a shorthand dispatch format to handle multiple operations in a single call.
+The 10 unified MCP tools exposed to Claude (or any MCP client). Each tool uses a shorthand dispatch format to handle multiple operations in a single call.
 
 ## draw_entities
 
@@ -64,6 +64,14 @@ The 9 unified MCP tools exposed to Claude (or any MCP client). Each tool uses a 
     options:
       show_source: false
       members: [register_interaction_tools]
+      filters: ["!^_"]
+
+## run_lisp
+
+::: multicad_mcp.mcp_tools.tools.lisp
+    options:
+      show_source: false
+      members: [register_lisp_tools]
       filters: ["!^_"]
 
 ## manage_layouts
