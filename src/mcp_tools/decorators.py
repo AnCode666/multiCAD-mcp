@@ -6,7 +6,7 @@ Provides decorators for standardizing adapter access and error handling:
 """
 
 from functools import wraps
-from typing import Callable, TypeVar, Optional, Any
+from typing import Any, Callable, Optional, TypeVar
 
 from fastmcp import FastMCP
 

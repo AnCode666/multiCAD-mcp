@@ -11,21 +11,16 @@ Tests all shorthand parsing scenarios including:
 - Multi-line and semicolon-separated inputs
 """
 
-import pytest
-
 from mcp_tools.shorthand import (
-    parse_drawing_input,
-    parse_entity_ops_input,
-    parse_layer_ops_input,
-    parse_block_ops_input,
-    parse_file_ops_input,
-    parse_entity_shorthand,
-    parse_entity_op_shorthand,
-    parse_layer_op_shorthand,
     parse_block_op_shorthand,
+    parse_drawing_input,
+    parse_entity_op_shorthand,
+    parse_entity_ops_input,
+    parse_entity_shorthand,
     parse_file_op_shorthand,
+    parse_layer_op_shorthand,
+    parse_layer_ops_input,
 )
-
 
 # ========== Drawing Entity Tests ==========
 
@@ -179,7 +174,9 @@ rect|0,0|20,15"""
 
     def test_json_fallback(self):
         """Test JSON format fallback."""
-        json_input = '[{"type": "line", "start": "0,0", "end": "10,10", "color": "red"}]'
+        json_input = (
+            '[{"type": "line", "start": "0,0", "end": "10,10", "color": "red"}]'
+        )
         result = parse_drawing_input(json_input)
         assert len(result) == 1
         assert result[0]["type"] == "line"
@@ -302,7 +299,9 @@ set_color|A1,B2|red"""
 
     def test_json_fallback(self):
         """Test JSON fallback."""
-        json_input = '[{"action": "move", "handles": "A1", "offset_x": 10, "offset_y": 5}]'
+        json_input = (
+            '[{"action": "move", "handles": "A1", "offset_x": 10, "offset_y": 5}]'
+        )
         result = parse_entity_ops_input(json_input)
         assert len(result) == 1
         assert result[0]["action"] == "move"

@@ -8,7 +8,7 @@ import json
 import logging
 import math
 import re
-from typing import Any, Dict, Iterator, List, Optional, Tuple, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Dict, Iterator, List, Optional, Tuple
 
 import pythoncom
 import win32com.client

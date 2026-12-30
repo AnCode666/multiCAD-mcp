@@ -7,7 +7,7 @@ Answers questions about the drawing without exporting it.
 import logging
 import math
 from collections import Counter
-from typing import Any, Callable, Dict, Iterator, List, Sequence, Tuple, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Callable, Dict, Iterator, List, Sequence, Tuple
 
 import win32com.client.dynamic
 

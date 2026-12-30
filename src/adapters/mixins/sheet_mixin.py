@@ -4,7 +4,7 @@ Sheet mixin, shared by all the adapters.
 Creates the sheets of the layouts. Each adapter only says how to draw on them.
 """
 
-from typing import Any, ContextManager, Dict, List, Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, ContextManager, Dict, List, Optional
 
 from adapters.sheets import (
     Box,

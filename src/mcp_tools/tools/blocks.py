@@ -20,13 +20,12 @@ SHORTHAND FORMAT (one per line):
 
 import json
 import logging
-from typing import Dict, Any
+from typing import Any, Dict
 
-
-from mcp_tools.inputs import OperationsInput
-from mcp_tools.operations import Dispatch, Results, run_operations
 from mcp_tools.decorators import cad_tool, get_current_adapter
 from mcp_tools.helpers import parse_coordinate
+from mcp_tools.inputs import OperationsInput
+from mcp_tools.operations import Dispatch, Results, run_operations
 from mcp_tools.shorthand import parse_block_ops_input
 
 logger = logging.getLogger(__name__)

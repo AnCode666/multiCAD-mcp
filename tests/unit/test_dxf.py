@@ -7,8 +7,8 @@ from pathlib import Path
 
 import ezdxf
 import pytest
-from openpyxl import load_workbook
 from fastmcp import Client, FastMCP
+from openpyxl import load_workbook
 from PIL import Image
 
 import server

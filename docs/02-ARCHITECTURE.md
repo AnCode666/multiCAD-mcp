@@ -58,6 +58,8 @@ Entry point that registers **9 unified MCP tools** via FastMCP. These tools act 
 | interaction.py | `prompt_user` | 4 | Ask the person at the CAD |
 | layouts.py | `manage_layouts` | 6 | Sheets to plot |
 
+`mcp_tools/operations.py` has the loop that all of them share: it checks each operation, runs it, and builds the JSON answer.
+
 ### 3. Adapter (`adapters/`)
 
 **Mixin-based architecture** - The adapter was refactored from a 3,198-line monolithic file to a composite class using 17 specialized mixins:

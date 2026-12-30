@@ -18,7 +18,7 @@ from typing import (
 
 import ezdxf
 from ezdxf.document import Drawing
-from ezdxf.entities import DXFGraphic, Dimension
+from ezdxf.entities import Dimension, DXFGraphic
 from ezdxf.layouts import Modelspace
 from ezdxf.lldxf.validator import is_valid_table_name
 

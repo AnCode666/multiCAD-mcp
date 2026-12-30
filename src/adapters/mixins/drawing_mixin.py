@@ -6,13 +6,13 @@ Handles all drawing operations (lines, circles, arcs, polylines, text, dimension
 
 import logging
 import math
-from typing import List, Optional, TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, List, Optional
 
 from core import (
     CADInterface,
-    InvalidParameterError,
     CADOperationError,
     Coordinate,
+    InvalidParameterError,
     Point,
 )
 
@@ -978,7 +978,9 @@ class DrawingMixin:
                         try:
                             table.SetText(1, col_idx, str(header_text))
                         except Exception as e:
-                            logger.warning(f"Failed to set table header at column {col_idx}: {e}")
+                            logger.warning(
+                                f"Failed to set table header at column {col_idx}: {e}"
+                            )
 
             # Set data if provided (Row 2 onwards)
             if data:
@@ -990,7 +992,9 @@ class DrawingMixin:
                                 try:
                                     table.SetText(row_idx, col_idx, str(cell_value))
                                 except Exception as e:
-                                    logger.warning(f"Failed to set table cell at row {row_idx}, col {col_idx}: {e}")
+                                    logger.warning(
+                                        f"Failed to set table cell at row {row_idx}, col {col_idx}: {e}"
+                                    )
 
             try:
                 table.Update()

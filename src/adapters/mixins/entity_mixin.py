@@ -6,7 +6,7 @@ Handles entity property operations.
 
 import logging
 import re
-from typing import Dict, Any, Iterator, List, Optional, Tuple, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Dict, Iterator, List, Optional, Tuple
 
 import pythoncom
 import win32com.client

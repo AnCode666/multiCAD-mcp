@@ -11,7 +11,7 @@ Handles:
 import logging
 import threading
 from contextlib import contextmanager
-from typing import Iterator, Optional, Dict, Any
+from typing import Any, Dict, Iterator, Optional
 
 from core import CADBusyError, CADConnectionError
 

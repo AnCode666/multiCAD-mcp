@@ -38,8 +38,7 @@ SHORTHAND FORMAT (one per line):
 
 import json
 import logging
-from typing import Dict, Any, List
-
+from typing import Any, Dict, List
 
 from adapters.crossings import SNAP_KINDS
 from core.models import (
@@ -49,8 +48,6 @@ from core.models import (
     RotateEntityRequest,
     ScaleEntityRequest,
 )
-from mcp_tools.inputs import OperationsInput
-from mcp_tools.operations import Dispatch, run_operations
 from mcp_tools.decorators import cad_tool, get_current_adapter
 from mcp_tools.helpers import (
     MAX_LISTED_HANDLES,
@@ -60,6 +57,8 @@ from mcp_tools.helpers import (
     positive_number,
     required_handles,
 )
+from mcp_tools.inputs import OperationsInput
+from mcp_tools.operations import Dispatch, run_operations
 from mcp_tools.shorthand import parse_entity_ops_input
 from mcp_tools.tools.entity_edits import EDIT_DISPATCH
 from mcp_tools.tools.entity_envelope import ENVELOPE_DISPATCH

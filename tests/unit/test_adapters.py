@@ -3,8 +3,9 @@ Unit tests for CAD adapters.
 Tests adapter interface implementation and context managers.
 """
 
-import pytest
 from unittest.mock import MagicMock, patch
+
+import pytest
 from src.adapters import AutoCADAdapter
 from src.core import CADInterface
 
@@ -40,9 +41,10 @@ class TestContextManagers:
         """Test that AutoCADAdapter can be used as context manager."""
         adapter = AutoCADAdapter("autocad")
 
-        with patch.object(adapter, "connect", return_value=True) as mock_connect, \
-             patch.object(adapter, "disconnect") as mock_disconnect:
-
+        with (
+            patch.object(adapter, "connect", return_value=True) as mock_connect,
+            patch.object(adapter, "disconnect") as mock_disconnect,
+        ):
             # Use adapter as context manager
             with adapter as ctx_adapter:
                 assert ctx_adapter is adapter
@@ -58,14 +60,16 @@ class TestContextManagers:
         with patch.object(adapter, "connect", return_value=False):
             # Should raise CADConnectionError if connection fails
             from core.exceptions import CADConnectionError
+
             with pytest.raises(CADConnectionError):
-                with adapter as ctx_adapter:
+                with adapter:
                     pass
 
     def test_com_session_context_manager(self):
         """Test that com_session properly initializes/uninitializes COM."""
-        from src.adapters.autocad_adapter import com_session
         import sys
+
+        from src.adapters.autocad_adapter import com_session
 
         if sys.platform != "win32":
             pytest.skip("COM only available on Windows")
@@ -73,9 +77,10 @@ class TestContextManagers:
         # Import pythoncom for mocking
         import pythoncom
 
-        with patch.object(pythoncom, "CoInitialize") as mock_init, \
-             patch.object(pythoncom, "CoUninitialize") as mock_uninit:
-
+        with (
+            patch.object(pythoncom, "CoInitialize") as mock_init,
+            patch.object(pythoncom, "CoUninitialize") as mock_uninit,
+        ):
             with com_session():
                 mock_init.assert_called_once()
 
@@ -127,10 +132,14 @@ class TestCADInterfaceContract:
 
         # Verify adapter inherits from CADInterface (check in MRO)
         mro_names = [c.__name__ for c in AutoCADAdapter.__mro__]
-        assert "CADInterface" in mro_names, f"CADInterface must be in MRO. Found: {mro_names}"
+        assert "CADInterface" in mro_names, (
+            f"CADInterface must be in MRO. Found: {mro_names}"
+        )
 
         # Also check that adapter has the ABC.ABCMeta metaclass (from CADInterface)
-        assert hasattr(AutoCADAdapter, '__abstractmethods__'), "AutoCADAdapter should have __abstractmethods__ from ABC"
+        assert hasattr(AutoCADAdapter, "__abstractmethods__"), (
+            "AutoCADAdapter should have __abstractmethods__ from ABC"
+        )
 
     def test_adapter_has_required_methods(self):
         """Test that adapter has all required interface methods."""
@@ -172,9 +181,7 @@ class TestCADInterfaceContract:
 
         adapter = AutoCADAdapter("autocad")
         for method in required_methods:
-            assert hasattr(
-                adapter, method
-            ), f"AutoCADAdapter missing {method}"
+            assert hasattr(adapter, method), f"AutoCADAdapter missing {method}"
 
 
 class TestCoordinateNormalization:
@@ -206,6 +213,7 @@ class TestCoordinateNormalization:
         with pytest.raises(ValueError):
             # Too many dimensions - type: ignore
             CADInterface.normalize_coordinate((10, 20, 30, 40))  # type: ignore
+
 
 class TestLineWeightValidation:
     """Test suite for lineweight validation."""
@@ -274,12 +282,11 @@ class TestRefreshViewUndoRedo:
 
         adapter = AutoCADAdapter("autocad")
 
-        with patch.object(adapter, "_get_application") as mock_get_app, patch.object(
-            adapter, "_get_document"
-        ) as mock_get_doc, patch.object(
-            adapter, "_simulate_autocad_click"
-        ) as mock_click:
-
+        with (
+            patch.object(adapter, "_get_application") as mock_get_app,
+            patch.object(adapter, "_get_document") as mock_get_doc,
+            patch.object(adapter, "_simulate_autocad_click") as mock_click,
+        ):
             mock_app = MagicMock()
             mock_doc = MagicMock()
             mock_get_app.return_value = mock_app
@@ -305,10 +312,11 @@ class TestRefreshViewUndoRedo:
 
         adapter = AutoCADAdapter("autocad")
 
-        with patch.object(adapter, "_validate_connection"), patch.object(
-            adapter, "_get_application"
-        ) as mock_get_app, patch.object(adapter, "refresh_view") as mock_refresh:
-
+        with (
+            patch.object(adapter, "_validate_connection"),
+            patch.object(adapter, "_get_application") as mock_get_app,
+            patch.object(adapter, "refresh_view") as mock_refresh,
+        ):
             mock_app = MagicMock()
             mock_get_app.return_value = mock_app
 
@@ -331,10 +339,11 @@ class TestRefreshViewUndoRedo:
 
         adapter = AutoCADAdapter("autocad")
 
-        with patch.object(adapter, "_validate_connection"), patch.object(
-            adapter, "_get_application"
-        ) as mock_get_app, patch.object(adapter, "refresh_view") as mock_refresh:
-
+        with (
+            patch.object(adapter, "_validate_connection"),
+            patch.object(adapter, "_get_application") as mock_get_app,
+            patch.object(adapter, "refresh_view") as mock_refresh,
+        ):
             mock_app = MagicMock()
             mock_get_app.return_value = mock_app
 
@@ -387,7 +396,9 @@ class TestBlockCreation:
         mock_app.ActiveDocument = mock_doc
         mock_doc.Blocks = mock_blocks
         mock_blocks.Add.return_value = mock_block_def
-        mock_blocks.Item.side_effect = Exception("Block doesn't exist")  # Block name is unique
+        mock_blocks.Item.side_effect = Exception(
+            "Block doesn't exist"
+        )  # Block name is unique
 
         # Mock HandleToObject for entities
         mock_entity1 = MagicMock()
@@ -397,14 +408,15 @@ class TestBlockCreation:
         # Mock CopyObjects
         mock_doc.CopyObjects = MagicMock()
 
-        with patch.object(adapter, "_validate_connection"), \
-             patch.object(adapter, "_get_application", return_value=mock_app):
-
+        with (
+            patch.object(adapter, "_validate_connection"),
+            patch.object(adapter, "_get_application", return_value=mock_app),
+        ):
             result = adapter.create_block_from_entities(
                 block_name="TestBlock",
                 entity_handles=["A1B2", "C3D4"],
                 insertion_point=(0.0, 0.0, 0.0),
-                description="Test block"
+                description="Test block",
             )
 
             # Verify result
@@ -432,18 +444,21 @@ class TestBlockCreation:
         # Setup mocks - block already exists
         mock_app.ActiveDocument = mock_doc
         mock_doc.Blocks = mock_blocks
-        mock_blocks.Item.return_value = mock_existing_block  # Block exists (doesn't raise)
+        mock_blocks.Item.return_value = (
+            mock_existing_block  # Block exists (doesn't raise)
+        )
 
         from core.exceptions import CADOperationError
 
-        with patch.object(adapter, "_validate_connection"), \
-             patch.object(adapter, "_get_application", return_value=mock_app):
-
+        with (
+            patch.object(adapter, "_validate_connection"),
+            patch.object(adapter, "_get_application", return_value=mock_app),
+        ):
             with pytest.raises(CADOperationError) as exc_info:
                 adapter.create_block_from_entities(
                     block_name="ExistingBlock",
                     entity_handles=["A1B2"],
-                    insertion_point=(0.0, 0.0, 0.0)
+                    insertion_point=(0.0, 0.0, 0.0),
                 )
 
             assert "already exists" in str(exc_info.value).lower()
@@ -466,20 +481,18 @@ class TestBlockCreation:
 
         # Mock HandleToObject - one entity exists, one doesn't
         mock_entity = MagicMock()
-        mock_doc.HandleToObject.side_effect = [
-            mock_entity,
-            Exception("Invalid handle")
-        ]
+        mock_doc.HandleToObject.side_effect = [mock_entity, Exception("Invalid handle")]
 
         mock_doc.CopyObjects = MagicMock()
 
-        with patch.object(adapter, "_validate_connection"), \
-             patch.object(adapter, "_get_application", return_value=mock_app):
-
+        with (
+            patch.object(adapter, "_validate_connection"),
+            patch.object(adapter, "_get_application", return_value=mock_app),
+        ):
             result = adapter.create_block_from_entities(
                 block_name="PartialBlock",
                 entity_handles=["VALID", "INVALID"],
-                insertion_point=(0.0, 0.0, 0.0)
+                insertion_point=(0.0, 0.0, 0.0),
             )
 
             # Should succeed with 1 entity, report 1 failed
@@ -515,13 +528,14 @@ class TestBlockCreation:
 
         mock_doc.CopyObjects = MagicMock()
 
-        with patch.object(adapter, "_validate_connection"), \
-             patch.object(adapter, "_get_application", return_value=mock_app):
-
+        with (
+            patch.object(adapter, "_validate_connection"),
+            patch.object(adapter, "_get_application", return_value=mock_app),
+        ):
             result = adapter.create_block_from_selection(
                 block_name="SelectionBlock",
                 insertion_point=(10.0, 20.0, 0.0),
-                description="From selection"
+                description="From selection",
             )
 
             # Verify result
@@ -553,13 +567,13 @@ class TestBlockCreation:
 
         from core.exceptions import CADOperationError
 
-        with patch.object(adapter, "_validate_connection"), \
-             patch.object(adapter, "_get_application", return_value=mock_app):
-
+        with (
+            patch.object(adapter, "_validate_connection"),
+            patch.object(adapter, "_get_application", return_value=mock_app),
+        ):
             with pytest.raises(CADOperationError) as exc_info:
                 adapter.create_block_from_selection(
-                    block_name="EmptyBlock",
-                    insertion_point=(0.0, 0.0, 0.0)
+                    block_name="EmptyBlock", insertion_point=(0.0, 0.0, 0.0)
                 )
 
             assert "No entities selected" in str(exc_info.value)
@@ -575,20 +589,20 @@ class TestBlockCreation:
         mock_doc = MagicMock()
         mock_app.ActiveDocument = mock_doc
 
-        with patch.object(adapter, "_validate_connection"), \
-             patch.object(adapter, "_get_application", return_value=mock_app):
+        with (
+            patch.object(adapter, "_validate_connection"),
+            patch.object(adapter, "_get_application", return_value=mock_app),
+        ):
             # Empty string
             with pytest.raises(InvalidParameterError):
                 adapter.create_block_from_entities(
-                    block_name="",
-                    entity_handles=["A1B2"]
+                    block_name="", entity_handles=["A1B2"]
                 )
 
             # None
             with pytest.raises(InvalidParameterError):
                 adapter.create_block_from_entities(
-                    block_name=None,
-                    entity_handles=["A1B2"]
+                    block_name=None, entity_handles=["A1B2"]
                 )
 
     def test_objects_to_variant_array_helper(self):

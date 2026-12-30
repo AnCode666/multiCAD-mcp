@@ -10,9 +10,9 @@ import sys
 from typing import TYPE_CHECKING, Any
 
 if sys.platform == "win32":
-    import win32com.client
     import pythoncom
     import pywintypes
+    import win32com.client
 else:
     raise ImportError("AutoCAD adapter requires Windows OS with COM support")
 

@@ -3,7 +3,7 @@
 import json
 import logging
 from collections import Counter
-from typing import Any, Callable, Dict, List, Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional
 
 from adapters.dxf.base import DxfBase, object_name
 from adapters.dxf.geometry import read_pieces

@@ -7,8 +7,8 @@ import threading
 import time
 from unittest.mock import MagicMock
 
-import pythoncom
 import pytest
+import pythoncom
 import win32com.client
 import win32com.server.util
 

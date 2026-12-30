@@ -12,7 +12,6 @@ Provides:
 import difflib
 from typing import Any, Dict, Union
 
-
 # ========== Color Constants ==========
 
 VALID_COLORS = [

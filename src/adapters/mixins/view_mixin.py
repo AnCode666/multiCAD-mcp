@@ -7,11 +7,12 @@ Handles view operations (zoom, refresh, undo, redo).
 import logging
 import math
 import os
-import time
 import re
-import win32gui
-import win32con
+import time
 from typing import TYPE_CHECKING, Any, Dict, Optional
+
+import win32con
+import win32gui
 from PIL import ImageGrab
 
 from core import CADOperationError, Coordinate, InvalidParameterError
@@ -101,7 +102,7 @@ class ViewMixin:
         Raises:
             Exception: If CAD window cannot be found
         """
-        from mcp_tools.constants import CAD_WINDOW_SEARCH_TERMS, AUTOCAD_WINDOW_CLASSES
+        from mcp_tools.constants import AUTOCAD_WINDOW_CLASSES, CAD_WINDOW_SEARCH_TERMS
 
         search_term = CAD_WINDOW_SEARCH_TERMS.get(self.cad_type, "")
         hwnd = 0

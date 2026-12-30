@@ -15,25 +15,24 @@ import json
 import logging
 import webbrowser
 from pathlib import Path
-from typing import Dict, Any, List
-
+from typing import Any, Dict, List
 
 from fastmcp.tools import ToolResult
 from mcp.types import ImageContent, TextContent
 from PIL import Image
 
+from adapters.adapter_manager import (
+    auto_detect_cad,
+    cad_call,
+    get_adapter,
+    get_cad_instances,
+    shutdown_all,
+)
+from core import get_config, get_supported_cads
 from mcp_tools.helpers import parse_coordinate
 from mcp_tools.inputs import OperationsInput
 from mcp_tools.operations import Dispatch, Results, run_operations
 from mcp_tools.shorthand import parse_session_input
-from core import get_supported_cads, get_config
-from adapters.adapter_manager import (
-    cad_call,
-    get_cad_instances,
-    get_adapter,
-    shutdown_all,
-    auto_detect_cad,
-)
 
 logger = logging.getLogger(__name__)
 

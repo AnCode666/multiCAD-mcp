@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **JSON export** returns 500 entities, without the empty values, and says where to continue (`limit`, `offset`). The answers of `export_data`, `manage_layers` and `manage_blocks` no longer have a second copy of the data. An export that fails says why.
 - **Screenshots**: `screenshot` and `export_view` give the model an image that it can see, instead of a long text.
 - **Shorter answers**: the JSON of every tool has no indentation.
+- **Fewer dependencies**: 13 packages less to install (`fastmcp[tasks]`, which nothing used, `pydantic-settings` and `typing-extensions`).
 - **Copy and paste** do not use the clipboard. `paste` returns the new handles.
 
 ### Added

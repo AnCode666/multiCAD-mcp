@@ -18,14 +18,13 @@ SHORTHAND FORMAT (one per line):
 """
 
 import logging
-from typing import Dict, Any, List
-
+from typing import Any, Dict, List
 
 from core.models import CreateLayerRequest
-from mcp_tools.inputs import OperationsInput
-from mcp_tools.operations import Dispatch, run_operations
-from mcp_tools.layer_templates import LAYER_TEMPLATE_ALIASES, LAYER_TEMPLATES
 from mcp_tools.decorators import cad_tool, get_current_adapter
+from mcp_tools.inputs import OperationsInput
+from mcp_tools.layer_templates import LAYER_TEMPLATE_ALIASES, LAYER_TEMPLATES
+from mcp_tools.operations import Dispatch, run_operations
 from mcp_tools.shorthand import parse_layer_ops_input
 
 logger = logging.getLogger(__name__)

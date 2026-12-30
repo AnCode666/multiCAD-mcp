@@ -11,12 +11,12 @@ Includes:
 
 import logging
 import math
-import sys
 import os
 import re
+import sys
 from typing import Any, Dict, List, Optional
 
-from core import get_config, InvalidParameterError
+from core import InvalidParameterError, get_config
 
 MAX_LISTED_HANDLES = 50
 

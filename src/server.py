@@ -16,38 +16,35 @@ from collections.abc import Sequence
 import uvicorn
 from fastmcp import FastMCP
 
-from __version__ import __version__, __title__
+from __version__ import __title__, __version__
 from adapters.adapter_manager import use_adapter
-from core import get_supported_cads, get_config
-from mcp_tools.helpers import setup_utf8_encoding, setup_logging
+from core import get_config, get_supported_cads
+from mcp_tools.helpers import setup_logging, setup_utf8_encoding
 from mcp_tools.protocol import accept_mixed_protocol
 from mcp_tools.tools import (
-    register_session_tools,
+    register_block_tools,
     register_drawing_tools,
-    register_layer_tools,
-    register_file_tools,
     register_entity_tools,
     register_export_tools,
-    register_block_tools,
+    register_file_tools,
     register_interaction_tools,
+    register_layer_tools,
     register_layout_tools,
+    register_session_tools,
 )
 from web.api import api_app, log_handler
-
-from fastmcp_tasks import TasksExtension
 
 # Setup at module load
 setup_utf8_encoding()
 logger = setup_logging()
 logging.getLogger().addHandler(log_handler)
 
-# Initialize FastMCP server with caching and background tasks
+# Initialize FastMCP server with caching
 mcp = FastMCP(
     name=__title__,
     cache_ttl=60,
     cache_scope="public",
 )
-mcp.add_extension(TasksExtension())
 
 
 def register_all_tools():

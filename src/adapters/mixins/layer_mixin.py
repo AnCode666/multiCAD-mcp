@@ -6,11 +6,11 @@ Handles all layer management operations.
 
 import logging
 from collections import Counter
-from typing import List, Dict, Any, Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 from adapters.com_busy import busy_timeouts
 from adapters.mixins.inspection_mixin import count_entities
-from core import CADBusyError, LayerError, ColorError
+from core import CADBusyError, ColorError, LayerError
 from mcp_tools.constants import color_name
 
 logger = logging.getLogger(__name__)

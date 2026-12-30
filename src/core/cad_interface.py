@@ -4,8 +4,8 @@ Defines the common interface that all CAD adapters must implement.
 """
 
 from abc import ABC, abstractmethod
-from typing import Optional, Dict, Any, List, Tuple, Union
 from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 
 class LineWeight(Enum):

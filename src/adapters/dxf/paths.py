@@ -8,7 +8,7 @@ import ezdxf
 from adapters.corners import arc_of
 from adapters.crossings import Piece, mirrored
 from adapters.dxf.annotation import DxfAnnotationMixin
-from adapters.dxf.edits import DxfEditMixin, style_of, constant_width
+from adapters.dxf.edits import DxfEditMixin, constant_width, style_of
 from adapters.dxf.geometry import CURVES, is_mirrored, read_pieces
 from adapters.dxf.outlines import is_closed, is_flat_polyline
 from adapters.offsetting import Path, signed_area

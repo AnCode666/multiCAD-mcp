@@ -5,28 +5,28 @@ Contains helper methods, decorators, context managers, and utility classes.
 """
 
 import logging
-import time
 import math
-from pathlib import Path
-from typing import Any, Callable, Dict, TypeVar, List, Optional, Tuple, TYPE_CHECKING
-from functools import wraps
-from contextlib import contextmanager
 import sys
+import time
+from contextlib import contextmanager
+from functools import wraps
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Tuple, TypeVar
 
 if sys.platform == "win32":
-    import win32com.client
     import pythoncom
-    import win32gui
-    import win32api
-    import win32con
     import pywintypes
+    import win32api
+    import win32com.client
+    import win32con
+    import win32gui
 else:
     raise ImportError("AutoCAD adapter requires Windows OS with COM support")
 
 from core import (
     CADOperationError,
-    Point,
     ConfigManager,
+    Point,
 )
 from mcp_tools.constants import (
     AUTOCAD_WINDOW_CLASSES,
@@ -148,12 +148,12 @@ def com_safe(return_type: type = bool, operation_name: str = "operation"):
                 # COM error attributes: args[0] = hresult, args[2] = strerror
                 error_msg = f"COM error: {str(e)}"
                 logger.error(f"Failed in {func.__name__}: {error_msg}")
-                if return_type == bool:
+                if return_type is bool:
                     return False  # type: ignore
                 raise CADOperationError(operation_name, error_msg)
             except Exception as e:
                 logger.error(f"Failed in {func.__name__}: {e}")
-                if return_type == bool:
+                if return_type is bool:
                     return False  # type: ignore
                 raise CADOperationError(operation_name, str(e))
 

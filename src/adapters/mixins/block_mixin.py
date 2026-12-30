@@ -6,7 +6,7 @@ Handles block creation and management operations.
 
 import logging
 import math
-from typing import List, Any, Dict, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Dict, List
 
 from adapters.mixins.inspection_mixin import (
     DXF_TYPE,
@@ -14,7 +14,7 @@ from adapters.mixins.inspection_mixin import (
     dxf_type,
     matching_entities,
 )
-from core import CADInterface, CADOperationError, InvalidParameterError, Coordinate
+from core import CADInterface, CADOperationError, Coordinate, InvalidParameterError
 
 if TYPE_CHECKING:
     from core import Point

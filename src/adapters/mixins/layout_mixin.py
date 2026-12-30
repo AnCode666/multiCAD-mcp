@@ -6,7 +6,7 @@ Handles the layouts of the drawing, and draws their sheets.
 
 import logging
 from contextlib import contextmanager
-from typing import Any, Dict, Iterator, List, Optional, Sequence, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Dict, Iterator, List, Optional, Sequence
 
 import pythoncom
 import win32com.client

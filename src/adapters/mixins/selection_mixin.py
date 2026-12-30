@@ -5,7 +5,7 @@ Handles entity selection operations.
 """
 
 import logging
-from typing import List, Callable, Any, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Callable, List
 
 from adapters.mixins.entity_data_mixin import layer_pattern
 from adapters.mixins.inspection_mixin import (

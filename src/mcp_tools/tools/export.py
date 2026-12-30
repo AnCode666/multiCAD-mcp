@@ -10,6 +10,7 @@ import logging
 from typing import Any, Dict, Optional
 
 from fastmcp import Context
+
 from mcp_tools.decorators import cad_tool, get_current_adapter
 from mcp_tools.operations import to_json
 from mcp_tools.progress import progress_reporter
@@ -72,7 +73,7 @@ def register_export_tools(mcp):
         ctx: Optional[Context] = None,
     ) -> str:
         """
-        Extract or export drawing data. Supports background task execution and real-time progress.
+        Extract or export drawing data, reporting its progress.
 
         Args:
             scope: What to export.

@@ -16,7 +16,6 @@ from starlette.testclient import TestClient
 
 from adapters import AutoCADAdapter, adapter_manager
 from adapters.ezdxf_adapter import EzdxfAdapter
-
 from core import CADOperationError, get_config
 from mcp_tools.tools import (
     register_entity_tools,
@@ -452,7 +451,11 @@ def test_the_session_uses_the_active_drawing(cad, monkeypatch):
 
 @pytest.mark.parametrize(
     "tool, operation",
-    [("manage_files", "new"), ("manage_session", "zoom_extents"), ("manage_files", "?")],
+    [
+        ("manage_files", "new"),
+        ("manage_session", "zoom_extents"),
+        ("manage_files", "?"),
+    ],
 )
 def test_the_dashboard_knows_that_something_may_have_changed(dxf, tool, operation):
     client = TestClient(api_app, base_url="http://127.0.0.1")

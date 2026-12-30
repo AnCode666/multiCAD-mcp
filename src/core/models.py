@@ -4,8 +4,10 @@ Pydantic models for data validation in multiCAD-MCP.
 Provides runtime validation for coordinates, colors, layers, and drawing requests.
 """
 
-from typing import Literal, Tuple, Optional, Union, List
+from typing import List, Literal, Optional, Tuple, Union
+
 from pydantic import BaseModel, Field, field_validator, model_validator
+
 from mcp_tools.constants import color_index
 
 
@@ -68,6 +70,7 @@ class ColorValidator(BaseModel):
         if isinstance(v, str) and not v.strip().isdecimal():
             return v.strip().lower().replace(" ", "_")
         return index
+
 
 class LayerValidator(BaseModel):
     """
@@ -541,11 +544,21 @@ class DrawTableRequest(BaseModel):
     insertion_point: Tuple[float, float] | Tuple[float, float, float]
     num_rows: int = Field(gt=0, description="Number of rows must be positive")
     num_cols: int = Field(gt=0, description="Number of columns must be positive")
-    row_height: float = Field(gt=0, default=3.0, description="Row height must be positive")
-    col_width: float = Field(gt=0, default=15.0, description="Column width must be positive")
-    data: Optional[List[List[str]]] = Field(default=None, description="2D list of cell values for data cells")
-    title: Optional[str] = Field(default=None, description="Table title (placed in row 0)")
-    headers: Optional[List[str]] = Field(default=None, description="Table column headers (placed in row 1)")
+    row_height: float = Field(
+        gt=0, default=3.0, description="Row height must be positive"
+    )
+    col_width: float = Field(
+        gt=0, default=15.0, description="Column width must be positive"
+    )
+    data: Optional[List[List[str]]] = Field(
+        default=None, description="2D list of cell values for data cells"
+    )
+    title: Optional[str] = Field(
+        default=None, description="Table title (placed in row 0)"
+    )
+    headers: Optional[List[str]] = Field(
+        default=None, description="Table column headers (placed in row 1)"
+    )
     layer: str = "0"
     color: Union[str, int] = "white"
 

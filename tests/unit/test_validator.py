@@ -9,15 +9,13 @@ Tests auto-correction features:
 - Default value application
 """
 
-
 from mcp_tools.validator import (
-    fuzzy_match_color,
-    coerce_number,
-    coerce_bool,
-    normalize_coordinate,
     autocorrect_spec,
+    coerce_bool,
+    coerce_number,
+    fuzzy_match_color,
+    normalize_coordinate,
 )
-
 
 # ========== Fuzzy Color Matching Tests ==========
 
