@@ -6,7 +6,7 @@ Controla tus aplicaciones CAD con tu asistente de IA a través del Protocolo de 
 
 [![Documentación](https://img.shields.io/badge/docs-mkdocs--material-blue?logo=readthedocs)](https://AnCode666.github.io/multiCAD-mcp/)
 [![Licencia](https://img.shields.io/github/license/AnCode666/multiCAD-mcp)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![MCP](https://img.shields.io/badge/MCP-FastMCP%202.0-green)](https://github.com/jlowin/fastmcp)
 
 **Documentación**: https://AnCode666.github.io/multiCAD-mcp/
@@ -30,7 +30,7 @@ multiCAD-mcp es un servidor MCP que te permite controlar tu software CAD utiliza
 ## Requisitos del Sistema
 
 - **Sistema operativo Windows** (obligatorio - utiliza la tecnología COM de Windows)
-- **Python 3.10 o superior**
+- **Python 3.11 o superior**
 - **Una o más aplicaciones CAD** instaladas en tu computadora
 
 ## Instalación

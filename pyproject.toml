@@ -7,7 +7,7 @@ name = "multiCAD-mcp"
 version = "0.2.0"
 description = "MCP server for natural language control of multiple CAD applications (AutoCAD, ZWCAD, GstarCAD, BricsCAD) via Windows COM"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = {text = "Apache-2.0"}
 authors = [
     {name = "AnCode666"},
@@ -22,15 +22,15 @@ classifiers = [
     "Natural Language :: English",
     "Operating System :: Microsoft :: Windows",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Software Development :: Libraries :: Application Frameworks",
 ]
 
 dependencies = [
-    "fastmcp>=4.0.5",
-    "mcp>=2.2.0",
+    "fastmcp>=4.2.0",
+    "mcp>=2.4.0",
     "pywin32>=300",
     "openpyxl>=3.1.0",
     "ezdxf>=1.4.0",
@@ -112,7 +112,7 @@ color = true
 
 [tool.ruff]
 line-length = 88
-target-version = "py310"
+target-version = "py311"
 src = ["src"]
 extend-exclude = ["tests/manual"]
 

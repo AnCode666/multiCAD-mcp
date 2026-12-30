@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **FastMCP 4 / MCP SDK 2**: Raised the minimum dependency versions and moved to the `fastmcp` import path.
+- **FastMCP 4.2 / MCP SDK 2.4**: Raised the minimum versions, and moved to the `fastmcp` import path. They need **Python 3.11** or newer.
 - **Safer default**: `output.allow_arbitrary_paths` now ships as `false`. Set it to `true` in `src/config.json` to save outside the output directory.
 - **Save**: `save` alone saves the drawing in its own file. It is an error to replace another drawing without `overwrite` (`save|plan.dwg|||true`).
 - **Close**: `close` is an error if there are unsaved changes, instead of discarding them. Use `close|true` or `close|false`.
@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Confirmation**: the user has to accept what has no undo (`save` with `overwrite`, `close|false`), if the MCP client can ask. Every tool also says if it only reads or if it can delete.
 - **Progress reporting** for batch drawing and data export.
 - **Command line**: `multicad-mcp` with `--transport`, `--host`, `--port` and `--no-dashboard`. Contributed by Jose Manuel Caamaño (#5).
 - **Native lists and objects**: Tools accept real JSON arrays and objects as well as text. Contributed by Jose Manuel Caamaño (#5).

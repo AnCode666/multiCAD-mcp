@@ -16,8 +16,9 @@ SHORTHAND FORMAT (one per line):
 
 import logging
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
+from mcp_tools.confirm import Risks
 from mcp_tools.decorators import cad_tool, get_current_adapter
 from mcp_tools.inputs import OperationsInput
 from mcp_tools.operations import Dispatch, run_operations
@@ -209,13 +210,36 @@ FILE_DISPATCH: Dispatch = {
 }
 
 
+def _save_risk(spec: Dict[str, Any]) -> Optional[str]:
+    if not spec.get("overwrite"):
+        return None
+    name = spec.get("filepath") or spec.get("filename") or "with its name"
+    return f"save the drawing, replacing the file {name!r} if there is one"
+
+
+def _close_risk(spec: Dict[str, Any]) -> Optional[str]:
+    save_changes = spec.get("save_changes")
+    if save_changes is None or save_changes:
+        return None  # Without an answer, it is an error to have unsaved changes
+    return "close the active drawing and lose its unsaved changes"
+
+
+# What the user has to confirm
+FILE_RISKS: Risks = {"save": _save_risk, "close": _close_risk}
+
+
 # ========== Tool Registration ==========
 
 
 def register_file_tools(mcp):
     """Register unified file management tool with FastMCP."""
 
-    @cad_tool(mcp, "manage_files")
+    @cad_tool(
+        mcp,
+        "manage_files",
+        destructive=True,
+        confirm=(parse_file_ops_input, FILE_RISKS),
+    )
     def manage_files(
         operations: OperationsInput,
     ) -> str:

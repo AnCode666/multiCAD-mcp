@@ -17,7 +17,7 @@
 - **7 Unified Tools** (dispatching 55 commands)
 - **4 CAD Apps**: AutoCAD, ZWCAD, GstarCAD, BricsCAD
 - **181 Tests** passing
-- **Python 3.10+** | FastMCP 2.0
+- **Python 3.11+** | FastMCP 4.2
 
 ## I Want To...
 

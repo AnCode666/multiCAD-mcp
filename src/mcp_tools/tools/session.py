@@ -29,6 +29,7 @@ from adapters.adapter_manager import (
     shutdown_all,
 )
 from core import get_config, get_supported_cads
+from mcp_tools.decorators import annotations
 from mcp_tools.helpers import parse_coordinate
 from mcp_tools.inputs import OperationsInput
 from mcp_tools.operations import Dispatch, Results, run_operations
@@ -357,7 +358,7 @@ SESSION_DISPATCH: Dispatch = {
 def register_session_tools(mcp):
     """Register unified session management tool with FastMCP."""
 
-    @mcp.tool()
+    @mcp.tool(annotations=annotations())
     @cad_call()
     def manage_session(
         operations: OperationsInput,

@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Python 3.10+
+- Python 3.11+
 - Windows OS with COM support
 - CAD application (AutoCAD, ZWCAD, GstarCAD, or BricsCAD)
 

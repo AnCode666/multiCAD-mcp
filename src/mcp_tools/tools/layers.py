@@ -291,7 +291,7 @@ LAYER_DISPATCH: Dispatch = {
 def register_layer_tools(mcp):
     """Register unified layer management tool with FastMCP."""
 
-    @cad_tool(mcp, "manage_layers")
+    @cad_tool(mcp, "manage_layers", destructive=True)
     def manage_layers(
         operations: OperationsInput,
     ) -> str:
