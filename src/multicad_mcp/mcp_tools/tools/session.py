@@ -22,8 +22,11 @@ from mcp.types import ImageContent, TextContent
 from PIL import Image
 
 from multicad_mcp.adapters.adapter_manager import (
-    auto_detect_cad,
+    WITHOUT_CAD,
     cad_call,
+    cad_options,
+    choose_cad,
+    get_active_cad_type,
     get_adapter,
     get_cad_instances,
     shutdown_all,
@@ -77,18 +80,19 @@ def _images(results: Results) -> List[ImageContent]:
 
 
 def _connect(spec: Dict[str, Any]) -> Dict[str, Any]:
-    """Connect to a running or launchable CAD application.
+    """Connect to the CAD that is open, or to the one that is said, opening it.
 
     Args:
-        spec: Operation spec (no required keys).
+        spec: Operation spec with keys: cad (str, optional), "dxf" to work without one.
 
     Returns:
         Dict with keys: success (bool), detail (str).
     """
     try:
-        _adapter = get_adapter(only_if_running=False)
-        from multicad_mcp.adapters.adapter_manager import get_active_cad_type
-
+        if spec.get("cad"):
+            choose_cad(str(spec["cad"]))
+        else:
+            get_adapter()
         cad_type = get_active_cad_type()
         logger.info(f"Connected to {cad_type}")
         _refresh_cache_safe()
@@ -140,7 +144,7 @@ def _list_supported(spec: Dict[str, Any]) -> Dict[str, Any]:
         Dict with keys: success (bool), supported (list).
     """
     supported = get_supported_cads()
-    return {"success": True, "supported": list(supported)}
+    return {"success": True, "supported": [*supported, WITHOUT_CAD]}
 
 
 def _zoom_extents(spec: Dict[str, Any]) -> Dict[str, Any]:
@@ -260,19 +264,16 @@ def _export_view(spec: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _check_running(spec: Dict[str, Any]) -> Dict[str, Any]:
-    """Check if any supported CAD is running without launching it."""
-    auto_detect_cad(only_if_running=True)
-    instances = get_cad_instances()
-
-    if instances:
-        _refresh_cache_safe()
-        return {
-            "success": True,
-            "any_running": True,
-            "running_cad_types": list(instances.keys()),
-        }
-
-    return {"success": True, "any_running": False, "running_cad_types": []}
+    """Say what can be used on this computer, without opening or connecting anything."""
+    options = cad_options()
+    running = [item["cad"] for item in options if item["state"].startswith("open")]
+    return {
+        "success": True,
+        "any_running": bool(running),
+        "running_cad_types": running,
+        "in_use": get_active_cad_type(),
+        "options": options,
+    }
 
 
 def _open_dashboard(spec: Dict[str, Any]) -> Dict[str, Any]:
@@ -373,13 +374,18 @@ def register_session_tools(mcp):
                 Supported actions and their fields:
 
                 Connection:
-                - connect:        (no fields) — launches and connects to auto-detected CAD
+                - connect:        [cad] — autocad, bricscad, zwcad, gcad: use that program,
+                                  and open it if needed. "dxf": work on DXF and DWG files
+                                  without any program. Without "cad", the one that is open.
+                                  Use the one that the user says. If nobody said it and
+                                  there is a doubt, look at check_running and propose
                 - disconnect:     (no fields) — disconnects from CAD
                 - status:         (no fields) — shows connection status
                 - summary:        (no fields) — describes the drawing: units, size and
                                   entities by type and layer. Use it first to get oriented
                 - list_supported: (no fields) — lists available CAD applications
-                - check_running:  (no fields) — checks for running CAD without launching
+                - check_running:  (no fields) — what this computer has: which CAD is open or
+                                  installed, and if DWG files can be used without one
 
                 View:
                 - zoom_extents:   (no fields) — zoom to show all entities (short: ze)
@@ -401,6 +407,7 @@ def register_session_tools(mcp):
                 - open_dashboard: [host, port] — open web dashboard in browser (default from config.json)
 
                 Shorthand example:
+                connect|bricscad
                 zw|0,0|100,50
                 zc|50,25|30
                 view|sw_iso

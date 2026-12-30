@@ -944,7 +944,9 @@ def parse_file_ops_input(input_str: str) -> List[Dict[str, Any]]:
 # ========== Session Operations Parser ==========
 
 SESSION_OP_FIELDS: Dict[str, FieldList] = {
-    "connect": [],
+    "connect": [
+        ("cad", False, None),
+    ],
     "disconnect": [],
     "status": [],
     "summary": [],

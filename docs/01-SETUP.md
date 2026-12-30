@@ -48,7 +48,7 @@ Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 | `--transport auto\|stdio\|http` | `auto` (default) uses HTTP in an interactive terminal and stdio otherwise |
 | `--host`, `--port` | Address for the dashboard and HTTP mode (default: `%USERPROFILE%\.multicad-mcp\config.json`) |
 | `--no-dashboard` | Do not start the web dashboard in stdio mode |
-| `--cad auto\|dxf` | `auto` (default) uses the CAD application. `dxf` works on [DXF files without any](05-REFERENCE.md#dxf-files-without-a-cad) |
+| `--cad auto\|dxf` | Where to start, and the assistant can change it. `auto` (default) uses the CAD that is open. `dxf` works on [files without any](05-REFERENCE.md#dxf-files-without-a-cad) |
 
 **Warning**: The server has no authentication. Keep the host on `127.0.0.1` unless you trust everyone on the network.
 

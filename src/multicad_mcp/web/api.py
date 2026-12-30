@@ -130,7 +130,7 @@ def api_cad_export() -> dict:
     try:
         from multicad_mcp.adapters.adapter_manager import get_adapter
 
-        adapter = get_adapter(only_if_running=True)
+        adapter = get_adapter()
         if adapter:
             path = adapter.export_to_excel()
             return {"success": True, "detail": f"Exportado: {path}"}
@@ -212,7 +212,7 @@ def refresh_dashboard_cache(reconnect: bool = True) -> None:
     try:
         if not reconnect and active == "None":
             raise CADConnectionError("cad", "disconnected")
-        adapter = get_adapter(only_if_running=True)
+        adapter = get_adapter()
         active = get_active_cad_type()
     except CADConnectionError as e:
         logger.info(f"Dashboard without a CAD: {e}")
@@ -354,7 +354,7 @@ def api_cad_switch_drawing(request: SwitchDrawingRequest) -> dict:
     from multicad_mcp.adapters.adapter_manager import get_adapter
 
     try:
-        adapter = get_adapter(only_if_running=True)
+        adapter = get_adapter()
     except Exception:
         return {"success": False, "error": "No active CAD adapter found"}
 
@@ -420,7 +420,7 @@ def api_cad_entities(
     try:
         from multicad_mcp.adapters.adapter_manager import get_adapter
 
-        adapter = get_adapter(only_if_running=True)
+        adapter = get_adapter()
         if hasattr(adapter, "check_document_change"):
             adapter.check_document_change()
 
@@ -518,7 +518,7 @@ def api_cad_plan() -> JSONResponse:
     from multicad_mcp.adapters.adapter_manager import get_adapter
 
     try:
-        adapter = get_adapter(only_if_running=True)
+        adapter = get_adapter()
         if hasattr(adapter, "check_document_change"):
             adapter.check_document_change()
         return JSONResponse({"success": True, "plan": adapter.get_plan()})

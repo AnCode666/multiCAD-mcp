@@ -23,5 +23,6 @@ def no_real_cad():
     with (
         patch("win32com.client.GetActiveObject", side_effect=not_running),
         patch("win32com.client.Dispatch", side_effect=not_running),
+        patch("multicad_mcp.adapters.adapter_manager.is_installed", return_value=True),
     ):
         yield

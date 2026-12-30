@@ -46,11 +46,13 @@ JSON arrays are also accepted for backwards compatibility.
 Connection lifecycle, view control, and history.
 
 ```
-connect                          # connect to the running CAD, or launch one
+connect                          # use the CAD that is open
+connect|bricscad                 # use this one, and open it if needed: autocad, bricscad, zwcad, gcad
+connect|dxf                      # work on DXF and DWG files without a CAD
 disconnect                       # release COM connection
 status                           # current connection status
 summary                          # units, size, and entities by type and layer
-check_running                    # detect CAD without launching
+check_running                    # what this computer has: open, installed, and files without a CAD
 list_supported                   # list available CAD types
 zoom_extents                     # fit view to all entities (short: ze)
 zoom_window|0,0|100,50           # zoom to a rectangle (short: zw)
@@ -64,6 +66,8 @@ screenshot                       # capture window (includes UI chrome)
 export_view                      # render drawing internally (works obscured)
 open_dashboard                   # open web dashboard in browser
 ```
+
+**Which program is used:** say it in the prompt ("use BricsCAD", "do it without a CAD"). If nobody says it, the CAD that is open is used. With none or several open, nothing is drawn: the answer lists the options of the computer, for the assistant to propose them. Only `connect` with a name opens a program. If no CAD is installed, it works on files.
 
 **`summary`:** describes the drawing without exporting it. `types` (DXF names) and `layers` count the entities of model space. `min`, `max` and `size` are those of the active `space`, in drawing units, and `size_m` is added if the drawing has units.
 
@@ -413,7 +417,7 @@ titleblock|name|title|author|scale|sheet_number|date → titleblock|Plan_01|GROU
 
 ## DXF files without a CAD
 
-Start the server with `--cad dxf` to work on DXF files, and optionally DWG, with no CAD application. All the tools and the web dashboard work as with one, and any CAD can open the files.
+`connect|dxf` works on DXF files, and optionally DWG, with no CAD application. The server can also start like that, with `--cad dxf`. The drawings stay open while another program is in use. All the tools and the web dashboard work as with one, and any CAD can open the files.
 
 ```
 open|C:/drawings/plan.dxf

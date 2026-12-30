@@ -132,7 +132,7 @@ def _parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
         "--cad",
         choices=["auto", "dxf"],
         default="auto",
-        help="auto uses the CAD application; dxf works on DXF files without any",
+        help="where to start: auto uses the CAD that is open, and dxf none. The tools can change it",
     )
     return parser.parse_args(argv)
 

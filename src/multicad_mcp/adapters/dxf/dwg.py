@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 # Only here, and not in the PATH: Windows looks first in the current folder
 CONVERTER = USER_DIR / "cadcraft-cli.exe"
 _TIMEOUT = 300
-_HOW_TO = (
+HOW_TO = (
     "DWG files need a CAD application, or cadcraft-cli.exe from "
     f"https://github.com/storytold/cadcraft/releases in {USER_DIR}. "
     "DXF files need neither"
@@ -29,7 +29,7 @@ def convert(source: Path, target: Path, operation: str) -> str:
         CADOperationError: If there is no converter, or it did not write the file.
     """
     if not CONVERTER.is_file():
-        raise CADOperationError(operation, _HOW_TO)
+        raise CADOperationError(operation, HOW_TO)
     try:
         done = subprocess.run(
             [str(CONVERTER), "convert", str(source), str(target)],
