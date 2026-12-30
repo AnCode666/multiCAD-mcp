@@ -84,5 +84,12 @@ def test_a_cad_too_busy_to_be_found_is_not_launched_again():
     launch.assert_not_called()
 
 
+def test_a_cad_that_is_not_running_is_known_at_once():
+    find = MagicMock(side_effect=OSError("not running"))
+    with patch("win32com.client.GetActiveObject", find):
+        assert AutoCADAdapter("autocad").connect(only_if_running=True) is False
+    find.assert_called_once()
+
+
 def test_unit_tests_do_not_reach_a_real_cad():
     assert AutoCADAdapter("autocad").connect(only_if_running=True) is False

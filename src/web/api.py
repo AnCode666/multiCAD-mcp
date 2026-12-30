@@ -13,7 +13,7 @@ from pydantic import BaseModel
 
 from __version__ import __version__
 from adapters.adapter_manager import cad_lock, calls_done
-from core import get_config, get_supported_cads
+from core import CADBusyError, CADConnectionError, get_config, get_supported_cads
 
 logger = logging.getLogger(__name__)
 
@@ -141,10 +141,10 @@ def api_cad_export() -> dict:
 
 @api_app.post("/api/cad/refresh")
 @uses_cad
-def api_cad_trigger_refresh() -> dict:
-    """Trigger a manual refresh directly."""
+def api_cad_trigger_refresh(reconnect: bool = True) -> dict:
+    """Read the drawing again. The page does it alone without ``reconnect``."""
     try:
-        refresh_dashboard_cache()
+        refresh_dashboard_cache(reconnect)
         return {"success": True, "detail": "Refresh completed"}
     except Exception as e:
         logger.error(f"Error refreshing dashboard: {e}")
@@ -157,6 +157,19 @@ def api_cad_trigger_refresh() -> dict:
 # performing operations, and the dashboard thread just reads the cache.
 
 
+_NO_CAD: Dict[str, Any] = {
+    "connected": False,
+    "cad_type": "None",
+    "drawings": [],
+    "current_drawing": "None",
+    "layers": [],
+    "blocks": [],
+    "entities": [],
+    "entity_counts": {},
+    "total_entities": 0,
+}
+
+
 class DashboardCache:
     """Thread-safe cache for dashboard data.
 
@@ -166,15 +179,7 @@ class DashboardCache:
 
     def __init__(self):
         self._lock = threading.Lock()
-        self._data: Dict[str, Any] = {
-            "connected": False,
-            "cad_type": "None",
-            "drawings": [],
-            "current_drawing": "None",
-            "layers": [],  # Active drawing layers
-            "blocks": [],  # Active drawing blocks
-            "entities": [],  # Active drawing entities
-        }
+        self._data = dict(_NO_CAD)
 
     def update(self, **kwargs):
         """Update cache from MCP thread."""
@@ -186,58 +191,30 @@ class DashboardCache:
         with self._lock:
             return self._data.get(key, default)
 
+
 _cache = DashboardCache()
 
 
-def refresh_dashboard_cache():
+def refresh_dashboard_cache(reconnect: bool = True) -> None:
     """Refresh the dashboard cache from the current CAD connection.
 
-    MUST be called from the MCP thread (which owns COM objects).
-    Called automatically after connect, or can be triggered manually.
+    Args:
+        reconnect: Look for a CAD again after a ``disconnect``.
     """
+    from adapters.adapter_manager import get_active_cad_type, get_adapter
+
+    active = get_active_cad_type()
     try:
-        from adapters.adapter_manager import get_adapter, get_active_cad_type
-        from core import CADConnectionError
-
-        try:
-            adapter = get_adapter(only_if_running=True)
-            active = get_active_cad_type()
-        except CADConnectionError:
-            adapter = None
-            active = "None"
-
-    except Exception as e:
-        logger.error(f"Error getting adapter for dashboard refresh: {e}")
-        adapter = None
-        active = "None"
-
-    if adapter is None:
-        # If we had a connection before, don't immediately clear it on a refresh failure
-        # as it might just be a temporary COM/threading issue in the refresher thread.
-        # Only clear if we are SURE it's not running (already handled by auto_detect_cad)
-        if not _cache.get("connected"):
-            _cache.update(
-                connected=False,
-                cad_type="None",
-                drawings=[],
-                current_drawing="None",
-                layers=[],
-                blocks=[],
-                entities=[],
-            )
-        else:
-            logger.debug(
-                "Keep existing cache state despite refresh failure (threading/COM context issue?)"
-            )
+        if not reconnect and active == "None":
+            raise CADConnectionError("cad", "disconnected")
+        adapter = get_adapter(only_if_running=True)
+        active = get_active_cad_type()
+    except CADConnectionError as e:
+        logger.info(f"Dashboard without a CAD: {e}")
+        _cache.update(**_NO_CAD)
         return
-
-    try:
-        connected = adapter.is_connected()
-    except Exception:
-        connected = False
-
-    if not connected:
-        _cache.update(connected=False, cad_type=active or "None")
+    except CADBusyError as e:
+        logger.warning(f"The dashboard keeps the last data: {e}")
         return
 
     try:

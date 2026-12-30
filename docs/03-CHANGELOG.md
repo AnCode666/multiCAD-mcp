@@ -55,6 +55,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **Export**: arcs had no length in AutoCAD, frozen layers were shown as visible, and in BricsCAD the blocks were counted as 0 and the locked layers were left out. A text that starts with `=` is no longer an Excel formula.
+- **Disconnect** connected again at once to refresh the dashboard. The dashboard also said that it was connected after closing the CAD.
+- **Connecting** waited one second for each CAD that was not open.
 - **Claude Desktop** could not use any tool: "this connection serves the handshake protocol era" (#33).
 - **`manage_session`** did not wait for the other calls, and `summary` could describe the previous drawing after changing it by hand.
 - **Two calls at once** could draw in different drawings. Now only one uses the CAD at a time, and the dashboard waits too.

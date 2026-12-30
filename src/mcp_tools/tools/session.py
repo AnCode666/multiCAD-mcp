@@ -30,12 +30,12 @@ from adapters.adapter_manager import (
 logger = logging.getLogger(__name__)
 
 
-def _refresh_cache_safe():
+def _refresh_cache_safe(reconnect: bool = True) -> None:
     """Refresh dashboard cache, ignoring errors if dashboard not loaded."""
     try:
         from web.api import refresh_dashboard_cache
 
-        refresh_dashboard_cache()
+        refresh_dashboard_cache(reconnect)
     except Exception as e:
         logger.debug(f"Dashboard cache refresh skipped: {e}")
 
@@ -82,7 +82,7 @@ def _disconnect(spec: Dict[str, Any]) -> Dict[str, Any]:
     """
     try:
         shutdown_all()
-        _refresh_cache_safe()
+        _refresh_cache_safe(reconnect=False)
         return {"success": True, "detail": "Disconnected."}
     except Exception as e:
         logger.error(f"Disconnection error: {e}")
