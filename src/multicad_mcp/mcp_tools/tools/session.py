@@ -276,6 +276,13 @@ def _check_running(spec: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _install_cadcraft(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Install or update what reads and writes DWG files without a CAD."""
+    from multicad_mcp.adapters.dxf.dwg import install
+
+    return {"success": True, "detail": f"CADCraft {install()} is ready. Try again"}
+
+
 def _open_dashboard(spec: Dict[str, Any]) -> Dict[str, Any]:
     """Open the web dashboard in the default browser."""
     # import webbrowser
@@ -349,6 +356,7 @@ SESSION_DISPATCH: Dispatch = {
     "redo": (_redo, []),
     "screenshot": (_screenshot, []),
     "export_view": (_export_view, []),
+    "install_cadcraft": (_install_cadcraft, []),
     "open_dashboard": (_open_dashboard, []),
 }
 
@@ -386,6 +394,9 @@ def register_session_tools(mcp):
                 - list_supported: (no fields) — lists available CAD applications
                 - check_running:  (no fields) — what this computer has: which CAD is open or
                                   installed, and if DWG files can be used without one
+                - install_cadcraft: (no fields) — download or update what DWG files need
+                                  without a CAD. Only when an answer says that it is
+                                  missing or old, and the user accepts
 
                 View:
                 - zoom_extents:   (no fields) — zoom to show all entities (short: ze)

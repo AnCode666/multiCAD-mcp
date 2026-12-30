@@ -1,9 +1,12 @@
 """The tools work on DXF files without a CAD application (server --cad dxf)."""
 
 import asyncio
+import hashlib
+import io
 import json
 import math
 import struct
+import zipfile
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -140,11 +143,11 @@ def test_several_drawings():
 
 
 def test_files_that_cannot_be_used(tmp_path):
-    assert "cadcraft-cli.exe" in fail("manage_files", "save|plan.dwg")
+    assert "install_cadcraft" in fail("manage_files", "save|plan.dwg")
     assert not list((tmp_path / "drawings").iterdir())
     assert "no file" in fail("manage_files", f"open|{tmp_path / 'missing.dxf'}")
     for name, content, reason in (
-        ("a.dwg", "AC1032", "cadcraft-cli.exe"),
+        ("a.dwg", "AC1032", "install_cadcraft"),
         ("b.dwg", "something else", "not a valid"),
         ("a.dxf", "something else", "not a valid"),
         ("b.dxf", "  0\nSECTION\nbroken", "cannot be read"),
@@ -215,12 +218,36 @@ def test_an_unknown_answer_of_the_converter_is_an_error(
     (tmp_path / "plan.dwg").write_bytes(b"AC1032")
     reply = SimpleNamespace(stdout=answer)
     monkeypatch.setattr(dwg.subprocess, "run", lambda *_, **_options: reply)
-    assert "0.22.1" in fail("manage_files", f"open|{tmp_path / 'plan.dwg'}")
+    assert "install_cadcraft" in fail("manage_files", f"open|{tmp_path / 'plan.dwg'}")
 
 
 def test_another_version_of_the_converter_is_an_error(converter):
     converter["error"] = "a request it can't read (a different bridge version?)"
-    assert "0.22.1" in fail("manage_files", "save|plan.dwg")
+    assert "install_cadcraft" in fail("manage_files", "save|plan.dwg")
+
+
+@pytest.mark.parametrize("before", [None, b"old"])
+def test_cadcraft_is_installed_and_updated(tmp_path, monkeypatch, before):
+    program = tmp_path / "new" / "cadcraft-cli.exe"
+    monkeypatch.setattr(dwg, "CONVERTER", program)
+    if before:
+        program.parent.mkdir()
+        program.write_bytes(before)
+    else:
+        assert "install_cadcraft" in fail("manage_files", "save|plan.dwg")
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as files:
+        files.writestr(f"{dwg._PACKAGE}/cadcraft-cli.exe", b"new")
+    monkeypatch.setattr(dwg, "urlopen", lambda *_, **_k: io.BytesIO(archive.getvalue()))
+
+    assert "not the official" in fail("manage_session", "install_cadcraft")
+    assert (program.read_bytes() if program.exists() else None) == before
+
+    digest = hashlib.sha256(archive.getvalue()).hexdigest()
+    monkeypatch.setattr(dwg, "_SHA256", digest)
+    assert run("manage_session", "install_cadcraft")[0]["success"]
+    assert [item.name for item in program.parent.iterdir()] == [program.name]
+    assert program.read_bytes() == b"new"
 
 
 def test_a_failed_conversion_changes_nothing(tmp_path, converter):

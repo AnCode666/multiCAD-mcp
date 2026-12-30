@@ -2,11 +2,11 @@
 
 ## Summary
 
-**9 unified MCP tools** providing access to **60 CAD commands** via a shorthand dispatch format:
+**9 unified MCP tools** providing access to **61 CAD commands** via a shorthand dispatch format:
 
 | Unified Tool | Actions | Category |
 |--------------|---------|----------|
-| `manage_session` | connect, disconnect, status, zoom_extents, zoom_window, zoom_center, set_view_preset, set_visual_style, undo, redo, screenshot, export_view, check_running, open_dashboard, list_supported | Connection & Control |
+| `manage_session` | connect, disconnect, status, zoom_extents, zoom_window, zoom_center, set_view_preset, set_visual_style, undo, redo, screenshot, export_view, check_running, install_cadcraft, open_dashboard, list_supported | Connection & Control |
 | `draw_entities` | line, circle, arc, rect, polyline, spline, text, dimension, leader, mleader, table, hatch | Drawing |
 | `manage_blocks` | list, info, insert, create, get_attrs, set_attrs | Blocks |
 | `manage_layers` | create, delete, rename, on, off, set_color, is_on, list, info, purge, template | Layers |
@@ -64,6 +64,7 @@ undo|3                           # undo 3 actions
 redo                             # redo 1 action
 screenshot                       # capture window (includes UI chrome)
 export_view                      # render drawing internally (works obscured)
+install_cadcraft                 # download or update what DWG files need without a CAD
 open_dashboard                   # open web dashboard in browser
 ```
 
@@ -426,7 +427,7 @@ save|plan.pdf|pdf|A1
 ```
 
 - Drawings are in memory: what is not saved is lost when the server stops. New ones are in millimetres.
-- DWG files need `cadcraft-cli.exe`, from the [releases of CADCraft](https://github.com/storytold/cadcraft/releases) (the portable zip for Windows), in `%USERPROFILE%\.multicad-mcp`. It has to be version 0.22.1: with another one, `open` and `save` give an error.
+- DWG files need [CADCraft](https://github.com/storytold/cadcraft) 0.22.1. If it is missing or it is another version, the assistant proposes to install or update it, and `install_cadcraft` does it: it downloads the official file, checks it, and puts `cadcraft-cli.exe` in `%USERPROFILE%\.multicad-mcp`. Each version of multiCAD knows which one it needs.
     - The DWG that was opened is never replaced: `save` needs another name, and `save|copy.dwg` writes a DWG in the version of the original. New drawings use the 2018 one.
     - `warning` in the answer of `open` and `save` says what could not be read or written.
     - External references with a relative path are not found if the copy is in another folder.

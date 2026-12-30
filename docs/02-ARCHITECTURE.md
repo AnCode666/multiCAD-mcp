@@ -42,7 +42,7 @@
 
 ### 1. Server (`server.py`)
 
-Entry point that registers **9 unified MCP tools** via FastMCP. These tools act as dispatchers for **60 specific CAD commands**.
+Entry point that registers **9 unified MCP tools** via FastMCP. These tools act as dispatchers for **61 specific CAD commands**.
 
 ### 2. Tools (`mcp_tools/tools/`)
 
