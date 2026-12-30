@@ -38,7 +38,7 @@ def cad():
     with (
         patch("win32com.client.dynamic.Dispatch", side_effect=lambda item: item),
         patch(f"{MIXIN}.win32gui.FlashWindow"),
-        patch(f"{MIXIN}._press_escape") as escape,
+        patch(f"{MIXIN}.press_escape") as escape,
     ):
         utility.escape = escape
         yield adapter, utility

@@ -64,7 +64,7 @@ def _drawing_view(hwnd: int) -> int:
     return next((child for child in children if win32gui.IsWindowVisible(child)), hwnd)
 
 
-def _press_escape(hwnd: int) -> None:
+def press_escape(hwnd: int) -> None:
     """Send Esc to the control with the keyboard focus, or to the active drawing.
 
     No control has the focus while the CAD is in the background or minimized.
@@ -94,7 +94,7 @@ def escape_when_late(
             timed_out.set()
             wait = _ESCAPE_INTERVAL
             try:
-                _press_escape(hwnd)
+                press_escape(hwnd)
             except Exception as e:
                 logger.warning(f"{operation}: could not cancel the request: {e}")
 

@@ -90,19 +90,18 @@ def command_lines(expression: str, answer_file: str) -> str:
         f"(setq mcp:code (strcat mcp:code {quoted(expression[i : i + _CHUNK])}))"
         for i in range(0, len(expression), _CHUNK)
     ]
+    # With *error*: after a command, vl-catch-all-apply hides the errors in AutoCAD
     run = (
-        "(progn (setq mcp:answer (vl-catch-all-apply"
-        " '(lambda () (eval (read mcp:code)))))\n"
-        "((lambda (/ failed file) (setq failed (vl-catch-all-error-p mcp:answer))\n"
-        "(setq mcp:answer (if failed (vl-catch-all-error-message mcp:answer)"
-        " (vl-prin1-to-string mcp:answer)))\n"
-        f'(setq file (open {partial} "w"))\n'
-        '(princ (if failed "error" "value") file)\n'
+        "((lambda (/ *error* mcp:write)\n"
+        f'(defun mcp:write (kind text / file) (setq file (open {partial} "w"))\n'
+        "(princ kind file)\n"
         # As numbers: each CAD and version writes the accents in its own way
-        f"(foreach code (vl-string->list (substr mcp:answer 1 {_MAX_ANSWER}))"
+        f"(foreach code (vl-string->list (substr text 1 {_MAX_ANSWER}))"
         ' (princ " " file) (princ code file))\n'
-        "(close file) (setq mcp:code nil mcp:answer nil)\n"
-        f"(vl-file-rename {partial} {quoted(answer_file)}) (princ))))"
+        "(close file) (setq mcp:code nil)\n"
+        f"(vl-file-rename {partial} {quoted(answer_file)}) (princ))\n"
+        '(defun *error* (text) (mcp:write "error" (if text text "")))\n'
+        '(mcp:write "value" (vl-prin1-to-string (eval (read mcp:code))))))'
     )
     return "\n".join(['(setq mcp:code "")', *chunks, run, ""])
 

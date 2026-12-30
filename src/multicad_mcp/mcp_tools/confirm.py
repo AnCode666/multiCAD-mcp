@@ -34,6 +34,7 @@ _KEY = "confirm"
 _TITLE = "Go ahead"
 
 _YES = 6
+_SPANISH = 0x0A
 _SCREEN_MS = 120_000  # Less than what MCP clients wait
 _SCREEN_LINES, _SCREEN_CHARS = 35, 2500  # More would not fit in the window
 # Yes and No, warning, No by default, in front of everything
@@ -111,6 +112,12 @@ def ask_user(question: str) -> Union[None, str, InputRequiredResult]:
     return _result(answer, question)
 
 
+def in_spanish() -> bool:
+    """Return whether Windows is in Spanish. The other languages are asked in English."""
+    language = ctypes.WinDLL("kernel32").GetUserDefaultUILanguage()
+    return bool(language & 0x3FF == _SPANISH)
+
+
 def _client_that_asks() -> Optional[Context]:
     try:
         ctx = get_context()
@@ -136,7 +143,12 @@ def _ask_on_screen(question: str) -> bool:
         path = Path(folder) / "question.txt"
         path.write_text(question, "utf-8")
         start = "\n".join(lines[:_SCREEN_LINES])[:_SCREEN_CHARS]
-        return _show(f"{start}\n[…]\n\nIT DOES NOT FIT. Read all of it in:\n{path}")
+        rest = (
+            "NO CABE ENTERO. Puedes leerlo todo en:"
+            if in_spanish()
+            else "IT DOES NOT FIT. Read all of it in:"
+        )
+        return _show(f"{start}\n[…]\n\n{rest}\n{path}")
 
 
 def _result(
