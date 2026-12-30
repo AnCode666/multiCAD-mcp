@@ -4,7 +4,7 @@ Control your CAD applications with your AI assistant through the Model Context P
 
 [![Documentation](https://img.shields.io/badge/docs-mkdocs--material-blue?logo=readthedocs)](https://AnCode666.github.io/multiCAD-mcp/)
 [![License](https://img.shields.io/github/license/AnCode666/multiCAD-mcp)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![MCP](https://img.shields.io/badge/MCP-FastMCP%204.0-green)](https://github.com/PrefectHQ/fastmcp)
 
 **Documentation**: https://AnCode666.github.io/multiCAD-mcp/
@@ -30,7 +30,7 @@ multiCAD-mcp is an MCP server that lets you control your CAD software using AI a
 ## System Requirements
 
 - **Windows OS** (required - uses Windows COM technology)
-- **Python 3.10 or higher**
+- **Python 3.11 or higher**
 - **One or more CAD applications** installed in your computer, except to work only on DXF files
 
 ## Installation

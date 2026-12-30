@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **FastMCP 4 / MCP SDK 2**: Raised the minimum dependency versions and moved to the `fastmcp` import path.
+- **FastMCP 4.2 / MCP SDK 2.4**: Raised the minimum versions, and moved to the `fastmcp` import path. They need **Python 3.11** or newer.
 - **Safer default**: `output.allow_arbitrary_paths` now ships as `false`. Set it to `true` in `src/config.json` to save outside the output directory.
 - **Save**: `save` alone saves the drawing in its own file. It is an error to replace another drawing without `overwrite` (`save|plan.dwg|||true`).
 - **Close**: `close` is an error if there are unsaved changes, instead of discarding them. Use `close|true` or `close|false`.
