@@ -329,6 +329,10 @@ class SwitchDrawingRequest(BaseModel):
     drawing_name: str
 
 
+class ChooseCadRequest(BaseModel):
+    cad: str
+
+
 @api_app.get("/")
 async def get_index() -> FileResponse:
     """Serve the main dashboard page."""
@@ -342,6 +346,30 @@ async def get_index() -> FileResponse:
 async def api_health() -> dict:
     """Health check endpoint."""
     return {"status": "ok", "version": __version__}
+
+
+@api_app.get("/api/cad/options")
+@uses_cad
+def api_cad_options() -> dict:
+    """List what can be used on this computer. It opens nothing."""
+    from multicad_mcp.adapters.adapter_manager import cad_options
+
+    return {"success": True, "options": cad_options()}
+
+
+@api_app.post("/api/cad/choose")
+@uses_cad
+def api_cad_choose(request: ChooseCadRequest) -> dict:
+    """Use a CAD from now on, also for the assistant. If it is closed, open it."""
+    from multicad_mcp.adapters.adapter_manager import choose_cad
+
+    try:
+        choose_cad(request.cad)
+    except Exception as e:
+        logger.error(f"Failed to change to {request.cad}: {e}")
+        return {"success": False, "error": str(e)}
+    refresh_dashboard_cache()
+    return {"success": True}
 
 
 @api_app.post("/api/cad/switch_drawing")

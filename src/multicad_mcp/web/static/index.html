@@ -61,7 +61,10 @@
                 <div class="topbar-left">
                     <span class="panel-title" id="panel-title">Resumen</span>
                     <span class="topbar-sep">·</span>
-                    <select class="drawing-selector" id="drawing-selector" disabled>
+                    <select class="drawing-selector" id="cad-selector" aria-label="Programa CAD" disabled>
+                        <option value="">Buscando CAD…</option>
+                    </select>
+                    <select class="drawing-selector" id="drawing-selector" aria-label="Dibujo" disabled>
                         <option value="">Sin conexión</option>
                     </select>
                 </div>
@@ -197,7 +200,7 @@
     <div id="message-box" class="toast"></div>
     <script src="/static/aci_colors.js?v=2"></script>
     <script src="/static/plan.js?v=2"></script>
-    <script src="/static/script.js?v=3"></script>
+    <script src="/static/script.js?v=4"></script>
 </body>
 
 </html>

@@ -36,6 +36,11 @@ It waits while its browser tab is hidden, or while a list of entities or a block
 - Active layer information
 - Block library size
 
+**Choosing the CAD**
+- The first list of the top bar has the CADs of this computer, open, closed or not installed, and the mode without a CAD
+- Choosing one changes it for the page and also for the assistant. It asks before opening one that is closed
+- "Refrescar" looks again for what is open
+
 ### 2. Drawing Section ("Plano")
 
 **Drawing Viewer**
@@ -81,6 +86,12 @@ With a CAD, the viewer uses a temporary DXF copy that the CAD writes. A drawing 
 ## API Endpoints
 
 The dashboard uses these backend API endpoints:
+
+### GET `/api/cad/options`
+List the CADs of this computer and their state (`open`, `open, but busy`, `installed` or `not installed`), and the mode without a CAD (`dxf`). It opens nothing.
+
+### POST `/api/cad/choose`
+Use a CAD from now on, also for the assistant: `{"cad": "bricscad"}`. If it is closed, it is opened. After an error the previous one stays.
 
 ### GET `/api/cad/status`
 

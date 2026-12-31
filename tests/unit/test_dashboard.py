@@ -15,7 +15,7 @@ from multicad_mcp.web.api import _cache, api_app
 @pytest.fixture
 def cad(monkeypatch):
     """A CAD that is open, connected and shown in the dashboard."""
-    adapter = MagicMock(document=SimpleNamespace(Name="plan.dwg"))
+    adapter = MagicMock(cad_type="autocad", document=SimpleNamespace(Name="plan.dwg"))
     adapter.connect.return_value = True
     adapter.get_open_drawings.return_value = ["plan.dwg"]
     adapter.get_entity_counts.return_value = {"Line": 2}
@@ -67,3 +67,28 @@ def test_a_busy_cad_keeps_the_last_data(cad):
     cad.is_connected.return_value = False
     cad.connect.side_effect = CADBusyError("connect to autocad")
     assert refresh()["drawing"] == "plan.dwg"
+
+
+def choose(name):
+    client = TestClient(api_app, base_url="http://127.0.0.1")
+    return client.post("/api/cad/choose", json={"cad": name}).json()
+
+
+def test_the_page_lists_the_cads_of_the_computer(monkeypatch):
+    options = [{"cad": "autocad", "state": "open"}]
+    monkeypatch.setattr(adapter_manager, "cad_options", lambda: options)
+    client = TestClient(api_app, base_url="http://127.0.0.1")
+    assert client.get("/api/cad/options").json()["options"] == options
+
+
+def test_the_page_changes_the_cad_of_the_assistant(cad):
+    assert choose("dxf") == {"success": True}
+    assert shown()["connected"]
+    assert adapter_manager.get_active_cad_type() == "dxf"
+
+
+def test_a_cad_that_cannot_be_used_keeps_the_previous_one(cad):
+    result = choose("paint")
+    assert not result["success"] and "unknown CAD" in result["error"]
+    assert adapter_manager.get_active_cad_type() == "autocad"
+    assert shown()["drawing"] == "plan.dwg"

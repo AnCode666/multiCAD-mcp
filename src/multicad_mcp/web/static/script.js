@@ -22,6 +22,7 @@ const PANEL_TITLES = {
 let plan = null; // Data of the drawing in the viewer
 let planViewer = null;
 let planIsOld = true;
+let cadOptions = [];
 let planRequest = 0;
 
 const POLL_MS = 2000;
@@ -38,6 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setupNav();
     setupEventListeners();
     refreshData();
+    loadCadOptions();
     // Pre-load log buffer so Consola tab shows history immediately on first visit
     fetchLogs();
     setTimeout(autoRefresh, POLL_MS);
@@ -83,6 +85,7 @@ function setupEventListeners() {
     document.getElementById('download-plan')?.addEventListener('click', downloadPlan);
     document.getElementById('export-all')?.addEventListener('click', handleExport);
     document.getElementById('drawing-selector')?.addEventListener('change', handleDrawingSwitch);
+    document.getElementById('cad-selector')?.addEventListener('change', handleCadSwitch);
 
     document.getElementById('filter-entities')?.addEventListener('input', renderEntities);
     document.getElementById('filter-entities-layer')?.addEventListener('change', renderEntities);
@@ -111,6 +114,7 @@ async function handleManualRefresh() {
     try {
         if (await refreshNow()) {
             showToast('Datos actualizados', 'success');
+            loadCadOptions();
         } else {
             showToast('Error de refresco', 'error');
         }
@@ -157,7 +161,8 @@ async function autoRefresh() {
 
 /** Whether a refresh would close or move what the user is using. */
 function isUserReading() {
-    return document.activeElement?.id === 'drawing-selector'
+    return ['drawing-selector', 'cad-selector'].includes(document.activeElement?.id)
+        || document.getElementById('cad-selector')?.disabled
         || document.getElementById('refresh-all')?.classList.contains('loading')
         || document.querySelector('.panel.active .accordion-section.open') !== null;
 }
@@ -179,6 +184,69 @@ async function handleExport() {
         showToast('Error de conexión al exportar', 'error');
     } finally {
         setTimeout(() => btn.classList.remove('loading'), 400);
+    }
+}
+
+const CAD_NAMES = { autocad: 'AutoCAD', zwcad: 'ZWCAD', gcad: 'GstarCAD', bricscad: 'BricsCAD', dxf: 'Sin CAD (archivos)' };
+const CAD_STATES = {
+    'open': 'abierto', 'open, but busy': 'abierto, ocupado', 'installed': 'cerrado', 'not installed': 'no instalado'
+};
+const cadName = cad => CAD_NAMES[cad] || cad;
+
+async function loadCadOptions() {
+    try {
+        cadOptions = (await (await fetch('/api/cad/options')).json()).options;
+    } catch (err) {
+        console.error('CAD options error:', err);
+    }
+    populateCadSelector();
+}
+
+function populateCadSelector() {
+    const selector = document.getElementById('cad-selector');
+    if (!selector || !cadOptions.length) return;
+    const current = cadStatus.connected ? cadStatus.cad_type : '';
+    const none = new Option('Elige un CAD', '');
+    none.disabled = true;
+    selector.replaceChildren(...(current ? [] : [none]), ...cadOptions.map(({ cad, state }) => {
+        const label = cad === current ? 'conectado' : CAD_STATES[state];
+        const option = new Option(cadName(cad) + (label ? ` · ${label}` : ''), cad);
+        option.disabled = state === 'not installed';
+        return option;
+    }));
+    selector.value = current;
+    selector.disabled = false;
+}
+
+/** Change the CAD of the page and of the assistant. */
+async function handleCadSwitch(e) {
+    const selector = e.target;
+    const cad = selector.value;
+    selector.blur(); // Or autoRefresh would wait for it
+    const isClosed = cadOptions.find(option => option.cad === cad)?.state === 'installed';
+    if (isClosed && !confirm(`${cadName(cad)} está cerrado. ¿Quieres abrirlo? Puede tardar un minuto.`)) {
+        populateCadSelector();
+        return;
+    }
+    selector.disabled = true;
+    showToast(isClosed ? `Abriendo ${cadName(cad)}…` : `Cambiando a ${cadName(cad)}…`, 'info');
+    try {
+        const res = await fetch('/api/cad/choose', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ cad })
+        });
+        const result = await res.json();
+        if (result.success) {
+            await refreshData();
+            showToast(`Conectado a ${cadName(cad)}`, 'success');
+        } else {
+            showToast(`No se pudo usar ${cadName(cad)}: ${result.error}`, 'error');
+        }
+    } catch {
+        showToast('Error de red al cambiar de CAD', 'error');
+    } finally {
+        await loadCadOptions();
     }
 }
 
@@ -310,7 +378,8 @@ function updateUI() {
         headerDrawing.title = cadStatus.current_drawing || '';
     }
 
-    // Topbar drawing selector
+    // Topbar selectors
+    if (!document.getElementById('cad-selector')?.disabled) populateCadSelector();
     populateDrawingSelector(c);
 
     // Stats bar
