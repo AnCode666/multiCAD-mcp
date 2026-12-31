@@ -25,6 +25,14 @@ from multicad_mcp.server import mcp
         ("(+ 1 2)", "(progn (+ 1 2))"),
         ("(a) ; no )\n(b)", "(progn (a)   (b))"),
         ("(a ;| ( \n |; b)", "(progn (a   b))"),
+        ('(command "_.LINE" "0,0")', '(progn (command (mcp:name "_.LINE") "0,0"))'),
+        ('(VL-CMDF\n"-x")', '(progn (VL-CMDF (mcp:name "-x")))'),
+        ('(command "0,0") (command "")', '(progn (command "0,0") (command ""))'),
+        (
+            '(my-command "A") (command p "A")',
+            '(progn (my-command "A") (command p "A"))',
+        ),
+        ('(princ "(command " "A")', '(progn (princ "(command " "A"))'),
         ('(princ "; ( \\" \n")', '(progn (princ "; ( \\" \n"))'),
     ],
 )
