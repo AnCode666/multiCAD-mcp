@@ -7,7 +7,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from multicad_mcp.adapters import adapter_manager
-from multicad_mcp.core import CADBusyError, CADConnectionError
+from multicad_mcp.core import CADBusyError, CADConnectionError, CADOperationError
 from multicad_mcp.mcp_tools.tools.session import _disconnect
 from multicad_mcp.web.api import _cache, api_app
 
@@ -15,8 +15,11 @@ from multicad_mcp.web.api import _cache, api_app
 @pytest.fixture
 def cad(monkeypatch):
     """A CAD that is open, connected and shown in the dashboard."""
-    adapter = MagicMock(cad_type="autocad", document=SimpleNamespace(Name="plan.dwg"))
+    adapter = MagicMock(
+        cad_type="autocad", document=SimpleNamespace(Name="plan.dwg", FullName="")
+    )
     adapter.connect.return_value = True
+    adapter.reading_copy.return_value = adapter
     adapter.get_open_drawings.return_value = ["plan.dwg"]
     adapter.get_entity_counts.return_value = {"Line": 2}
     adapter.get_layers_info.return_value = adapter.list_blocks.return_value = []
@@ -92,3 +95,25 @@ def test_a_cad_that_cannot_be_used_keeps_the_previous_one(cad):
     assert not result["success"] and "unknown CAD" in result["error"]
     assert adapter_manager.get_active_cad_type() == "autocad"
     assert shown()["drawing"] == "plan.dwg"
+
+
+def test_the_page_reads_one_copy_until_a_tool_is_used(cad):
+    copy = MagicMock()
+    copy.get_entity_counts.return_value = {"Line": 5}
+    copy.get_layers_info.return_value = copy.list_blocks.return_value = []
+    copy.get_plan.return_value = {"name": "plan.dwg"}
+    cad.reading_copy = MagicMock(return_value=copy)
+    client = TestClient(api_app, base_url="http://127.0.0.1")
+    assert refresh()["entities"] == 5
+    for _ in range(2):
+        assert client.get("/api/cad/plan").json()["plan"] == {"name": "plan.dwg"}
+    cad.reading_copy.assert_called_once()
+    with adapter_manager.cad_call():
+        pass
+    client.get("/api/cad/plan")
+    assert cad.reading_copy.call_count == 2
+
+
+def test_without_a_copy_the_cad_is_asked(cad):
+    cad.reading_copy.side_effect = CADOperationError("read", "no copy")
+    assert refresh() == {"connected": True, "drawing": "plan.dwg", "entities": 2}

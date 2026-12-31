@@ -198,6 +198,24 @@ class DashboardCache:
 
 
 _cache = DashboardCache()
+_copy: Dict[str, Any] = {"of": None, "adapter": None}
+
+
+def _reading_copy(adapter: Any, again: bool = False) -> Any:
+    """Return what to read the drawing from, instead of asking the CAD for each object.
+
+    It is kept while no tool is used. Only the refresh sees what the user does by hand.
+    """
+    try:
+        document = adapter.document
+        drawing = (id(adapter), document.FullName, document.Name, calls_done())
+        if again or _copy["of"] != drawing:
+            _copy.update(of=drawing, adapter=adapter.reading_copy())
+        return _copy["adapter"]
+    except Exception as e:
+        logger.warning(f"Without a copy of the drawing, reading it is slow: {e}")
+        _copy.update(of=None, adapter=None)
+        return adapter
 
 
 def refresh_dashboard_cache(reconnect: bool = True) -> None:
@@ -239,9 +257,11 @@ def refresh_dashboard_cache(reconnect: bool = True) -> None:
         except Exception:
             open_drawings = [current_drawing] if current_drawing != "None" else []
 
+        source = _reading_copy(adapter, again=True)
+
         # 1. Get exact overall entity counts VERY fast (DXF SelectionSets)
         try:
-            entity_counts = adapter.get_entity_counts()
+            entity_counts = source.get_entity_counts()
             total_entities = sum(entity_counts.values())
         except Exception as e:
             logger.warning(f"Could not get fast entity counts: {e}")
@@ -254,27 +274,27 @@ def refresh_dashboard_cache(reconnect: bool = True) -> None:
 
         # 3. Get Layers info
         try:
-            layers_info = adapter.get_layers_info(entity_data=None)
+            layers_info = source.get_layers_info(entity_data=None)
         except Exception as e:
             logger.error(f"Failed to get layers info: {e}")
             layers_info = _cache.get("layers", [])
 
         # 4. Get exact block insertion counts VERY fast
         try:
-            insert_counts = adapter.get_block_counts()
+            insert_counts = source.get_block_counts()
         except Exception:
             insert_counts = {}
 
         # Build rich block dicts: list_blocks() returns List[str], we need List[dict]
         try:
-            block_names: list = adapter.list_blocks()
+            block_names: list = source.list_blocks()
         except Exception as e:
             logger.error(f"Failed to list blocks: {e}")
             block_names = []
         blocks_info: list = []
         for name in block_names:
             try:
-                info = adapter.get_block_info(name)
+                info = source.get_block_info(name)
                 # Apply fast counts
                 count = insert_counts.get(name, 0)
                 if info:
@@ -451,6 +471,7 @@ def api_cad_entities(
         adapter = get_adapter()
         if hasattr(adapter, "check_document_change"):
             adapter.check_document_change()
+        source = _reading_copy(adapter)
 
         # Map friendly name or internal count key to DXF name
         # Values are lists of DXF types to try in order.
@@ -491,7 +512,7 @@ def api_cad_entities(
         if requested_types:
             # Try types in order until we find some entities or run out of types
             for t_variant in requested_types:
-                res_entities = adapter.extract_drawing_data(
+                res_entities = source.extract_drawing_data(
                     only_selected=False,
                     limit=limit,
                     offset=offset,
@@ -507,7 +528,7 @@ def api_cad_entities(
                 dxf_type = requested_types[0]
         else:
             # Global extraction
-            entities = adapter.extract_drawing_data(
+            entities = source.extract_drawing_data(
                 only_selected=False, limit=limit, offset=offset
             )
 
@@ -549,7 +570,9 @@ def api_cad_plan() -> JSONResponse:
         adapter = get_adapter()
         if hasattr(adapter, "check_document_change"):
             adapter.check_document_change()
-        return JSONResponse({"success": True, "plan": adapter.get_plan()})
+        return JSONResponse(
+            {"success": True, "plan": _reading_copy(adapter).get_plan()}
+        )
     except Exception as e:
         logger.error(f"Failed to show the drawing: {e}")
         return JSONResponse({"success": False, "error": str(e)})

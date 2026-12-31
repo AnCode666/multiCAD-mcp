@@ -58,6 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Layer templates** in `manage_layers`: `template|aeco` creates a set of layers for architecture, `aia` with American names and `mep` for services. Contributed by Jose Manuel Caamaño (#19).
 - **Walls and windows for CE3X** in `manage_entities`: `envelope` measures the facades of a floor by orientation, with their windows, for the energy certificate. Contributed by Jose Manuel Caamaño (#19).
 - **PDF at its real scale**: `save|plan.pdf` plots the active layout on its own sheet. With a paper, such as `save|plan.pdf|pdf|A3`, it is fitted to it as before.
+- **Faster dashboard**: it reads the drawing from one copy, instead of asking the CAD for each object. A drawing with 10,000 entities and 450 blocks took more than a minute, and now some seconds.
 - **Choose the CAD in the dashboard**: a list with the ones of the computer, and the mode without a CAD. It changes also for the assistant.
 - **Dashboard that updates itself** a few seconds after the tools stop working on the drawing.
 - **Open files** in `manage_files`: `open|C:/drawings/plan.dwg`.

@@ -54,7 +54,7 @@ The drawing is loaded when the section is opened, and updated as the rest of the
 **Download**
 - "Descargar HTML" saves the drawing and its viewer in a single file, which works without the server or a CAD. It is a copy: it does not change with the drawing.
 
-With a CAD, the viewer uses a temporary DXF copy that the CAD writes. A drawing with 13,000 entities takes 10 to 20 seconds.
+With a CAD, all the page reads a temporary DXF copy that the CAD writes, which is much faster than asking for each object. A drawing with 10,000 entities and 450 blocks takes 5 to 10 seconds.
 
 ### 3. Layers Section
 
