@@ -475,13 +475,14 @@ function classifyEntityType(typeStr) {
     if (s.includes('POLYLINE') || s.includes('LWPOLYLINE')) return 'Polilínea';
     if (s.includes('CIRCLE')) return 'Círculo';
     if (s.includes('ARC')) return 'Arco';
+    if (s.includes('SPLINE')) return 'Spline';
     if (s.includes('LINE')) return 'Línea';
     if (s.includes('TEXT') || s.includes('MTEXT')) return 'Texto';
     if (s.includes('INSERT') || s.includes('BLOCKREFERENCE') || s.includes('BLOCK')) return 'Bloque';
     if (s.includes('DIMENSION')) return 'Cota';
-    if (s.includes('SPLINE')) return 'Spline';
     if (s.includes('POINT')) return 'Punto';
     if (s.includes('HATCH')) return 'Sombreado';
+    if (s.includes('3DSOLID')) return 'Sólido 3D';
     return typeStr.replace('AcDb', '');
 }
 

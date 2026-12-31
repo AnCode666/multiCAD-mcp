@@ -75,6 +75,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Two calls at once** could draw in different drawings. Now only one uses the CAD at a time, and the dashboard waits too.
 - **Switch** in BricsCAD said that it worked while its window was minimised, but the active drawing was the same.
 - **Move, rotate, scale, copy, color, layer and delete** counted entities that did not exist. Now they say which ones were skipped.
+- **Entity counts** of the dashboard left out the less common types, such as 3D solids.
 - **Dashboard**: other web pages could read the drawing through the browser. Removed `/api/debug/registry`.
 - **What is here**: `at` did not find a circle from its exact center.
 - **Installed package**: it now includes the files of the web dashboard.

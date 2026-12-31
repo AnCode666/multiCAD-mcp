@@ -325,6 +325,7 @@ def test_every_kind_of_entity_is_valid(adapter):
     assert (line["layer"], line["color"]) == ("walls", 1)
     counts = adapter.get_entity_counts()
     assert counts["Dimension"] == counts["Spline"] == counts["Hatch"] == 1
+    assert sum(counts.values()) == len(adapter.document.drawing.modelspace())
     assert run("manage_entities", "select|type|leader")[0]["count"] == 2
 
 
