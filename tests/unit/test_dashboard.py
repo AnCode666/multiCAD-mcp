@@ -107,11 +107,16 @@ def test_the_page_reads_one_copy_until_a_tool_is_used(cad):
     assert refresh()["entities"] == 5
     for _ in range(2):
         assert client.get("/api/cad/plan").json()["plan"] == {"name": "plan.dwg"}
+    refresh(reconnect=False)  # What the page does alone
     cad.reading_copy.assert_called_once()
+    copy.get_plan.assert_called_once()
     with adapter_manager.cad_call():
         pass
     client.get("/api/cad/plan")
-    assert cad.reading_copy.call_count == 2
+    assert cad.reading_copy.call_count == copy.get_plan.call_count == 2
+    refresh()  # The user may have changed the drawing by hand
+    client.get("/api/cad/plan")
+    assert cad.reading_copy.call_count == copy.get_plan.call_count == 3
 
 
 def test_without_a_copy_the_cad_is_asked(cad):

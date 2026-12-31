@@ -248,6 +248,7 @@ def test_plan_endpoint(adapter, monkeypatch):
     adapter.draw_line((0, 0), (10, 0))
     assert client.get("/api/cad/plan").json()["plan"]["name"] == "Drawing1.dxf"
     adapter.get_plan = MagicMock(side_effect=CADOperationError("plan", "no copy"))
+    api._copy.update(of=None)  # As after using a tool
     answer = client.get("/api/cad/plan").json()
     assert not answer["success"] and "no copy" in answer["error"]
 

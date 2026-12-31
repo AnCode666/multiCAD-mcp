@@ -49,7 +49,7 @@ It waits while its browser tab is hidden, or while a list of entities or a block
 - Turn layers on and off, only in the viewer
 - Click inside a closed polyline or circle to see its area, perimeter, layer, handle and name (the metadata `name`)
 
-The drawing is loaded when the section is opened, and updated as the rest of the page. Layers that are off or frozen, images and the content of external references are not shown.
+The drawing is prepared after opening the page, pressing "Refrescar" or changing the drawing or the CAD, and updated as the rest of the page. Layers that are off or frozen, images and the content of external references are not shown.
 
 **Download**
 - "Descargar HTML" saves the drawing and its viewer in a single file, which works without the server or a CAD. It is a copy: it does not change with the drawing.

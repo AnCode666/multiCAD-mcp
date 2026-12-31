@@ -38,7 +38,7 @@ let logSeq = 0;
 document.addEventListener('DOMContentLoaded', () => {
     setupNav();
     setupEventListeners();
-    refreshData();
+    refreshData().then(preparePlan);
     loadCadOptions();
     // Pre-load log buffer so Consola tab shows history immediately on first visit
     fetchLogs();
@@ -113,6 +113,7 @@ async function handleManualRefresh() {
 
     try {
         if (await refreshNow()) {
+            preparePlan();
             showToast('Datos actualizados', 'success');
             loadCadOptions();
         } else {
@@ -239,6 +240,7 @@ async function handleCadSwitch(e) {
         const result = await res.json();
         if (result.success) {
             await refreshData();
+            preparePlan();
             showToast(`Conectado a ${cadName(cad)}`, 'success');
         } else {
             showToast(`No se pudo usar ${cadName(cad)}: ${result.error}`, 'error');
@@ -268,7 +270,8 @@ async function handleDrawingSwitch(e) {
 
         if (result.success) {
             showToast(`Cambio a ${getFilename(drawingName)}`, 'success');
-            setTimeout(handleManualRefresh, 1000); // Give CAD a moment to switch and cache to mark dirty before refreshing
+            await refreshData(); // The server has already read it
+            preparePlan();
         } else {
             showToast('Error: No se pudo cambiar el dibujo', 'error');
             // Revertir a current_drawing anterior
@@ -735,6 +738,11 @@ async function loadPlan() {
         setText('plan-name', '');
         message(`No se pudo mostrar el dibujo: ${err.message}`);
     }
+}
+
+/** Let the server prepare the drawing, so that it is ready when the user opens it. */
+function preparePlan() {
+    if (cadStatus.connected && planIsOld) fetch('/api/cad/plan').catch(() => {});
 }
 
 /** Save the drawing and its viewer as a page that works without the server. */

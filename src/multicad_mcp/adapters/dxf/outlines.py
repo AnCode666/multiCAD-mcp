@@ -24,7 +24,8 @@ Outline = Tuple[List[Vertex], List[float], float]  # Vertices, bulges and elevat
 def polyline_vertices(entity: Any) -> Outline:
     """Return the points of a flat polyline, which can be open."""
     if entity.dxftype() == "LWPOLYLINE":
-        points = [tuple(map(float, p)) for p in entity.get_points("xyb")]
+        # Without get_points, which is slow: it reads the format again for each point
+        points = [(float(p[0]), float(p[1]), float(p[4])) for p in entity.lwpoints]
         elevation = entity.dxf.elevation
     else:
         points = [
@@ -60,8 +61,11 @@ def is_closed(entity: Any) -> bool:
         return entity.closed or start.isclose(end, abs_tol=_TOLERANCE)
     if not is_flat_polyline(entity) or entity.is_closed:
         return True
-    # Often drawn back to the first point without closing it
-    vertices = polyline_vertices(entity)[0]
+    return _comes_back(polyline_vertices(entity)[0])
+
+
+def _comes_back(vertices: List[Vertex]) -> bool:
+    """Return whether it is drawn back to the first point, often without closing it."""
     return len(vertices) > 2 and math.dist(vertices[0], vertices[-1]) < _TOLERANCE
 
 
@@ -76,9 +80,9 @@ def read_outline(entity: Any) -> Outline:
         return [(x - radius, y), (x + radius, y)], [1.0, 1.0], z
     if not is_flat_polyline(entity):
         raise ValueError("it is not a polyline or a circle")
-    if not is_closed(entity):
-        raise ValueError("it is open")
     outline = polyline_vertices(entity)
+    if not entity.is_closed and not _comes_back(outline[0]):
+        raise ValueError("it is open")
     if not outline[0]:
         raise ValueError("it has no points")
     return outline

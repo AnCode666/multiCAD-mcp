@@ -1,4 +1,5 @@
 import collections
+import importlib
 import logging
 import threading
 from functools import wraps
@@ -198,7 +199,7 @@ class DashboardCache:
 
 
 _cache = DashboardCache()
-_copy: Dict[str, Any] = {"of": None, "adapter": None}
+_copy: Dict[str, Any] = {"of": None, "adapter": None, "plan": None}
 
 
 def _reading_copy(adapter: Any, again: bool = False) -> Any:
@@ -210,11 +211,11 @@ def _reading_copy(adapter: Any, again: bool = False) -> Any:
         document = adapter.document
         drawing = (id(adapter), document.FullName, document.Name, calls_done())
         if again or _copy["of"] != drawing:
-            _copy.update(of=drawing, adapter=adapter.reading_copy())
+            _copy.update(of=drawing, adapter=adapter.reading_copy(), plan=None)
         return _copy["adapter"]
     except Exception as e:
         logger.warning(f"Without a copy of the drawing, reading it is slow: {e}")
-        _copy.update(of=None, adapter=None)
+        _copy.update(of=None, adapter=None, plan=None)
         return adapter
 
 
@@ -257,7 +258,8 @@ def refresh_dashboard_cache(reconnect: bool = True) -> None:
         except Exception:
             open_drawings = [current_drawing] if current_drawing != "None" else []
 
-        source = _reading_copy(adapter, again=True)
+        # The page asks alone after the tools: another page may have read it already
+        source = _reading_copy(adapter, again=reconnect)
 
         # 1. Get exact overall entity counts VERY fast (DXF SelectionSets)
         try:
@@ -359,6 +361,9 @@ async def get_index() -> FileResponse:
     index_path = STATIC_DIR / "index.html"
     if not index_path.exists():
         raise HTTPException(status_code=404, detail="Frontend not found")
+    # Slow to load, and the page needs it for any drawing
+    library = "multicad_mcp.adapters.ezdxf_adapter"
+    threading.Thread(target=importlib.import_module, args=(library,)).start()
     return FileResponse(index_path)
 
 
@@ -570,9 +575,11 @@ def api_cad_plan() -> JSONResponse:
         adapter = get_adapter()
         if hasattr(adapter, "check_document_change"):
             adapter.check_document_change()
-        return JSONResponse(
-            {"success": True, "plan": _reading_copy(adapter).get_plan()}
-        )
+        source = _reading_copy(adapter)
+        plan = _copy["plan"] or source.get_plan()
+        if _copy["of"]:
+            _copy["plan"] = plan
+        return JSONResponse({"success": True, "plan": plan})
     except Exception as e:
         logger.error(f"Failed to show the drawing: {e}")
         return JSONResponse({"success": False, "error": str(e)})
