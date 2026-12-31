@@ -58,6 +58,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Layer templates** in `manage_layers`: `template|aeco` creates a set of layers for architecture, `aia` with American names and `mep` for services. Contributed by Jose Manuel Caamaño (#19).
 - **Walls and windows for CE3X** in `manage_entities`: `envelope` measures the facades of a floor by orientation, with their windows, for the energy certificate. Contributed by Jose Manuel Caamaño (#19).
 - **PDF at its real scale**: `save|plan.pdf` plots the active layout on its own sheet. With a paper, such as `save|plan.pdf|pdf|A3`, it is fitted to it as before.
+- **Faster dashboard**: it reads the drawing from one copy, instead of asking the CAD for each object. A drawing with 10,000 entities and 450 blocks took more than a minute, and now some seconds.
+- **Choose the CAD in the dashboard**: a list with the ones of the computer, and the mode without a CAD. It changes also for the assistant.
 - **Dashboard that updates itself** a few seconds after the tools stop working on the drawing.
 - **Open files** in `manage_files`: `open|C:/drawings/plan.dwg`.
 - **Continuous integration**: Unit tests and type checking on Windows for every pull request.
@@ -73,6 +75,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Two calls at once** could draw in different drawings. Now only one uses the CAD at a time, and the dashboard waits too.
 - **Switch** in BricsCAD said that it worked while its window was minimised, but the active drawing was the same.
 - **Move, rotate, scale, copy, color, layer and delete** counted entities that did not exist. Now they say which ones were skipped.
+- **Entity counts** of the dashboard left out the less common types, such as 3D solids.
 - **Dashboard**: other web pages could read the drawing through the browser. Removed `/api/debug/registry`.
 - **What is here**: `at` did not find a circle from its exact center.
 - **Installed package**: it now includes the files of the web dashboard.

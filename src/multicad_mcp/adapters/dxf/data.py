@@ -177,11 +177,9 @@ class DxfDataMixin(DxfBase, ExportMixin):
         return {"metadata": metadata, "skipped": skipped}
 
     def get_entity_counts(self) -> Dict[str, int]:
-        """Return how many entities there are of the most common types."""
+        """Return how many entities there are of each type."""
         counts = Counter(entity.dxftype() for entity in self._all_entities())
-        return {
-            name: counts[kind] for kind, name in COUNTED_TYPES.items() if counts[kind]
-        }
+        return {COUNTED_TYPES.get(kind, kind): n for kind, n in counts.items()}
 
     def extract_drawing_data(
         self,

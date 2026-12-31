@@ -137,10 +137,12 @@ class ExportMixin:
         def get_block_info(self, block_name: str) -> Dict[str, Any]: ...
 
     def get_entity_counts(self) -> Dict[str, int]:
-        """Return how many entities there are of the most common types."""
+        """Return how many entities there are of each type."""
         types = count_entities(self._get_document("get_entity_counts"))[0]
         return {
-            name: types[kind] for kind, name in COUNTED_TYPES.items() if types[kind]
+            COUNTED_TYPES.get(kind, kind): count
+            for kind, count in types.items()
+            if count
         }
 
     def _entities(

@@ -73,6 +73,12 @@ class DxfCopyMixin:
         metres = metres or drawing_units(self._get_document("envelope"))[1]
         return self._dxf_copy("envelope").measure_envelope(handle, windows, metres)
 
+    def reading_copy(self) -> Any:
+        """Return a copy that gives all the data of the drawing at once."""
+        copy = self._dxf_copy("read")
+        # The CAD does not write a drawing without entities, and that one is fast to read
+        return copy if copy.document.FullName else self
+
     def get_plan(self) -> Dict[str, Any]:
         """Return model space for the web page of the dashboard."""
         return self._dxf_copy("plan").get_plan()

@@ -1071,6 +1071,15 @@ class CADInterface(ABC):
         pass
 
     @abstractmethod
+    def reading_copy(self) -> Any:
+        """
+        Return an adapter to read the whole drawing. Its changes would be lost.
+
+        Asking a CAD for each object takes a minute in a large drawing.
+        """
+        pass
+
+    @abstractmethod
     def get_plan(self) -> Dict[str, Any]:
         """
         Return model space as shapes that a web page can draw.

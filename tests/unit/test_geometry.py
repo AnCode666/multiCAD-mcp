@@ -248,6 +248,7 @@ def test_plan_endpoint(adapter, monkeypatch):
     adapter.draw_line((0, 0), (10, 0))
     assert client.get("/api/cad/plan").json()["plan"]["name"] == "Drawing1.dxf"
     adapter.get_plan = MagicMock(side_effect=CADOperationError("plan", "no copy"))
+    api._copy.update(of=None)  # As after using a tool
     answer = client.get("/api/cad/plan").json()
     assert not answer["success"] and "no copy" in answer["error"]
 
@@ -282,6 +283,7 @@ def test_a_cad_uses_a_copy(adapter, tmp_path, monkeypatch):
     assert found["point"] == (5, 0, 0) and set(found["handles"]) == {first, second}
     assert cad.adapter.find_snap_points(9, 0, 2)[0]["point"] == (10, 0, 0)
     assert cad.adapter.get_plan()["name"] == "Plan.dwg"
+    assert cad.adapter.reading_copy().get_entity_counts() == {"Line": 2}
     cad.selection.Delete.assert_called()
     assert not Path(cad.folder).parent.exists()
 
@@ -295,4 +297,5 @@ def test_a_cad_that_writes_no_copy(tmp_path, monkeypatch):
 def test_an_empty_drawing_in_a_cad(monkeypatch):
     cad = FakeCad(None, monkeypatch, count=0)
     assert cad.adapter.get_plan()["shapes"] == []
+    assert cad.adapter.reading_copy() is cad.adapter
     cad.document.Export.assert_not_called()

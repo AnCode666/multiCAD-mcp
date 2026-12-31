@@ -186,6 +186,10 @@ class DxfFileMixin(DxfBase, FileMixin):
         write_svg(self._dxf, path)
         return {"path": str(path)}
 
+    def reading_copy(self) -> Any:
+        """Return this adapter, which is fast enough."""
+        return self
+
     def get_plan(self) -> Dict[str, Any]:
         """Return the drawing for the web page of the dashboard."""
         return build_plan(self.document)

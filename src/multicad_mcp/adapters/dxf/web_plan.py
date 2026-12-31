@@ -10,11 +10,15 @@ from ezdxf.path import Command
 
 from multicad_mcp.adapters.dxf.base import DxfDocument
 from multicad_mcp.adapters.dxf.data import read_metadata
-from multicad_mcp.adapters.dxf.outlines import measure, read_outline
+from multicad_mcp.adapters.dxf.outlines import read_outline
 from multicad_mcp.adapters.dxf.plot import PathBackend, record
 from multicad_mcp.adapters.mixins.annotation_mixin import metadata_name
 from multicad_mcp.adapters.mixins.entity_data_mixin import drawing_units
-from multicad_mcp.adapters.outline_geometry import flatten
+from multicad_mcp.adapters.outline_geometry import (
+    flatten,
+    outline_area,
+    outline_length,
+)
 
 BACKGROUND = "#0f172a"  # The one of the dashboard
 _SIZE = 1_000_000  # Of the longest side: whole numbers are enough
@@ -74,7 +78,6 @@ def build_plan(document: DxfDocument) -> Dict[str, Any]:
             continue
         try:
             vertices, bulges, _ = read_outline(entity)
-            area, perimeter = measure(entity)
         except ValueError:  # Not a closed polyline or circle
             continue
         axes = entity.ocs()
@@ -83,8 +86,8 @@ def build_plan(document: DxfDocument) -> Dict[str, Any]:
                 "handle": entity.dxf.handle,
                 "layer": layer,
                 "name": metadata_name(read_metadata(entity)),
-                "area": area,
-                "perimeter": perimeter,
+                "area": outline_area(vertices, bulges),
+                "perimeter": outline_length(vertices, bulges),
                 "path": to_page(
                     axes.to_wcs((x, y, 0)) for x, y in flatten(vertices, bulges)
                 ),

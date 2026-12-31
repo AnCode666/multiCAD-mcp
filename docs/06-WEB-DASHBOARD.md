@@ -36,6 +36,11 @@ It waits while its browser tab is hidden, or while a list of entities or a block
 - Active layer information
 - Block library size
 
+**Choosing the CAD**
+- The first list of the top bar has the CADs of this computer, open, closed or not installed, and the mode without a CAD
+- Choosing one changes it for the page and also for the assistant. It asks before opening one that is closed
+- "Refrescar" looks again for what is open
+
 ### 2. Drawing Section ("Plano")
 
 **Drawing Viewer**
@@ -44,12 +49,12 @@ It waits while its browser tab is hidden, or while a list of entities or a block
 - Turn layers on and off, only in the viewer
 - Click inside a closed polyline or circle to see its area, perimeter, layer, handle and name (the metadata `name`)
 
-The drawing is loaded when the section is opened, and updated as the rest of the page. Layers that are off or frozen, images and the content of external references are not shown.
+The drawing is prepared after opening the page, pressing "Refrescar" or changing the drawing or the CAD, and updated as the rest of the page. Layers that are off or frozen, images and the content of external references are not shown.
 
 **Download**
 - "Descargar HTML" saves the drawing and its viewer in a single file, which works without the server or a CAD. It is a copy: it does not change with the drawing.
 
-With a CAD, the viewer uses a temporary DXF copy that the CAD writes. A drawing with 13,000 entities takes 10 to 20 seconds.
+With a CAD, all the page reads a temporary DXF copy that the CAD writes, which is much faster than asking for each object. A drawing with 10,000 entities and 450 blocks takes 5 to 10 seconds.
 
 ### 3. Layers Section
 
@@ -81,6 +86,12 @@ With a CAD, the viewer uses a temporary DXF copy that the CAD writes. A drawing 
 ## API Endpoints
 
 The dashboard uses these backend API endpoints:
+
+### GET `/api/cad/options`
+List the CADs of this computer and their state (`open`, `open, but busy`, `installed` or `not installed`), and the mode without a CAD (`dxf`). It opens nothing.
+
+### POST `/api/cad/choose`
+Use a CAD from now on, also for the assistant: `{"cad": "bricscad"}`. If it is closed, it is opened. After an error the previous one stays.
 
 ### GET `/api/cad/status`
 
