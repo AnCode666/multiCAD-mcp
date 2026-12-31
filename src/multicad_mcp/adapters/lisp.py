@@ -1,10 +1,26 @@
 """Prepare AutoLISP code to send it to a CAD, and read what it answers."""
 
+import re
 from typing import List, Tuple
 
 MAX_CODE = 20_000
 _MAX_ANSWER = 20_000
 _CHUNK = 200  # Old CADs do not accept longer texts in their command line
+_COMMAND_CALL = re.compile(r"\(\s*(command|command-s|vl-cmdf)\s*$", re.IGNORECASE)
+_CALL_LENGTH = 40  # Characters to look back for it
+_COMMAND_NAME = re.compile(r'"[_.]*-?\w[\w-]*"')
+# AutoCAD does not find in command what AutoLISP defines as c:NAME, and hangs if a point
+# comes after it. getcname is nil also for commands not loaded yet, so it is not enough.
+# With a command active, the text is one of its options. exit calls *error*, but only the
+# first answer is written.
+_CHECK_NAME = """(defun mcp:name (text / name) (setq name (vl-string-left-trim "_." text))
+(if (and (= 0 (logand 3 (getvar "CMDACTIVE"))) (eval (read (strcat "c:" name)))
+(not (getcname name)) (not (getcname (strcat "_" name))))
+(progn (mcp:write "error" (strcat name " is an AutoLISP routine, and command only runs"
+" commands of the CAD. Put its work in a function with arguments, and call it: (draw-it"
+" point size). If the routine asks nothing, (c:" name ") also works")) (exit)))
+text)
+"""
 
 
 def _skip_text(code: str, start: int) -> int:
@@ -31,6 +47,8 @@ def _skip_comment(code: str, start: int) -> int:
 def one_expression(code: str) -> str:
     """Join the code in one expression, without comments, which ``read`` does not accept.
 
+    The names that ``command`` gets go through ``mcp:name``, of ``command_lines``.
+
     Raises:
         ValueError: If the code is empty or too long, or its parentheses do not match.
             The CAD would wait for the rest, or ignore what is left over.
@@ -47,7 +65,12 @@ def one_expression(code: str) -> str:
         start = position
         if char == '"':
             position = _skip_text(code, position)
-            parts.append(code[start:position])
+            text = code[start:position]
+            if _COMMAND_NAME.fullmatch(text) and _COMMAND_CALL.search(
+                "".join(parts[-_CALL_LENGTH:])
+            ):
+                text = f"(mcp:name {text})"
+            parts.append(text)
             continue
         if char == ";":
             position = _skip_comment(code, position)
@@ -92,14 +115,15 @@ def command_lines(expression: str, answer_file: str) -> str:
     ]
     # With *error*: after a command, vl-catch-all-apply hides the errors in AutoCAD
     run = (
-        "((lambda (/ *error* mcp:write)\n"
-        f'(defun mcp:write (kind text / file) (setq file (open {partial} "w"))\n'
-        "(princ kind file)\n"
+        "((lambda (/ *error* mcp:write mcp:name)\n"
+        "(defun mcp:write (kind text / file) (if mcp:code (progn\n"
+        f'(setq file (open {partial} "w")) (princ kind file)\n'
         # As numbers: each CAD and version writes the accents in its own way
         f"(foreach code (vl-string->list (substr text 1 {_MAX_ANSWER}))"
         ' (princ " " file) (princ code file))\n'
         "(close file) (setq mcp:code nil)\n"
-        f"(vl-file-rename {partial} {quoted(answer_file)}) (princ))\n"
+        f"(vl-file-rename {partial} {quoted(answer_file)}))) (princ))\n"
+        f"{_CHECK_NAME}"
         '(defun *error* (text) (mcp:write "error" (if text text "")))\n'
         '(mcp:write "value" (vl-prin1-to-string (eval (read mcp:code))))))'
     )

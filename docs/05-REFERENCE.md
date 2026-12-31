@@ -403,6 +403,7 @@ Runs AutoLISP code in the active drawing, for what the other tools cannot do. It
 Without `code` or `name`, it lists the saved routines. They are `.lsp` files in the `lisp` folder of the output directory, so they can also be loaded in the CAD by hand.
 
 - **The user always sees the code and has to accept it**, also for saved routines. If the MCP client cannot ask, a window of Windows does, on the computer with the CAD. Without an answer in 2 minutes, it is a no. AutoLISP can also change files and programs of the computer, and that has no undo: the question names the functions of the code that can do it, as a help, but read the code too. The question is in Spanish if Windows is, and otherwise in English.
+- `command` only runs commands of the CAD. If the code uses it with a routine defined in AutoLISP (`c:NAME`), it stops there with an error that says what to do, because AutoCAD would hang.
 - All the changes to the drawing are one step for `undo`.
 - After `timeout`, Esc is sent to the CAD, and the answer has `timed_out`.
 - If the code fails or is cancelled, its changes to the drawing are undone, and the answer has `undone: true`. With `undone: false` a part may be done. That happens if undo is off, if the code undoes more than its own changes or uses the variable `USERI5`, if it leaves another drawing active, or if the CAD goes on working 10 seconds after the cancel.

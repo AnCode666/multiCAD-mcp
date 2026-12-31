@@ -121,8 +121,11 @@ def register_lisp_tools(mcp):
                 princ writes stays in the CAD.
                 - Use basic functions (entget, entmake, entmod, ssget, command). The
                   vla- ones change between CADs, and need (vl-load-com) first
-                - In command, write "_.LINE" and "_non" before each point, so that it
-                  works in every language and without object snaps
+                - command only runs commands of the CAD. Call your own functions directly,
+                  with their data as arguments: (draw-stairs point 18 28), also if you
+                  define a c: command for the user
+                - In command, write full names, not "L": "_.LINE", and "_non" before each
+                  point, so that it works in every language and without object snaps
                 - Do not use alert, getpoint and others that wait for the user, unless
                   somebody is at the CAD
             name: With code, save it with this name if it works. Without code, run the
