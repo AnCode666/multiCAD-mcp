@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **User guide**, in English and Spanish, and a corrected page of the dashboard.
 - **Any file in the dashboard**: "Abrir archivo…" shows a DWG or DXF file of the computer, without a CAD and without changing the drawing of the assistant. The list of the CADs and their open drawings are now in the menu on the left.
 - **AutoLISP**: new `run_lisp` tool. The assistant writes code, runs it in the CAD and gets its value or its error. The user sees the code, with the parts that can touch files or programs named, and has to accept it each time. If it fails or takes too long, the drawing goes back to how it was. Useful routines can be saved with a name. Calling an AutoLISP routine with `command`, which hangs AutoCAD, is an error at once.
 - **DWG files without a CAD**: with `connect|dxf` and the program of [CADCraft](https://github.com/storytold/cadcraft), `open` reads DWG files and `save` writes them as a copy. The original is never replaced. `install_cadcraft` downloads or updates the program, when the assistant proposes it.
@@ -190,6 +191,7 @@ Major refactoring of the adapter layer for better maintainability.
 ### Added - Batch Operations
 
 **13 batch operation tools** (legacy tools replaced by current unified architecture in 0.2.0):
+
 - Drawing: `draw_lines`, `draw_circles`, `draw_arcs`, `draw_rectangles`, `draw_polylines`, `draw_texts`, `add_dimensions`.
 - Layers: `rename_layers`, `delete_layers`, `turn_layers_on`, `turn_layers_off`.
 - Entities: `change_entities_colors`, `change_entities_layers`.

@@ -16,10 +16,10 @@ multiCAD-mcp is an MCP server that lets you control your CAD software using AI a
 ## Features
 
 - **Multiple CAD Support**: Works with AutoCAD®, ZWCAD®, GstarCAD®, and BricsCAD®
-- **Drawing viewer**: See the drawing in the web dashboard, measure its rooms and download it as an HTML file for someone without a CAD ([how](docs/06-WEB-DASHBOARD.md))
+- **Drawing viewer**: See any DWG or DXF file, or what is open in the CAD, in the web dashboard. Measure its rooms and download it as an HTML file for someone without a CAD ([how](docs/07-USER-GUIDE.md#the-dashboard))
 - **You choose the program in the prompt**: AutoCAD, BricsCAD, ZWCAD, GstarCAD, or none. The assistant can check what the computer has and propose it
 - **DXF and DWG files without a CAD**: The same tools draw, measure and edit them with no CAD application ([how](docs/05-REFERENCE.md#dxf-files-without-a-cad))
-- **7 Unified MCP Tools**: Clean access to **56 CAD commands** for drawing, layers, entities, blocks, and files
+- **10 Unified MCP Tools**: Clean access to about **100 operations** for drawing, layers, entities, blocks, and files
 - **Block Attributes** (v0.2.0+): Read and write block attribute values
 - **Block Creation**: Create blocks from entities or user selection
 - **Simple command execution**: "Draw a red circle at 50,50 with radius 25" - no complex syntax needed
@@ -32,7 +32,7 @@ multiCAD-mcp is an MCP server that lets you control your CAD software using AI a
 
 - **Windows OS** (required - uses Windows COM technology)
 - **Python 3.11 or higher**
-- **One or more CAD applications** installed in your computer, except to work only on DXF files
+- **One or more CAD applications** installed in your computer, except to work only on DXF and DWG files
 
 ## Installation
 
@@ -74,7 +74,7 @@ Replace `C:\path\to\multiCAD-mcp` with your actual installation path.
 
 ### Direct Tool Calls
 
-multiCAD-mcp provides **10 unified MCP tools** that provide access to **56 different CAD commands**. This architecture is designed for high efficiency, allowing multiple operations to be dispatched in single calls, reducing API overhead by up to 70%.
+multiCAD-mcp provides **10 unified MCP tools** that provide access to about **100 operations**. This architecture is designed for high efficiency, allowing multiple operations to be dispatched in single calls, reducing API overhead by up to 70%.
 
 - **Drawing & Shapes**: Lines, circles, arcs, rectangles, polylines, splines, hatches, and tables.
 - **Block Management**: Create blocks (from entities or selection), insert (batch/single), list, and audit.
@@ -184,11 +184,6 @@ Available levels (from most to least verbose):
 - Use `manage_session` with `{"action": "status"}` to diagnose the issue
 - Check logs for detailed error messages (see above)
 
-The dashboard provides a real-time view of the CAD state. You can manually refresh the data using the "Refresh Now" button.
-
-- **Dashboard Port**: Change `dashboard.port` in `%USERPROFILE%\.multicad-mcp\config.json` to your preferred port.
-- **Manual Refresh**: Click the refresh button to sync with current CAD state.
-
 ### "Not connected"
 
 - The server automatically connects on first use
@@ -205,8 +200,10 @@ The dashboard provides a real-time view of the CAD state. You can manually refre
 
 ## Documentation
 
+- [**User Guide**](docs/07-USER-GUIDE.md) - how to use the assistant and the dashboard.
 - [**Setup & Installation**](docs/01-SETUP.md) - detailed setup guide and Claude Desktop integration.
 - [**Architecture**](docs/02-ARCHITECTURE.md) - system design and extension guide.
+- [**Web Dashboard**](docs/06-WEB-DASHBOARD.md) - details and API.
 - [**Troubleshooting**](docs/04-TROUBLESHOOTING.md) - solutions for common issues.
 - [**Reference**](docs/05-REFERENCE.md) - complete MCP tool reference.
 - [**Changelog**](docs/03-CHANGELOG.md) - version history.

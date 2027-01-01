@@ -7,7 +7,7 @@ Controla tus aplicaciones CAD con tu asistente de IA a través del Protocolo de 
 [![Documentación](https://img.shields.io/badge/docs-mkdocs--material-blue?logo=readthedocs)](https://AnCode666.github.io/multiCAD-mcp/)
 [![Licencia](https://img.shields.io/github/license/AnCode666/multiCAD-mcp)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
-[![MCP](https://img.shields.io/badge/MCP-FastMCP%202.0-green)](https://github.com/jlowin/fastmcp)
+[![MCP](https://img.shields.io/badge/MCP-FastMCP%204.0-green)](https://github.com/PrefectHQ/fastmcp)
 
 **Documentación**: https://AnCode666.github.io/multiCAD-mcp/
 
@@ -18,7 +18,8 @@ multiCAD-mcp es un servidor MCP que te permite controlar tu software CAD utiliza
 ## Características
 
 - **Compatibilidad con múltiples CAD**: Funciona con AutoCAD®, ZWCAD®, GstarCAD® y BricsCAD®
-- **10 Herramientas MCP Unificadas**: Acceso limpio a **56 comandos CAD** para dibujo, capas, entidades, bloques y archivos
+- **10 Herramientas MCP Unificadas**: Acceso limpio a unas **100 operaciones** para dibujo, capas, entidades, bloques y archivos
+- **Visor de planos**: Abre en el navegador cualquier archivo DWG o DXF, o lo que tengas abierto en el CAD. Mide sus estancias y descárgalo como HTML para quien no tenga un CAD ([cómo](docs/07-MANUAL-USUARIO.md#el-panel-web))
 - **Tú eliges el programa en el prompt**: AutoCAD, BricsCAD, ZWCAD, GstarCAD o ninguno. El asistente puede mirar qué hay en el equipo y proponerlo
 - **Archivos DXF y DWG sin CAD**: Las mismas herramientas dibujan, miden y editan sin ninguna aplicación CAD ([cómo](docs/05-REFERENCE.md#dxf-files-without-a-cad))
 - **Atributos de Bloques** (v0.2.0+): Leer y escribir valores de atributos de bloques
@@ -33,7 +34,7 @@ multiCAD-mcp es un servidor MCP que te permite controlar tu software CAD utiliza
 
 - **Sistema operativo Windows** (obligatorio - utiliza la tecnología COM de Windows)
 - **Python 3.11 o superior**
-- **Una o más aplicaciones CAD** instaladas en tu computadora
+- **Una o más aplicaciones CAD** instaladas en tu computadora, salvo para trabajar solo con archivos DXF y DWG
 
 ## Instalación
 
@@ -75,7 +76,7 @@ Reemplaza `C:\path\to\multiCAD-mcp` con tu ruta de instalación real.
 
 ### Llamadas Directas a Herramientas
 
-multiCAD-mcp proporciona **10 herramientas MCP unificadas** que ofrecen acceso a **56 comandos CAD diferentes**. Esta arquitectura está diseñada para alta eficiencia, permitiendo que múltiples operaciones se despachen en una sola llamada, reduciendo la sobrecarga de la API hasta en un 70%.
+multiCAD-mcp proporciona **10 herramientas MCP unificadas** que ofrecen acceso a unas **100 operaciones**. Esta arquitectura está diseñada para alta eficiencia, permitiendo que múltiples operaciones se despachen en una sola llamada, reduciendo la sobrecarga de la API hasta en un 70%.
 
 - **Dibujo y Formas**: Líneas, círculos, arcos, rectángulos, polilíneas, curvas spline y tablas.
 - **Gestión de Bloques**: Crear bloques (desde entidades o selección), insertar (por lotes/individual), listar y auditoría.
@@ -184,11 +185,6 @@ Niveles disponibles (de mayor a menor verbosidad):
 - Usa `manage_session` con `{"action": "status"}` para diagnosticar el problema
 - Revisa los registros para ver mensajes de error detallados (ver arriba)
 
-El panel ofrece una vista en tiempo real del estado del CAD. Puedes actualizar manualmente los datos usando el botón "Actualizar ahora".
-
-- **Puerto del Panel**: Cambia `dashboard.port` en `%USERPROFILE%\.multicad-mcp\config.json` a tu puerto preferido.
-- **Actualización Manual**: Haz clic en el botón de actualizar para sincronizar con el estado actual del CAD.
-
 ### "No conectado"
 
 - El servidor se conecta en el primer uso al CAD que esté abierto
@@ -205,6 +201,7 @@ El panel ofrece una vista en tiempo real del estado del CAD. Puedes actualizar m
 
 ## Documentación
 
+- [**Manual de usuario**](docs/07-MANUAL-USUARIO.md) - cómo usar el asistente y el panel web.
 - [**Configuración e Instalación**](docs/01-SETUP.md) - guía detallada de configuración e integración con Claude Desktop.
 - [**Arquitectura**](docs/02-ARCHITECTURE.md) - diseño del sistema y guía de extensión.
 - [**Solución de Problemas**](docs/04-TROUBLESHOOTING.md) - soluciones para problemas comunes.

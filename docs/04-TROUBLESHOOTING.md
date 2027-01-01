@@ -30,6 +30,7 @@ uv run python -c "import win32com.client; print('OK')"
 Normal on startup - server auto-connects on first tool call.
 
 If it fails:
+
 1. Check CAD is running
 2. Restart CAD
 3. Use `manage_session` with `{"action": "connect"}`
@@ -39,7 +40,7 @@ If it fails:
 ### Workflow
 
 ### Before Committing
-1. `uv run pytest tests/ -v` - All 181 tests must pass
+1. `uv run pytest tests/ -v` - All the tests must pass
 2. `uv run ruff format src/` - Format
 3. `uv run ruff check src/` - Lint
 4. `uv run mypy src/` - Type check (must be clean)
@@ -91,7 +92,7 @@ uv run python -m pip install --upgrade pywin32
 uv run python src/server.py
 
 # Test
-uv run pytest tests/ -v                      # 181 tests
+uv run pytest tests/ -v                      # All the tests
 npx -y @modelcontextprotocol/inspector uv run python src/server.py
 
 # Quality

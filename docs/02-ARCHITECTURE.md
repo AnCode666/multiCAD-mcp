@@ -5,7 +5,7 @@
 ```
 ┌─────────────────────────────────────┐
 │  FastMCP Server (server.py)         │
-│     55 CAD commands                 │
+│     About 100 operations            │
 └──────────────┬──────────────────────┘
                │
        ┌───────┴──────────┐
@@ -42,11 +42,11 @@
 
 ### 1. Server (`server.py`)
 
-Entry point that registers **10 unified MCP tools** via FastMCP. These tools act as dispatchers for **62 specific CAD commands**.
+Entry point that registers **10 unified MCP tools** via FastMCP. These tools act as dispatchers for about **100 operations**.
 
 ### 2. Tools (`mcp_tools/tools/`)
 
-7 modules, each providing one unified tool that dispatches multiple CAD commands:
+10 modules, each providing one unified tool that dispatches multiple CAD commands:
 
 | session.py | `manage_session` | 15 | Connection, view, history, dashboard |
 | drawing.py | `draw_entities` | 10 | Unified entity creation |
@@ -85,6 +85,7 @@ class AutoCADAdapter(
 ```
 
 **Why Mixins?**
+
 - Each file <500 lines (maintainable)
 - Single responsibility per mixin
 - Easy code review and navigation
@@ -92,6 +93,7 @@ class AutoCADAdapter(
 - Testable in isolation
 
 **Why Single Universal Adapter?**
+
 - All compatible CADs use identical COM API
 - No code duplication (DRY)
 - Bug fixes apply to all CAD types
@@ -122,6 +124,7 @@ class AdapterRegistry:
 ```
 
 **Benefits over global variables:**
+
 - Thread-safe state management
 - Testable (can reset between tests)
 - Explicit lifecycle control
@@ -203,6 +206,7 @@ MultiCADError
 ```
 
 **Benefits:**
+
 - Context-rich error messages
 - Granular error handling
 - Clear debugging info

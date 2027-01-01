@@ -67,6 +67,9 @@ markdown_extensions:
 nav:
   - Home: README.md
   - Getting Started: 01-SETUP.md
+  - User Guide:
+      - English: 07-USER-GUIDE.md
+      - Español: 07-MANUAL-USUARIO.md
   - Architecture: 02-ARCHITECTURE.md
   - Web Dashboard: 06-WEB-DASHBOARD.md
   - API Reference:

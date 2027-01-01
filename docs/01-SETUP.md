@@ -4,7 +4,7 @@
 
 - Python 3.11+
 - Windows OS with COM support
-- CAD application (AutoCAD, ZWCAD, GstarCAD, or BricsCAD)
+- CAD application (AutoCAD, ZWCAD, GstarCAD, or BricsCAD), except to work only on DXF and DWG files
 
 ## Installation
  
@@ -115,6 +115,7 @@ npx -y @modelcontextprotocol/inspector uv run python src/server.py  # MCP Inspec
 
 ### Commit Convention
 Use the following format: `<type>(<scope>): <subject>`
+
 - **feat**: New feature
 - **fix**: Bug fix
 - **docs**: Documentation
@@ -134,5 +135,6 @@ Use the following format: `<type>(<scope>): <subject>`
 
 ## Next Steps
 
+- [07-USER-GUIDE.md](07-USER-GUIDE.md) - Learn to use it
 - [02-ARCHITECTURE.md](02-ARCHITECTURE.md) - Understand the design and how to extend it
 - [04-TROUBLESHOOTING.md](04-TROUBLESHOOTING.md) - Debugging guide
