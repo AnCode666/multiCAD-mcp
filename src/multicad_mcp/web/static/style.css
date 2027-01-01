@@ -889,6 +889,44 @@ td strong {
 ::-webkit-scrollbar-thumb:hover {
     background: var(--text-muted);
 }
+/* Model and layouts, under the drawing */
+.sheet-tabs {
+    display: flex;
+    flex-shrink: 0;
+    height: 32px;
+    overflow: auto hidden;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    scrollbar-width: thin;
+}
+
+.sheet-tabs[hidden] {
+    display: none;
+}
+
+.sheet-tab {
+    flex: none;
+    padding: 0 14px;
+    border: 0;
+    border-right: 1px solid var(--border);
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+    opacity: 0.7;
+    cursor: pointer;
+}
+
+.sheet-tab:hover {
+    opacity: 1;
+}
+
+.sheet-tab[aria-selected="true"] {
+    border-bottom-color: var(--accent);
+    opacity: 1;
+}
+
 /* The viewer fills its panel */
 #plan-container.plan {
     padding: 0;

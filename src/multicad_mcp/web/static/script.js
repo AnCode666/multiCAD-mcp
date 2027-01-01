@@ -11,8 +11,8 @@ let entityPagination = {}; // Stores pagination state per type
 const entitiesPerPage = 500;
 
 const PANEL_TITLES = {
-    overview: 'Resumen',
     plan: 'Plano',
+    overview: 'Resumen',
     entities: 'Entidades',
     layers: 'Capas',
     blocks: 'Bloques',
@@ -24,6 +24,9 @@ let planViewer = null;
 let planIsOld = true;
 let cadOptions = [];
 let planRequest = 0;
+let planLayout = null; // Name of the layout that is seen, or the model
+let planDrawing = ''; // The drawing of planLayout
+const planStates = new Map(); // Layout -> where the user left it
 
 const POLL_MS = 2000;
 const SLOW_MS = 8000; // The CAD cannot do anything else meanwhile
@@ -83,6 +86,7 @@ function switchPanel(panelId) {
 function setupEventListeners() {
     document.getElementById('refresh-all')?.addEventListener('click', handleManualRefresh);
     document.getElementById('download-plan')?.addEventListener('click', downloadPlan);
+    document.getElementById('plan-tabs')?.addEventListener('keydown', movePlanTab);
     document.getElementById('export-all')?.addEventListener('click', handleExport);
     document.getElementById('drawing-selector')?.addEventListener('change', handleDrawingSwitch);
     document.getElementById('cad-selector')?.addEventListener('change', handleCadSwitch);
@@ -707,7 +711,14 @@ async function loadPlan() {
     planIsOld = false;
     const request = ++planRequest;
     const start = performance.now();
-    const previous = planViewer?.state();
+    if (planDrawing !== cadStatus.current_drawing) { // Its layouts are others
+        planDrawing = cadStatus.current_drawing;
+        planLayout = null;
+        planStates.clear();
+    }
+    const layout = planLayout;
+    const current = planViewer?.state();
+    if (current) planStates.set(current.layout, current);
     const message = text => {
         planViewer?.close();
         planViewer = plan = null;
@@ -719,25 +730,77 @@ async function loadPlan() {
     };
 
     download.disabled = true;
+    if (!cadStatus.connected) { // Asking for the drawing would look for a CAD again
+        setText('plan-name', '');
+        showPlanTabs([]);
+        message('Elige un CAD en la lista de arriba para ver su dibujo');
+        return;
+    }
     setText('plan-name', 'Cargando dibujo…');
     if (!planViewer) message('Cargando dibujo…');
     try {
-        const res = await fetch('/api/cad/plan');
+        const res = await fetch(`/api/cad/plan${layout ? `?layout=${encodeURIComponent(layout)}` : ''}`);
         const data = await res.json();
         if (request !== planRequest) return; // There is a newer one
         if (!data.success) throw new Error(data.error);
         planViewer?.close();
         plan = data.plan;
         planMs = performance.now() - start;
+        // The layers that are off are the same in all the tabs
+        const previous = { ...planStates.get(plan.layout), hidden: current?.hidden || [] };
         planViewer = createPlan(container, plan, previous);
         setText('plan-name', plan.name);
+        showPlanTabs(plan.layouts);
         download.disabled = false;
     } catch (err) {
         if (request !== planRequest) return;
+        if (layout) { // Such as one that was deleted
+            showToast(`No se pudo mostrar ${layout}: ${err.message}`, 'error');
+            planLayout = null;
+            await loadPlan();
+            return;
+        }
         planIsOld = true;
         setText('plan-name', '');
+        showPlanTabs([]);
         message(`No se pudo mostrar el dibujo: ${err.message}`);
     }
+}
+
+/** Show the tabs of the model and the layouts, as a CAD does. */
+function showPlanTabs(layouts) {
+    const bar = document.getElementById('plan-tabs');
+    if (!bar) return;
+    const hasFocus = bar.contains(document.activeElement);
+    bar.hidden = !layouts.length;
+    bar.replaceChildren(...[null, ...layouts].map(layout => {
+        const tab = document.createElement('button');
+        const isSeen = layout === planLayout;
+        tab.type = 'button';
+        tab.className = 'sheet-tab';
+        tab.textContent = layout ?? 'Modelo';
+        tab.tabIndex = isSeen ? 0 : -1;
+        tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-selected', String(isSeen));
+        tab.addEventListener('click', () => {
+            planLayout = layout;
+            showPlanTabs(layouts);
+            loadPlan();
+        });
+        return tab;
+    }));
+    const seen = bar.querySelector('[aria-selected="true"]');
+    seen?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (hasFocus) seen?.focus();
+}
+
+function movePlanTab(event) {
+    const next = { ArrowLeft: 'previousElementSibling', ArrowRight: 'nextElementSibling' }[event.key];
+    const tab = next && event.target[next];
+    if (!tab) return;
+    event.preventDefault();
+    tab.focus();
+    tab.click();
 }
 
 /** Let the server prepare the drawing, so that it is ready when the user opens it. */
@@ -748,7 +811,7 @@ function preparePlan() {
 /** Save the drawing and its viewer as a page that works without the server. */
 async function downloadPlan() {
     if (!plan) return;
-    const { name } = plan;
+    const name = [plan.name.replace(/\.(dwg|dxf)$/i, ''), plan.layout].filter(Boolean).join(' - ');
     const data = JSON.stringify(plan).replace(/</g, '\\u003c');
     try {
         const [script, style] = await Promise.all(['plan.js', 'plan.css'].map(async file => {
@@ -777,7 +840,7 @@ createPlan(document.getElementById('plan'), ${data});
 </html>`;
         const link = document.createElement('a');
         link.href = URL.createObjectURL(new Blob([page], { type: 'text/html' }));
-        link.download = `${name.replace(/\.(dwg|dxf)$/i, '')}.html`;
+        link.download = `${name}.html`;
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 10000);
     } catch {

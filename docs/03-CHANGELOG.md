@@ -60,6 +60,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **PDF at its real scale**: `save|plan.pdf` plots the active layout on its own sheet. With a paper, such as `save|plan.pdf|pdf|A3`, it is fitted to it as before.
 - **Faster dashboard**: it reads the drawing from one copy, instead of asking the CAD for each object. A drawing with 10,000 entities and 450 blocks took more than a minute, and now some seconds.
 - **Choose the CAD in the dashboard**: a list with the ones of the computer, and the mode without a CAD. It changes also for the assistant.
+- **Layouts in the dashboard**: "Plano" is now the first thing that the page shows, with the tabs of the model and the layouts under the drawing, as in the CAD.
 - **Dashboard that updates itself** a few seconds after the tools stop working on the drawing.
 - **Open files** in `manage_files`: `open|C:/drawings/plan.dwg`.
 - **Continuous integration**: Unit tests and type checking on Windows for every pull request.
@@ -68,6 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Screenshot** showed the windows in front of the CAD instead of the CAD. It no longer takes the focus either, and it works in BricsCAD.
 - **Export**: arcs had no length in AutoCAD, frozen layers were shown as visible, and in BricsCAD the blocks were counted as 0 and the locked layers were left out. A text that starts with `=` is no longer an Excel formula.
+- **PDF of a layout** without a CAD: the viewports of a layout that was never open in the CAD were empty, and an empty layout had the model.
 - **Disconnect** connected again at once to refresh the dashboard. The dashboard also said that it was connected after closing the CAD.
 - **Connecting** waited one second for each CAD that was not open.
 - **Claude Desktop** could not use any tool: "this connection serves the handshake protocol era" (#33).

@@ -58,7 +58,8 @@ function createPlan(host, plan, previous) {
     let frame = 0;
     let selected = null;
 
-    if (previous && previous.name === plan.name && String(previous.size) === String(plan.size)) {
+    if (previous && previous.name === plan.name && previous.layout === plan.layout
+        && String(previous.size) === String(plan.size)) {
         view = previous.view;
     }
 
@@ -178,9 +179,10 @@ function createPlan(host, plan, previous) {
 
     function showInfo() {
         if (!selected) {
-            info.replaceChildren(make('p', 'plan-hint', plan.shapes.length
-                ? 'Haz clic dentro de un recinto cerrado para ver su superficie.'
-                : 'El dibujo está vacío.'));
+            let hint = 'Haz clic dentro de un recinto cerrado para ver su superficie.';
+            if (plan.layout) hint = 'Para ver la superficie de un recinto, ve a la pestaña Modelo.';
+            else if (!plan.shapes.length) hint = 'El dibujo está vacío.';
+            info.replaceChildren(make('p', 'plan-hint', hint));
             return;
         }
         const units = plan.units || 'ud.';
@@ -247,7 +249,7 @@ function createPlan(host, plan, previous) {
     observer.observe(stage);
 
     return {
-        state: () => ({ name: plan.name, size: plan.size, view, hidden: [...hidden] }),
+        state: () => ({ name: plan.name, layout: plan.layout, size: plan.size, view, hidden: [...hidden] }),
         close: () => {
             observer.disconnect();
             clearTimeout(restTimer);

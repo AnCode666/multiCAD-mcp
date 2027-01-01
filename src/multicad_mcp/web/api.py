@@ -199,7 +199,7 @@ class DashboardCache:
 
 
 _cache = DashboardCache()
-_copy: Dict[str, Any] = {"of": None, "adapter": None, "plan": None}
+_copy: Dict[str, Any] = {"of": None, "adapter": None, "plans": {}}
 
 
 def _reading_copy(adapter: Any, again: bool = False) -> Any:
@@ -211,11 +211,11 @@ def _reading_copy(adapter: Any, again: bool = False) -> Any:
         document = adapter.document
         drawing = (id(adapter), document.FullName, document.Name, calls_done())
         if again or _copy["of"] != drawing:
-            _copy.update(of=drawing, adapter=adapter.reading_copy(), plan=None)
+            _copy.update(of=drawing, adapter=adapter.reading_copy(), plans={})
         return _copy["adapter"]
     except Exception as e:
         logger.warning(f"Without a copy of the drawing, reading it is slow: {e}")
-        _copy.update(of=None, adapter=None, plan=None)
+        _copy.update(of=None, adapter=None, plans={})
         return adapter
 
 
@@ -564,8 +564,8 @@ def api_cad_entities(
 
 @api_app.get("/api/cad/plan")
 @uses_cad
-def api_cad_plan() -> JSONResponse:
-    """Get the visible part of the active drawing, to show it in the page.
+def api_cad_plan(layout: Optional[str] = Query(default=None)) -> JSONResponse:
+    """Get the visible part of the active drawing, or a layout, to show it in the page.
 
     It can take some seconds, so it runs in its own thread (it is not async).
     """
@@ -576,9 +576,9 @@ def api_cad_plan() -> JSONResponse:
         if hasattr(adapter, "check_document_change"):
             adapter.check_document_change()
         source = _reading_copy(adapter)
-        plan = _copy["plan"] or source.get_plan()
+        plan = _copy["plans"].get(layout) or source.get_plan(layout)
         if _copy["of"]:
-            _copy["plan"] = plan
+            _copy["plans"][layout] = plan
         return JSONResponse({"success": True, "plan": plan})
     except Exception as e:
         logger.error(f"Failed to show the drawing: {e}")

@@ -79,6 +79,6 @@ class DxfCopyMixin:
         # The CAD does not write a drawing without entities, and that one is fast to read
         return copy if copy.document.FullName else self
 
-    def get_plan(self) -> Dict[str, Any]:
-        """Return model space for the web page of the dashboard."""
-        return self._dxf_copy("plan").get_plan()
+    def get_plan(self, layout: Optional[str] = None) -> Dict[str, Any]:
+        """Return the model, or a layout, for the web page of the dashboard."""
+        return self._dxf_copy("plan").get_plan(layout)
