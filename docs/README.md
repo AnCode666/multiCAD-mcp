@@ -4,8 +4,9 @@
 
 | Document | Purpose |
 |----------|---------|
-| [01-SETUP.md](01-SETUP.md) | Installation, features, simple setup |
-| [01-SETUP.md](01-SETUP.md) | Development environment & Git workflow |
+| [07-USER-GUIDE.md](07-USER-GUIDE.md) | How to use it, for everyone |
+| [07-MANUAL-USUARIO.md](07-MANUAL-USUARIO.md) | Manual de usuario en español |
+| [01-SETUP.md](01-SETUP.md) | Installation, development environment & Git workflow |
 | [02-ARCHITECTURE.md](02-ARCHITECTURE.md) | System design & Extending guide |
 | [03-CHANGELOG.md](03-CHANGELOG.md) | Version history |
 | [04-TROUBLESHOOTING.md](04-TROUBLESHOOTING.md) | Debugging and log analysis |
@@ -14,13 +15,13 @@
 
 ## Project Stats
 
-- **7 Unified Tools** (dispatching 55 commands)
+- **10 Unified Tools**, with about 100 operations
 - **4 CAD Apps**: AutoCAD, ZWCAD, GstarCAD, BricsCAD
-- **181 Tests** passing
 - **Python 3.11+** | FastMCP 4.2
 
 ## I Want To...
 
+- **Learn to use it** → [07-USER-GUIDE.md](07-USER-GUIDE.md)
 - **Install** → [01-SETUP.md](01-SETUP.md)
 - **Understand the code/Extend** → [02-ARCHITECTURE.md](02-ARCHITECTURE.md)
 - **Fix a problem** → [04-TROUBLESHOOTING.md](04-TROUBLESHOOTING.md)

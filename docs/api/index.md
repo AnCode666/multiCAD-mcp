@@ -26,7 +26,7 @@ Auto-generated from source docstrings. All classes and public methods are docume
 ## Quick Start
 
 ```python
-from adapters import AutoCADAdapter
+from multicad_mcp.adapters import AutoCADAdapter
 
 # Connect to a running AutoCAD instance
 adapter = AutoCADAdapter("autocad")

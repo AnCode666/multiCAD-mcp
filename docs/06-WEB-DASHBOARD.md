@@ -2,7 +2,9 @@
 
 ## Overview
 
-The multiCAD-mcp server includes an integrated web dashboard for real-time monitoring and control of CAD applications. The dashboard provides a user-friendly interface for viewing CAD status, managing layers and blocks, and monitoring entities.
+The server has a web page that shows a drawing and its data: one that is open in a CAD, or any DWG or DXF file of the computer. To learn how to use it, start with the [User Guide](07-USER-GUIDE.md#the-dashboard). This page has the details.
+
+![The dashboard with the plan of a house](images/dashboard.png)
 
 ## Access
 
@@ -14,9 +16,10 @@ http://localhost:8888
 
 Each server has its own drawings and its own dashboard. If the port is taken, for example because the MCP client starts two servers, the next free one is used. Ask the assistant to open the dashboard (`open_dashboard`), and it opens the right one.
 
-The dashboard provides a real-time monitor of the CAD state. It updates itself a few seconds after the MCP tools stop working on the drawing.
+It updates itself a few seconds after the MCP tools stop working on the drawing.
 
 It does not update itself, until you press "Refrescar", if:
+
 - You change the drawing by hand in the CAD.
 - The last update took more than 8 seconds, because the CAD cannot do anything else meanwhile. A message says that the drawing may have changed.
 
@@ -24,33 +27,20 @@ It waits while its browser tab is hidden, or while a list of entities or a block
 
 ## Features
 
-### 1. Status Cards
-
-**CAD Connection Status**
-- Shows current CAD application type (AutoCAD, ZWCAD, GstarCAD, BricsCAD)
-- Displays connection status (Connected/Disconnected)
-- Indicates active drawing name
-
-**Statistics**
-- Total entity count in active drawing
-- Active layer information
-- Block library size
-
-**Choosing the CAD**
-- The list under "Plano", in the menu on the left, has the CADs of this computer, open, closed or not installed, and the mode without a CAD
-- Choosing one changes it for the page and also for the assistant. It asks before opening one that is closed
-- "Refrescar" looks again for what is open
-
-### 2. Drawing Section ("Plano")
+### Drawing ("Plano")
 
 **Choosing what to see**, in the menu on the left
+
 - "Abrir archivo…" opens any DWG or DXF file of the computer, up to 512 MB. It needs no CAD, and it does not change the drawing of the CAD or of the assistant. DWG files need CADCraft: the page asks before downloading it
 - The file is read once, and never written. To see later changes, open it again. Opening another one replaces it
 - "Abiertos en el CAD" has the drawings that are open in the chosen CAD. Choosing one makes it the active one
+- The list of CADs says which ones are open, closed or not installed, and has the mode without a CAD. Choosing one changes it also for the assistant. It asks before opening one that is closed
+- "Refrescar" looks again for what is open
 - The other sections and "Exportar" are also of what you choose
 - If part of a file cannot be read, because it is damaged, a message says so
 
 **Drawing Viewer**
+
 - It is the first thing that the page shows
 - Shows model space with its colors, texts, blocks and hatches
 - The tabs under the drawing are the model and the layouts, as in the CAD. A layout is its sheet of paper with the model in its viewports. The ones that do not look from above are empty
@@ -61,36 +51,20 @@ It waits while its browser tab is hidden, or while a list of entities or a block
 The drawing is prepared after opening the page, pressing "Refrescar" or changing the drawing or the CAD, and updated as the rest of the page. Layers that are off or frozen, images and the content of external references are not shown.
 
 **Download**
+
 - "Descargar HTML" saves the drawing and its viewer in a single file, which works without the server or a CAD. It is a copy: it does not change with the drawing.
 
 With a CAD, all the page reads a temporary DXF copy that the CAD writes, which is much faster than asking for each object. A drawing with 10,000 entities and 450 blocks takes 5 to 10 seconds.
 
-### 3. Layers Section
+### The other sections
 
-**Layer Management**
-- View all layers in the active drawing
-- Toggle layer visibility directly from dashboard
-- Color-coded layer information
-- See locked/unlocked status
+- **"Resumen"**: the program, the drawing, and how many entities, layers and blocks there are
+- **"Entidades"**: the entities by type, in pages of 500, with handle, layer, color, length or radius, area and perimeter
+- **"Capas"**: color, whether they are visible, and number of entities. They cannot be changed here
+- **"Bloques"**: how many times each one is inserted, and how many entities it has
+- **"Consola"**: the last messages of the server
 
-**Real-time Updates**
-- Reflects the changes made with the MCP tools, and after "Refrescar" those made in the CAD
-
-### 4. Blocks Section
-
-**Block Library**
-- Browse all blocks in active drawing
-- View block properties
-- See block references count
-- Copy block information
-
-### 5. Entities Section
-
-**Entity Browser**
-- List all entities in active drawing
-- Filter by entity type (line, circle, arc, text, etc.)
-- View entity properties
-- Entity count statistics
+"Exportar" writes an Excel file of the drawing that is shown, in the `sheets` folder of the output directory.
 
 ## API Endpoints
 
@@ -137,10 +111,13 @@ Get layers from active drawing.
   "success": true,
   "layers": [
     {
-      "name": "0",
-      "color": 7,
-      "frozen": false,
-      "locked": false
+      "Name": "WALLS",
+      "ObjectCount": 1,
+      "Color": "white",
+      "Linetype": "Continuous",
+      "Lineweight": "-3",
+      "IsLocked": false,
+      "IsVisible": true
     }
   ]
 }
@@ -155,8 +132,12 @@ Get blocks from active drawing.
   "success": true,
   "blocks": [
     {
-      "name": "Block1",
-      "count": 5
+      "Name": "Door",
+      "Origin": [0.0, 0.0, 0.0],
+      "ObjectCount": 4,
+      "IsXRef": false,
+      "Comments": "",
+      "Count": 5
     }
   ]
 }
@@ -164,19 +145,25 @@ Get blocks from active drawing.
 
 ### GET `/api/cad/entities`
 
-Get entities from active drawing.
+Get entities from the drawing, in pages: `?type=Circle&page=1&limit=500`. Without `type`, all of them.
 
 ```json
 {
   "success": true,
   "entities": [
     {
-      "handle": "ABC",
-      "type": "LINE",
-      "layer": "0",
-      "color": 256
+      "Handle": "9D",
+      "ObjectType": "AcDbCircle",
+      "Layer": "FURNITURE",
+      "Color": "ByLayer",
+      "Length": 0.0,
+      "Area": 0.95,
+      "Radius": 0.55,
+      "Circumference": 3.456,
+      "Name": ""
     }
-  ]
+  ],
+  "pagination": {"page": 1, "limit": 500, "total": 1, "total_pages": 1, "type": "Circle", "dxf_type": "CIRCLE"}
 }
 ```
 
@@ -234,10 +221,8 @@ Health check endpoint.
 
 The dashboard runs in a separate thread from the MCP server to avoid blocking CAD operations. Communication between threads is handled through a thread-safe cache:
 
-- **MCP Thread**: Owns COM objects, updates cache after operations
-- **Dashboard Thread**: Reads from cache, provides UI
-
-This design ensures CAD operations remain responsive even during heavy UI activity.
+- The CAD does one thing at a time, so the page waits for the tools to use it, and the tools for the page.
+- The file opened with "Abrir archivo…" has its own copy in memory (`web/page_file.py`). It does not wait for the CAD.
 
 ### Cache System
 
@@ -250,64 +235,22 @@ layers = cache.get("layers")  # From dashboard thread
 ```
 
 Cache is automatically populated when:
+
 - Server connects to CAD application
 - Manual refresh is triggered
 - The MCP tools have used the CAD, and are idle again
 
 ## Configuration
 
-The dashboard provides a real-time view of the CAD state. This is configurable in `%USERPROFILE%\.multicad-mcp\config.json`:
-
-- **Dashboard Port**: Change `dashboard.port` to your preferred port.
-- **Manual Refresh**: Click the "Refrescar" button to sync with current CAD state.
+Change the port with `dashboard.port` in `%USERPROFILE%\.multicad-mcp\config.json`.
 
 ### Static Files
 
 Dashboard static files are located in `src/multicad_mcp/web/static/`. The server automatically mounts these at `/static/`.
 
-## Performance Considerations
-
-### Large Drawings
-
-For drawings with 10,000+ entities:
-
-- Initial load may take 1-2 seconds
-- Entity filtering is recommended
-- Close the dashboard, or leave its tab hidden, if you do not need it
-
-### Network Optimization
-
-- All data is served locally (no external requests)
-- WebSocket support not implemented (uses polling via HTTP)
-- Cache is regenerated on manual refresh
-
 ## Troubleshooting
 
-### Dashboard Shows "No Connection"
-
-1. Verify CAD application is running
-2. Check server logs for connection errors
-3. Try manual refresh
-
-### Stale Data
-
-1. Click the "Refrescar" button to force update
-2. Verify CAD window is not minimized
-3. Check for operation locks in CAD application
-
-### Performance Issues
-
-1. Click the "Refrescar" button
-2. Filter entity list by type
-3. Verify CAD application performance
-
-## Future Enhancements
-
-Planned improvements for v0.3.0+:
-
-- WebSocket support for real-time updates
-- Entity property editor
-- Layer/block creation from dashboard
-- Drawing comparison tools
-- Export drawing metadata
-- Multi-drawing support
+- **The list of the CAD is empty**: choose the program in "Abiertos en el CAD". If it does not connect, close its open windows, such as a trial notice, and press Esc in it.
+- **The page shows old data**: press "Refrescar". For a file, open it again.
+- **It is slow**: most of the time is the CAD writing the copy. Hide the tab of the browser if you are not using it.
+- **Anything else**: the reason of an error is in "Consola".

@@ -2,13 +2,13 @@
 
 ## Summary
 
-**10 unified MCP tools** providing access to **62 CAD commands** via a shorthand dispatch format:
+**10 unified MCP tools** providing access to about **100 operations** via a shorthand dispatch format:
 
 | Unified Tool | Actions | Category |
 |--------------|---------|----------|
-| `manage_session` | connect, disconnect, status, zoom_extents, zoom_window, zoom_center, set_view_preset, set_visual_style, undo, redo, screenshot, export_view, check_running, install_cadcraft, open_dashboard, list_supported | Connection & Control |
+| `manage_session` | connect, disconnect, status, summary, zoom_extents, zoom_window, zoom_center, set_view_preset, set_visual_style, undo, redo, screenshot, export_view, check_running, install_cadcraft, open_dashboard, list_supported | Connection & Control |
 | `draw_entities` | line, circle, arc, rect, polyline, spline, text, dimension, leader, mleader, table, hatch | Drawing |
-| `manage_blocks` | list, info, insert, create, get_attrs, set_attrs | Blocks |
+| `manage_blocks` | list, info, insert, create, get_attrs, set_attrs, attach, attach_image, xrefs, reload, detach | Blocks |
 | `manage_layers` | create, delete, rename, on, off, set_color, is_on, list, info, purge, template | Layers |
 | `manage_files` | save, open, new, close, list, switch | Files |
 | `manage_entities` | select, move, rotate, scale, set_color, set_layer, set_color_bylayer, copy, paste, delete, find_text, replace_text, audit, area, set_metadata, get_metadata, at, intersections, snap, label, dimension_outline, offset, fillet, chamfer, explode, matchprop, trim, extend, join, boundary, envelope | Entities |
