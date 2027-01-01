@@ -1,4 +1,4 @@
-// Drawing viewer. It has no other files, so that a downloaded plan can include it.
+// Drawing viewer. It only needs i18n.js, so that a downloaded plan can include both.
 
 /**
  * Show a drawing that can be moved, zoomed and queried.
@@ -26,7 +26,7 @@ function createPlan(host, plan, previous) {
         element.addEventListener('click', action);
         return element;
     };
-    const number = value => value.toLocaleString('es-ES', { maximumFractionDigits: 3 });
+    const number = value => value.toLocaleString(LOCALE, { maximumFractionDigits: 3 });
 
     const stage = make('div', 'plan-stage');
     const canvas = make('canvas');
@@ -179,17 +179,17 @@ function createPlan(host, plan, previous) {
 
     function showInfo() {
         if (!selected) {
-            let hint = 'Haz clic dentro de un recinto cerrado para ver su superficie.';
-            if (plan.layout) hint = 'Para ver la superficie de un recinto, ve a la pestaña Modelo.';
-            else if (!plan.shapes.length) hint = 'El dibujo está vacío.';
+            let hint = t('Haz clic dentro de un recinto cerrado para ver su superficie.');
+            if (plan.layout) hint = t('Para ver la superficie de un recinto, ve a la pestaña Modelo.');
+            else if (!plan.shapes.length) hint = t('El dibujo está vacío.');
             info.replaceChildren(make('p', 'plan-hint', hint));
             return;
         }
-        const units = plan.units || 'ud.';
+        const units = plan.units || t('ud.');
         const rows = [
-            ['Superficie', `${number(selected.area)} ${units}²`],
-            ['Perímetro', `${number(selected.perimeter)} ${units}`],
-            ['Capa', selected.layer],
+            [t('Superficie'), `${number(selected.area)} ${units}²`],
+            [t('Perímetro'), `${number(selected.perimeter)} ${units}`],
+            [t('Capa'), selected.layer],
             ['Handle', selected.handle]
         ];
         if (plan.metres && plan.metres !== 1) {
@@ -197,7 +197,7 @@ function createPlan(host, plan, previous) {
         }
         const table = make('dl');
         rows.forEach(([name, value]) => table.append(make('dt', '', name), make('dd', '', value)));
-        info.replaceChildren(make('strong', '', selected.name || 'Recinto'), table);
+        info.replaceChildren(make('strong', '', selected.name || t('Recinto')), table);
     }
 
     function showLayers() {
@@ -209,8 +209,8 @@ function createPlan(host, plan, previous) {
             paint(true);
         };
         all.append(
-            button('Todas', 'Mostrar todas las capas', () => set(true)),
-            button('Ninguna', 'Ocultar todas las capas', () => set(false))
+            button(t('Todas'), t('Mostrar todas las capas'), () => set(true)),
+            button(t('Ninguna'), t('Ocultar todas las capas'), () => set(false))
         );
         list.replaceChildren(all, ...plan.layers.map(layer => {
             const label = make('label');
@@ -229,9 +229,9 @@ function createPlan(host, plan, previous) {
     }
 
     tools.append(
-        button('+', 'Acercar', () => zoom(1.4)),
-        button('−', 'Alejar', () => zoom(1 / 1.4)),
-        button('Encuadrar', 'Ver todo el dibujo', fit)
+        button('+', t('Acercar'), () => zoom(1.4)),
+        button('−', t('Alejar'), () => zoom(1 / 1.4)),
+        button(t('Encuadrar'), t('Ver todo el dibujo'), fit)
     );
     showInfo();
     showLayers();

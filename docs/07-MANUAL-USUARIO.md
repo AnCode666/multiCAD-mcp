@@ -58,9 +58,9 @@ En `Documents\multiCAD Exports` (tu carpeta Documentos), salvo que indiques otra
 
 ## El panel web
 
-Pide *«Abre el panel web»*, o entra en `http://localhost:8888` con el asistente abierto.
+Pide *«Abre el panel web»*, o entra en `http://localhost:8888` con el asistente abierto. Sale en español si tu navegador lo está, y si no, en inglés.
 
-![El panel con el plano de una casa y la superficie de una habitación](images/dashboard.png)
+![El panel con el plano de una casa y la superficie de una habitación](images/dashboard-es.png)
 
 ### Elegir qué ver
 

@@ -5,7 +5,7 @@ const CAD_NAMES = { autocad: 'AutoCAD', zwcad: 'ZWCAD', gcad: 'GstarCAD', bricsc
 const CAD_STATES = {
     'open': 'abierto', 'open, but busy': 'abierto, ocupado', 'installed': 'cerrado', 'not installed': 'no instalado'
 };
-const cadName = cad => CAD_NAMES[cad] || cad;
+const cadName = cad => t(CAD_NAMES[cad] || cad);
 
 let cadStatus = { ...NO_DRAWING, drawings: [], file: null }; // What the server says
 let cadOptions = [];
@@ -32,7 +32,7 @@ function showStatus(status) {
     const wanted = sessionStorage.getItem('source') || (status.connected ? 'cad' : 'file');
     source = wanted === 'file' && status.file ? 'file' : 'cad';
     shown = source === 'cad' ? status : {
-        ...status.file, connected: true, cad_type: 'Archivo', current_drawing: status.file.name
+        ...status.file, connected: true, cad_type: t('Archivo'), current_drawing: status.file.name
     };
 }
 
@@ -47,25 +47,25 @@ async function showSource(wanted) {
 
 async function openFile(file) {
     if (!/\.(dwg|dxf)$/i.test(file.name)) {
-        showToast('Solo se pueden abrir archivos DWG y DXF', 'error');
+        showToast(t('Solo se pueden abrir archivos DWG y DXF'), 'error');
         return;
     }
     const button = document.getElementById('open-file');
     button.disabled = true;
-    button.textContent = 'Abriendo…';
+    button.textContent = t('Abriendo…');
     try {
         let result = await sendFile(file);
         if (result.needs_converter && await installConverter()) result = await sendFile(file);
         else if (result.needs_converter) return;
         if (!result.success) throw new Error(result.error);
         await showSource('file');
-        showToast(`${file.name} abierto`, 'success');
+        showToast(t('{name} abierto', { name: file.name }), 'success');
     } catch (err) {
         console.error('Open file error:', err);
-        showToast(`No se pudo leer ${file.name}. Puede estar dañado: el motivo está en la Consola.`, 'error');
+        showToast(t('No se pudo leer {name}. Puede estar dañado: el motivo está en la Consola.', { name: file.name }), 'error');
     } finally {
         button.disabled = false;
-        button.textContent = 'Abrir archivo…';
+        button.textContent = t('Abrir archivo…');
     }
 }
 
@@ -76,9 +76,9 @@ async function sendFile(file) {
 
 /** Ask before downloading what reads DWG files. Returns whether it is ready. */
 async function installConverter() {
-    const question = 'Para abrir archivos DWG hace falta CADCraft, o actualizarlo. ¿Descargarlo ahora (97 MB)?';
+    const question = t('Para abrir archivos DWG hace falta CADCraft, o actualizarlo. ¿Descargarlo ahora (97 MB)?');
     if (!confirm(question)) return false;
-    document.getElementById('open-file').textContent = 'Descargando CADCraft…';
+    document.getElementById('open-file').textContent = t('Descargando CADCraft…');
     const result = await (await fetch('/api/file/converter', { method: 'POST' })).json();
     if (!result.success) throw new Error(result.error);
     return true;
@@ -99,11 +99,11 @@ function populateCadSelector() {
     const selector = document.getElementById('cad-selector');
     if (!cadOptions.length) return;
     const current = cadStatus.connected ? cadStatus.cad_type : '';
-    const none = new Option('Elige un CAD', '');
+    const none = new Option(t('Elige un CAD'), '');
     none.disabled = true;
     selector.replaceChildren(...(current ? [] : [none]), ...cadOptions.map(({ cad, state }) => {
-        const label = cad === current ? 'conectado' : CAD_STATES[state];
-        const option = new Option(cadName(cad) + (label ? ` · ${label}` : ''), cad);
+        const label = cad === current ? 'conectado' : CAD_STATES[state] || '';
+        const option = new Option(cadName(cad) + (label ? ` · ${t(label)}` : ''), cad);
         option.disabled = state === 'not installed';
         return option;
     }));
@@ -117,19 +117,19 @@ async function handleCadSwitch(e) {
     const cad = selector.value;
     selector.blur(); // Or autoRefresh would wait for it
     const isClosed = cadOptions.find(option => option.cad === cad)?.state === 'installed';
-    if (isClosed && !confirm(`${cadName(cad)} está cerrado. ¿Quieres abrirlo? Puede tardar un minuto.`)) {
+    if (isClosed && !confirm(t('{cad} está cerrado. ¿Quieres abrirlo? Puede tardar un minuto.', { cad: cadName(cad) }))) {
         populateCadSelector();
         return;
     }
     selector.disabled = true;
-    showToast(isClosed ? `Abriendo ${cadName(cad)}…` : `Cambiando a ${cadName(cad)}…`, 'info');
+    showToast(t(isClosed ? 'Abriendo {cad}…' : 'Cambiando a {cad}…', { cad: cadName(cad) }), 'info');
     try {
         const result = await postJson('/api/cad/choose', { cad });
         if (!result.success) throw new Error(result.error);
         await showSource('cad');
-        showToast(`Conectado a ${cadName(cad)}`, 'success');
+        showToast(t('Conectado a {cad}', { cad: cadName(cad) }), 'success');
     } catch (err) {
-        showToast(`No se pudo usar ${cadName(cad)}: ${err.message}`, 'error');
+        showToast(t('No se pudo usar {cad}: {error}', { cad: cadName(cad), error: err.message }), 'error');
     } finally {
         await loadCadOptions();
     }
@@ -148,7 +148,7 @@ async function chooseDrawing(name) {
         }
         await showSource('cad');
     } catch (err) {
-        showToast(`No se pudo mostrar ${name}: ${err.message}`, 'error');
+        showToast(t('No se pudo mostrar {name}: {error}', { name, error: err.message }), 'error');
     } finally {
         list.inert = false;
     }
@@ -188,5 +188,5 @@ function renderDrawings() {
     const warning = document.getElementById('plan-warning');
     warning.hidden = source !== 'file' || !file.warning;
     warning.title = warning.hidden ? '' : file.warning;
-    setText('status-text', connected ? 'CAD conectado' : 'Sin CAD');
+    setText('status-text', t(connected ? 'CAD conectado' : 'Sin CAD'));
 }

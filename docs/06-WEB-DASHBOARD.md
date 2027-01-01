@@ -4,6 +4,8 @@
 
 The server has a web page that shows a drawing and its data: one that is open in a CAD, or any DWG or DXF file of the computer. To learn how to use it, start with the [User Guide](07-USER-GUIDE.md#the-dashboard). This page has the details.
 
+It is in Spanish if the browser is, and in English if not. The texts are in `web/static/i18n.js`. The errors of the server are always in English.
+
 ![The dashboard with the plan of a house](images/dashboard.png)
 
 ## Access
@@ -18,7 +20,7 @@ Each server has its own drawings and its own dashboard. If the port is taken, fo
 
 It updates itself a few seconds after the MCP tools stop working on the drawing.
 
-It does not update itself, until you press "Refrescar", if:
+It does not update itself, until you press "Refresh", if:
 
 - You change the drawing by hand in the CAD.
 - The last update took more than 8 seconds, because the CAD cannot do anything else meanwhile. A message says that the drawing may have changed.
@@ -27,16 +29,16 @@ It waits while its browser tab is hidden, or while a list of entities or a block
 
 ## Features
 
-### Drawing ("Plano")
+### Drawing
 
 **Choosing what to see**, in the menu on the left
 
-- "Abrir archivo…" opens any DWG or DXF file of the computer, up to 512 MB. It needs no CAD, and it does not change the drawing of the CAD or of the assistant. DWG files need CADCraft: the page asks before downloading it
+- "Open file…" opens any DWG or DXF file of the computer, up to 512 MB. It needs no CAD, and it does not change the drawing of the CAD or of the assistant. DWG files need CADCraft: the page asks before downloading it
 - The file is read once, and never written. To see later changes, open it again. Opening another one replaces it
-- "Abiertos en el CAD" has the drawings that are open in the chosen CAD. Choosing one makes it the active one
+- "Open in the CAD" has the drawings that are open in the chosen CAD. Choosing one makes it the active one
 - The list of CADs says which ones are open, closed or not installed, and has the mode without a CAD. Choosing one changes it also for the assistant. It asks before opening one that is closed
-- "Refrescar" looks again for what is open
-- The other sections and "Exportar" are also of what you choose
+- "Refresh" looks again for what is open
+- The other sections and "Export" are also of what you choose
 - If part of a file cannot be read, because it is damaged, a message says so
 
 **Drawing Viewer**
@@ -44,27 +46,27 @@ It waits while its browser tab is hidden, or while a list of entities or a block
 - It is the first thing that the page shows
 - Shows model space with its colors, texts, blocks and hatches
 - The tabs under the drawing are the model and the layouts, as in the CAD. A layout is its sheet of paper with the model in its viewports. The ones that do not look from above are empty
-- Zoom with the wheel, move by dragging, and "Encuadrar" to see everything
+- Zoom with the wheel, move by dragging, and "Fit" to see everything
 - Turn layers on and off, only in the viewer
 - Click inside a closed polyline or circle to see its area, perimeter, layer, handle and name (the metadata `name`)
 
-The drawing is prepared after opening the page, pressing "Refrescar" or changing the drawing or the CAD, and updated as the rest of the page. Layers that are off or frozen, images and the content of external references are not shown.
+The drawing is prepared after opening the page, pressing "Refresh" or changing the drawing or the CAD, and updated as the rest of the page. Layers that are off or frozen, images and the content of external references are not shown.
 
 **Download**
 
-- "Descargar HTML" saves the drawing and its viewer in a single file, which works without the server or a CAD. It is a copy: it does not change with the drawing.
+- "Download HTML" saves the drawing and its viewer in a single file, which works without the server or a CAD. It is a copy: it does not change with the drawing.
 
 With a CAD, all the page reads a temporary DXF copy that the CAD writes, which is much faster than asking for each object. A drawing with 10,000 entities and 450 blocks takes 5 to 10 seconds.
 
 ### The other sections
 
-- **"Resumen"**: the program, the drawing, and how many entities, layers and blocks there are
-- **"Entidades"**: the entities by type, in pages of 500, with handle, layer, color, length or radius, area and perimeter
-- **"Capas"**: color, whether they are visible, and number of entities. They cannot be changed here
-- **"Bloques"**: how many times each one is inserted, and how many entities it has
-- **"Consola"**: the last messages of the server
+- **"Summary"**: the program, the drawing, and how many entities, layers and blocks there are
+- **"Entities"**: the entities by type, in pages of 500, with handle, layer, color, length or radius, area and perimeter
+- **"Layers"**: color, whether they are visible, and number of entities. They cannot be changed here
+- **"Blocks"**: how many times each one is inserted, and how many entities it has
+- **"Console"**: the last messages of the server
 
-"Exportar" writes an Excel file of the drawing that is shown, in the `sheets` folder of the output directory.
+"Export" writes an Excel file of the drawing that is shown, in the `sheets` folder of the output directory.
 
 ## API Endpoints
 
@@ -222,7 +224,7 @@ Health check endpoint.
 The dashboard runs in a separate thread from the MCP server to avoid blocking CAD operations. Communication between threads is handled through a thread-safe cache:
 
 - The CAD does one thing at a time, so the page waits for the tools to use it, and the tools for the page.
-- The file opened with "Abrir archivo…" has its own copy in memory (`web/page_file.py`). It does not wait for the CAD.
+- The file opened with "Open file…" has its own copy in memory (`web/page_file.py`). It does not wait for the CAD.
 
 ### Cache System
 
@@ -250,7 +252,7 @@ Dashboard static files are located in `src/multicad_mcp/web/static/`. The server
 
 ## Troubleshooting
 
-- **The list of the CAD is empty**: choose the program in "Abiertos en el CAD". If it does not connect, close its open windows, such as a trial notice, and press Esc in it.
-- **The page shows old data**: press "Refrescar". For a file, open it again.
+- **The list of the CAD is empty**: choose the program in "Open in the CAD". If it does not connect, close its open windows, such as a trial notice, and press Esc in it.
+- **The page shows old data**: press "Refresh". For a file, open it again.
 - **It is slow**: most of the time is the CAD writing the copy. Hide the tab of the browser if you are not using it.
-- **Anything else**: the reason of an error is in "Consola".
+- **Anything else**: the reason of an error is in "Console".
