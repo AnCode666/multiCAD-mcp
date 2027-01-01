@@ -125,6 +125,9 @@ Use the following format: `<type>(<scope>): <subject>`
 
 **Example**: `git commit -m "feat(blocks): add insert_block tool"`
 
+### Documentation Website
+A change in `docs/` or `src/` is published by itself when it gets to `main` (`.github/workflows/docs.yml`). To see it before: `uv run --extra docs mkdocs serve`.
+
 ## Development Tips
 
 1. **Type hints everywhere** - enables IDE autocomplete
