@@ -264,6 +264,26 @@
   
   
   
+    
+    
+      <li class="md-tabs__item">
+        <a href="../07-USER-GUIDE/" class="md-tabs__link">
+          
+  
+  
+  User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
     <li class="md-tabs__item">
       <a href="../02-ARCHITECTURE/" class="md-tabs__link">
         
@@ -483,6 +503,121 @@
   
   
   
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-USER-GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    English
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-MANUAL-USUARIO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Español
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../02-ARCHITECTURE/" class="md-nav__link">
         
@@ -551,10 +686,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
             
   
   
@@ -572,8 +707,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -687,10 +822,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_4" >
         
           
-          <label class="md-nav__link" for="__nav_5_4" id="__nav_5_4_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6_4" id="__nav_6_4_label" tabindex="0">
             
   
   
@@ -708,8 +843,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_4">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_4">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1515,15 +1650,17 @@
 </ul>
 <h3 id="not-connected">"Not connected"<a class="headerlink" href="#not-connected" title="Permanent link">&para;</a></h3>
 <p>Normal on startup - server auto-connects on first tool call.</p>
-<p>If it fails:
-1. Check CAD is running
-2. Restart CAD
-3. Use <code>manage_session</code> with <code>{"action": "connect"}</code></p>
+<p>If it fails:</p>
+<ol>
+<li>Check CAD is running</li>
+<li>Restart CAD</li>
+<li>Use <code>manage_session</code> with <code>{"action": "connect"}</code></li>
+</ol>
 <h2 id="operation-failures">Operation Failures<a class="headerlink" href="#operation-failures" title="Permanent link">&para;</a></h2>
 <h3 id="workflow">Workflow<a class="headerlink" href="#workflow" title="Permanent link">&para;</a></h3>
 <h3 id="before-committing">Before Committing<a class="headerlink" href="#before-committing" title="Permanent link">&para;</a></h3>
 <ol>
-<li><code>uv run pytest tests/ -v</code> - All 181 tests must pass</li>
+<li><code>uv run pytest tests/ -v</code> - All the tests must pass</li>
 <li><code>uv run ruff format src/</code> - Format</li>
 <li><code>uv run ruff check src/</code> - Lint</li>
 <li><code>uv run mypy src/</code> - Type check (must be clean)</li>
@@ -1544,12 +1681,12 @@
 <h2 id="configuration-issues">Configuration Issues<a class="headerlink" href="#configuration-issues" title="Permanent link">&para;</a></h2>
 <h3 id="changes-not-taking-effect">Changes not taking effect<a class="headerlink" href="#changes-not-taking-effect" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Restart server after editing <code>src/config.json</code></li>
-<li>Verify JSON syntax: <code>python -m json.tool src/config.json</code></li>
+<li>Restart server after editing <code>%USERPROFILE%\.multicad-mcp\config.json</code></li>
+<li>Verify JSON syntax: <code>python -m json.tool "$HOME\.multicad-mcp\config.json"</code></li>
 </ul>
 <h2 id="debug-tools">Debug Tools<a class="headerlink" href="#debug-tools" title="Permanent link">&para;</a></h2>
 <h3 id="enable-debug-logging">Enable debug logging<a class="headerlink" href="#enable-debug-logging" title="Permanent link">&para;</a></h3>
-<p>Edit <code>src/config.json</code>:
+<p>Edit <code>%USERPROFILE%\.multicad-mcp\config.json</code>:
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span><span class="nt">&quot;logging_level&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;DEBUG&quot;</span><span class="p">}</span>
 </code></pre></div></p>
 <p>View logs:
@@ -1561,7 +1698,7 @@
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">uv</span> <span class="n">run</span> <span class="n">python</span> <span class="n">src</span><span class="p">/</span><span class="n">server</span><span class="p">.</span><span class="n">py</span>
 <a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
 <a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c"># Test</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="n">uv</span> <span class="n">run</span> <span class="n">pytest</span> <span class="n">tests</span><span class="p">/</span> <span class="n">-v</span>                      <span class="c"># 181 tests</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="n">uv</span> <span class="n">run</span> <span class="n">pytest</span> <span class="n">tests</span><span class="p">/</span> <span class="n">-v</span>                      <span class="c"># All the tests</span>
 <a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="n">npx</span> <span class="n">-y</span> <span class="nv">@modelcontextprotocol</span><span class="p">/</span><span class="n">inspector</span> <span class="n">uv</span> <span class="n">run</span> <span class="n">python</span> <span class="n">src</span><span class="p">/</span><span class="n">server</span><span class="p">.</span><span class="n">py</span>
 <a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
 <a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c"># Quality</span>
@@ -1569,7 +1706,7 @@
 </code></pre></div></p>
 <p>Browse to <code>http://localhost:3000</code> to test tools interactively.</p>
 <h3 id="test-connection-directly">Test connection directly<a class="headerlink" href="#test-connection-directly" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">adapters</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoCADAdapter</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">multicad_mcp.adapters</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoCADAdapter</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">adapter</span> <span class="o">=</span> <span class="n">AutoCADAdapter</span><span class="p">(</span><span class="s2">&quot;autocad&quot;</span><span class="p">)</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">adapter</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Connected: </span><span class="si">{</span><span class="n">adapter</span><span class="o">.</span><span class="n">is_connected</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>

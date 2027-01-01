@@ -264,6 +264,26 @@
   
   
   
+    
+    
+      <li class="md-tabs__item">
+        <a href="../07-USER-GUIDE/" class="md-tabs__link">
+          
+  
+  
+  User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
     <li class="md-tabs__item">
       <a href="../02-ARCHITECTURE/" class="md-tabs__link">
         
@@ -483,6 +503,121 @@
   
   
   
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-USER-GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    English
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-MANUAL-USUARIO/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Español
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../02-ARCHITECTURE/" class="md-nav__link">
         
@@ -605,10 +740,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#1-status-cards" class="md-nav__link">
+  <a href="#drawing-plano" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Status Cards
+        Drawing ("Plano")
       
     </span>
   </a>
@@ -616,32 +751,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#2-layers-section" class="md-nav__link">
+  <a href="#the-other-sections" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Layers Section
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#3-blocks-section" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3. Blocks Section
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#4-entities-section" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4. Entities Section
+        The other sections
       
     </span>
   </a>
@@ -664,6 +777,50 @@
   
     <nav class="md-nav" aria-label="API Endpoints">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-apicadoptions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/cad/options
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apicadchoose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/cad/choose
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apifilenameplandwg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/file?name=plan.dwg
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apifileconverter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/file/converter
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#get-apicadstatus" class="md-nav__link">
@@ -703,6 +860,17 @@
     <span class="md-ellipsis">
       
         GET /api/cad/entities
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apicadplan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/cad/plan
       
     </span>
   </a>
@@ -804,99 +972,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#performance-considerations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Performance Considerations
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Performance Considerations">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#large-drawings" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Large Drawings
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#network-optimization" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Network Optimization
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#troubleshooting" class="md-nav__link">
     <span class="md-ellipsis">
       
         Troubleshooting
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Troubleshooting">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#dashboard-shows-no-connection" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Dashboard Shows "No Connection"
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#stale-data" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Stale Data
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#performance-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Performance Issues
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#future-enhancements" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Future Enhancements
       
     </span>
   </a>
@@ -931,10 +1010,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
             
   
   
@@ -952,8 +1031,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1067,10 +1146,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_4" >
         
           
-          <label class="md-nav__link" for="__nav_5_4" id="__nav_5_4_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6_4" id="__nav_6_4_label" tabindex="0">
             
   
   
@@ -1088,8 +1167,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_4">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_4">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1581,45 +1660,67 @@
 
 <h1 id="web-dashboard">Web Dashboard<a class="headerlink" href="#web-dashboard" title="Permanent link">&para;</a></h1>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>The multiCAD-mcp server includes an integrated web dashboard for real-time monitoring and control of CAD applications. The dashboard provides a user-friendly interface for viewing CAD status, managing layers and blocks, and monitoring entities.</p>
+<p>The server has a web page that shows a drawing and its data: one that is open in a CAD, or any DWG or DXF file of the computer. To learn how to use it, start with the <a href="../07-USER-GUIDE/#the-dashboard">User Guide</a>. This page has the details.</p>
+<p><img alt="The dashboard with the plan of a house" src="../images/dashboard.png" /></p>
 <h2 id="access">Access<a class="headerlink" href="#access" title="Permanent link">&para;</a></h2>
 <p>When the server is running, the dashboard is available at (default: 8888):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>http://localhost:8888
 </code></pre></div>
-<p>The dashboard provides a real-time monitor of the CAD state. You can manually refresh the data using the "Refresh Now" button.</p>
+<p>Each server has its own drawings and its own dashboard. If the port is taken, for example because the MCP client starts two servers, the next free one is used. Ask the assistant to open the dashboard (<code>open_dashboard</code>), and it opens the right one.</p>
+<p>It updates itself a few seconds after the MCP tools stop working on the drawing.</p>
+<p>It does not update itself, until you press "Refrescar", if:</p>
+<ul>
+<li>You change the drawing by hand in the CAD.</li>
+<li>The last update took more than 8 seconds, because the CAD cannot do anything else meanwhile. A message says that the drawing may have changed.</li>
+</ul>
+<p>It waits while its browser tab is hidden, or while a list of entities or a block is open, so as not to close it.</p>
 <h2 id="features">Features<a class="headerlink" href="#features" title="Permanent link">&para;</a></h2>
-<h3 id="1-status-cards">1. Status Cards<a class="headerlink" href="#1-status-cards" title="Permanent link">&para;</a></h3>
-<p><strong>CAD Connection Status</strong>
-- Shows current CAD application type (AutoCAD, ZWCAD, GstarCAD, BricsCAD)
-- Displays connection status (Connected/Disconnected)
-- Indicates active drawing name</p>
-<p><strong>Statistics</strong>
-- Total entity count in active drawing
-- Active layer information
-- Block library size</p>
-<h3 id="2-layers-section">2. Layers Section<a class="headerlink" href="#2-layers-section" title="Permanent link">&para;</a></h3>
-<p><strong>Layer Management</strong>
-- View all layers in the active drawing
-- Toggle layer visibility directly from dashboard
-- Color-coded layer information
-- See locked/unlocked status</p>
-<p><strong>Real-time Updates</strong>
-- Automatically syncs with CAD application
-- Reflects changes made via API or CAD UI</p>
-<h3 id="3-blocks-section">3. Blocks Section<a class="headerlink" href="#3-blocks-section" title="Permanent link">&para;</a></h3>
-<p><strong>Block Library</strong>
-- Browse all blocks in active drawing
-- View block properties
-- See block references count
-- Copy block information</p>
-<h3 id="4-entities-section">4. Entities Section<a class="headerlink" href="#4-entities-section" title="Permanent link">&para;</a></h3>
-<p><strong>Entity Browser</strong>
-- List all entities in active drawing
-- Filter by entity type (line, circle, arc, text, etc.)
-- View entity properties
-- Entity count statistics</p>
+<h3 id="drawing-plano">Drawing ("Plano")<a class="headerlink" href="#drawing-plano" title="Permanent link">&para;</a></h3>
+<p><strong>Choosing what to see</strong>, in the menu on the left</p>
+<ul>
+<li>"Abrir archivo…" opens any DWG or DXF file of the computer, up to 512 MB. It needs no CAD, and it does not change the drawing of the CAD or of the assistant. DWG files need CADCraft: the page asks before downloading it</li>
+<li>The file is read once, and never written. To see later changes, open it again. Opening another one replaces it</li>
+<li>"Abiertos en el CAD" has the drawings that are open in the chosen CAD. Choosing one makes it the active one</li>
+<li>The list of CADs says which ones are open, closed or not installed, and has the mode without a CAD. Choosing one changes it also for the assistant. It asks before opening one that is closed</li>
+<li>"Refrescar" looks again for what is open</li>
+<li>The other sections and "Exportar" are also of what you choose</li>
+<li>If part of a file cannot be read, because it is damaged, a message says so</li>
+</ul>
+<p><strong>Drawing Viewer</strong></p>
+<ul>
+<li>It is the first thing that the page shows</li>
+<li>Shows model space with its colors, texts, blocks and hatches</li>
+<li>The tabs under the drawing are the model and the layouts, as in the CAD. A layout is its sheet of paper with the model in its viewports. The ones that do not look from above are empty</li>
+<li>Zoom with the wheel, move by dragging, and "Encuadrar" to see everything</li>
+<li>Turn layers on and off, only in the viewer</li>
+<li>Click inside a closed polyline or circle to see its area, perimeter, layer, handle and name (the metadata <code>name</code>)</li>
+</ul>
+<p>The drawing is prepared after opening the page, pressing "Refrescar" or changing the drawing or the CAD, and updated as the rest of the page. Layers that are off or frozen, images and the content of external references are not shown.</p>
+<p><strong>Download</strong></p>
+<ul>
+<li>"Descargar HTML" saves the drawing and its viewer in a single file, which works without the server or a CAD. It is a copy: it does not change with the drawing.</li>
+</ul>
+<p>With a CAD, all the page reads a temporary DXF copy that the CAD writes, which is much faster than asking for each object. A drawing with 10,000 entities and 450 blocks takes 5 to 10 seconds.</p>
+<h3 id="the-other-sections">The other sections<a class="headerlink" href="#the-other-sections" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>"Resumen"</strong>: the program, the drawing, and how many entities, layers and blocks there are</li>
+<li><strong>"Entidades"</strong>: the entities by type, in pages of 500, with handle, layer, color, length or radius, area and perimeter</li>
+<li><strong>"Capas"</strong>: color, whether they are visible, and number of entities. They cannot be changed here</li>
+<li><strong>"Bloques"</strong>: how many times each one is inserted, and how many entities it has</li>
+<li><strong>"Consola"</strong>: the last messages of the server</li>
+</ul>
+<p>"Exportar" writes an Excel file of the drawing that is shown, in the <code>sheets</code> folder of the output directory.</p>
 <h2 id="api-endpoints">API Endpoints<a class="headerlink" href="#api-endpoints" title="Permanent link">&para;</a></h2>
 <p>The dashboard uses these backend API endpoints:</p>
+<h3 id="get-apicadoptions">GET <code>/api/cad/options</code><a class="headerlink" href="#get-apicadoptions" title="Permanent link">&para;</a></h3>
+<p>List the CADs of this computer and their state (<code>open</code>, <code>open, but busy</code>, <code>installed</code> or <code>not installed</code>), and the mode without a CAD (<code>dxf</code>). It opens nothing.</p>
+<h3 id="post-apicadchoose">POST <code>/api/cad/choose</code><a class="headerlink" href="#post-apicadchoose" title="Permanent link">&para;</a></h3>
+<p>Use a CAD from now on, also for the assistant: <code>{"cad": "bricscad"}</code>. If it is closed, it is opened. After an error the previous one stays.</p>
+<h3 id="post-apifilenameplandwg">POST <code>/api/file?name=plan.dwg</code><a class="headerlink" href="#post-apifilenameplandwg" title="Permanent link">&para;</a></h3>
+<p>Show a DWG or DXF file, which is the body of the request. After an error the previous one stays. <code>needs_converter</code> says that CADCraft is missing or old.</p>
+<h3 id="post-apifileconverter">POST <code>/api/file/converter</code><a class="headerlink" href="#post-apifileconverter" title="Permanent link">&para;</a></h3>
+<p>Download CADCraft, which reads the DWG files.</p>
+<p>The <code>GET</code> endpoints for layers, blocks, entities and the plan, and the export, read the drawing of the CAD, or that file with <code>?source=file</code>.</p>
 <h3 id="get-apicadstatus">GET <code>/api/cad/status</code><a class="headerlink" href="#get-apicadstatus" title="Permanent link">&para;</a></h3>
 <p>Get current CAD connection status.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
@@ -1629,9 +1730,10 @@
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="nt">&quot;cad_type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;autocad&quot;</span><span class="p">,</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="nt">&quot;drawings&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;Drawing1.dwg&quot;</span><span class="p">],</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="nt">&quot;current_drawing&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Drawing1.dwg&quot;</span><span class="p">,</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="nt">&quot;supported&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;autocad&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;zwcad&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;gcad&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;bricscad&quot;</span><span class="p">]</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="p">}</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="nt">&quot;supported&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;autocad&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;zwcad&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;gcad&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;bricscad&quot;</span><span class="p">],</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="nt">&quot;file&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="p">}</span>
 </code></pre></div>
 <h3 id="get-apicadlayers">GET <code>/api/cad/layers</code><a class="headerlink" href="#get-apicadlayers" title="Permanent link">&para;</a></h3>
 <p>Get layers from active drawing.</p>
@@ -1639,13 +1741,16 @@
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">&quot;success&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">&quot;layers&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">      </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0&quot;</span><span class="p">,</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">      </span><span class="nt">&quot;color&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">      </span><span class="nt">&quot;frozen&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">      </span><span class="nt">&quot;locked&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span><span class="p">]</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="p">}</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">      </span><span class="nt">&quot;Name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;WALLS&quot;</span><span class="p">,</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">      </span><span class="nt">&quot;ObjectCount&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">      </span><span class="nt">&quot;Color&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;white&quot;</span><span class="p">,</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">      </span><span class="nt">&quot;Linetype&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Continuous&quot;</span><span class="p">,</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">      </span><span class="nt">&quot;Lineweight&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;-3&quot;</span><span class="p">,</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">      </span><span class="nt">&quot;IsLocked&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">      </span><span class="nt">&quot;IsVisible&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="p">}</span>
 </code></pre></div>
 <h3 id="get-apicadblocks">GET <code>/api/cad/blocks</code><a class="headerlink" href="#get-apicadblocks" title="Permanent link">&para;</a></h3>
 <p>Get blocks from active drawing.</p>
@@ -1653,108 +1758,101 @@
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">&quot;success&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">&quot;blocks&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">      </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Block1&quot;</span><span class="p">,</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">      </span><span class="nt">&quot;count&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span><span class="p">]</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="p">}</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">      </span><span class="nt">&quot;Name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Door&quot;</span><span class="p">,</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">      </span><span class="nt">&quot;Origin&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">],</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">      </span><span class="nt">&quot;ObjectCount&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">      </span><span class="nt">&quot;IsXRef&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">      </span><span class="nt">&quot;Comments&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span><span class="p">,</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">      </span><span class="nt">&quot;Count&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="p">}</span>
 </code></pre></div>
 <h3 id="get-apicadentities">GET <code>/api/cad/entities</code><a class="headerlink" href="#get-apicadentities" title="Permanent link">&para;</a></h3>
-<p>Get entities from active drawing.</p>
+<p>Get entities from the drawing, in pages: <code>?type=Circle&amp;page=1&amp;limit=500</code>. Without <code>type</code>, all of them.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">&quot;success&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nt">&quot;entities&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">      </span><span class="nt">&quot;handle&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ABC&quot;</span><span class="p">,</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;LINE&quot;</span><span class="p">,</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">      </span><span class="nt">&quot;layer&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0&quot;</span><span class="p">,</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">      </span><span class="nt">&quot;color&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">256</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span><span class="p">]</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="p">}</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">      </span><span class="nt">&quot;Handle&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;9D&quot;</span><span class="p">,</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">      </span><span class="nt">&quot;ObjectType&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;AcDbCircle&quot;</span><span class="p">,</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">      </span><span class="nt">&quot;Layer&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;FURNITURE&quot;</span><span class="p">,</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">      </span><span class="nt">&quot;Color&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ByLayer&quot;</span><span class="p">,</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">      </span><span class="nt">&quot;Length&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">      </span><span class="nt">&quot;Area&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.95</span><span class="p">,</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">      </span><span class="nt">&quot;Radius&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.55</span><span class="p">,</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">      </span><span class="nt">&quot;Circumference&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">3.456</span><span class="p">,</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">      </span><span class="nt">&quot;Name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">  </span><span class="p">],</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">  </span><span class="nt">&quot;pagination&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;page&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;limit&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">500</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;total&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;total_pages&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Circle&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;dxf_type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;CIRCLE&quot;</span><span class="p">}</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="p">}</span>
+</code></pre></div>
+<h3 id="get-apicadplan">GET <code>/api/cad/plan</code><a class="headerlink" href="#get-apicadplan" title="Permanent link">&para;</a></h3>
+<p>Get the visible part of model space, or of a layout with <code>?layout=Layout1</code>. The paths are SVG, in whole numbers, and the longest side of the drawing is 1,000,000. A <code>weight</code> of 0 means that the shape is filled.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">&quot;success&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">&quot;plan&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;plan.dxf&quot;</span><span class="p">,</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="nt">&quot;layout&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">    </span><span class="nt">&quot;layouts&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;Layout1&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;Layout2&quot;</span><span class="p">],</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">    </span><span class="nt">&quot;units&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;m&quot;</span><span class="p">,</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="nt">&quot;metres&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">    </span><span class="nt">&quot;size&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">1000000</span><span class="p">,</span><span class="w"> </span><span class="mi">500000</span><span class="p">],</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">    </span><span class="nt">&quot;background&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;#0f172a&quot;</span><span class="p">,</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">    </span><span class="nt">&quot;layers&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;ROOMS&quot;</span><span class="p">],</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">    </span><span class="nt">&quot;shapes&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">      </span><span class="p">{</span><span class="nt">&quot;layer&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ROOMS&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;color&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;#ff0000&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;weight&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.25</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;paths&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;M0 0l1000000 0&quot;</span><span class="p">]}</span>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="w">    </span><span class="p">],</span>
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="w">    </span><span class="nt">&quot;outlines&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="w">      </span><span class="p">{</span><span class="nt">&quot;handle&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2F&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;layer&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ROOMS&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Hall&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;area&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">50.0</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;perimeter&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">30.0</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;M0 0L1000000 0L1000000 500000Z&quot;</span><span class="p">}</span>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="w">    </span><span class="p">]</span>
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="p">}</span>
 </code></pre></div>
 <h3 id="post-apicadrefresh">POST <code>/api/cad/refresh</code><a class="headerlink" href="#post-apicadrefresh" title="Permanent link">&para;</a></h3>
 <p>Manually trigger a dashboard cache refresh.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">&quot;success&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">&quot;detail&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Refresh completed&quot;</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">{</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">&quot;success&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="nt">&quot;detail&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Refresh completed&quot;</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="p">}</span>
 </code></pre></div>
 <h3 id="get-apihealth">GET <code>/api/health</code><a class="headerlink" href="#get-apihealth" title="Permanent link">&para;</a></h3>
 <p>Health check endpoint.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">{</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ok&quot;</span><span class="p">,</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0.2.0&quot;</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="p">{</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ok&quot;</span><span class="p">,</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0.2.0&quot;</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="p">}</span>
 </code></pre></div>
 <h2 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h2>
 <h3 id="thread-safety">Thread Safety<a class="headerlink" href="#thread-safety" title="Permanent link">&para;</a></h3>
 <p>The dashboard runs in a separate thread from the MCP server to avoid blocking CAD operations. Communication between threads is handled through a thread-safe cache:</p>
 <ul>
-<li><strong>MCP Thread</strong>: Owns COM objects, updates cache after operations</li>
-<li><strong>Dashboard Thread</strong>: Reads from cache, provides UI</li>
+<li>The CAD does one thing at a time, so the page waits for the tools to use it, and the tools for the page.</li>
+<li>The file opened with "Abrir archivo…" has its own copy in memory (<code>web/page_file.py</code>). It does not wait for the CAD.</li>
 </ul>
-<p>This design ensures CAD operations remain responsive even during heavy UI activity.</p>
 <h3 id="cache-system">Cache System<a class="headerlink" href="#cache-system" title="Permanent link">&para;</a></h3>
 <p>The <code>DashboardCache</code> class provides thread-safe read/write operations:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">cache</span> <span class="o">=</span> <span class="n">DashboardCache</span><span class="p">()</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">cache</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">connected</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">cad_type</span><span class="o">=</span><span class="s2">&quot;autocad&quot;</span><span class="p">)</span>  <span class="c1"># From MCP thread</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">layers</span> <span class="o">=</span> <span class="n">cache</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;layers&quot;</span><span class="p">)</span>  <span class="c1"># From dashboard thread</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">cache</span> <span class="o">=</span> <span class="n">DashboardCache</span><span class="p">()</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">cache</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">connected</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">cad_type</span><span class="o">=</span><span class="s2">&quot;autocad&quot;</span><span class="p">)</span>  <span class="c1"># From MCP thread</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">layers</span> <span class="o">=</span> <span class="n">cache</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;layers&quot;</span><span class="p">)</span>  <span class="c1"># From dashboard thread</span>
 </code></pre></div>
-<p>Cache is automatically populated when:
-- Server connects to CAD application
-- Manual refresh is triggered
-- MCP tools modify CAD data</p>
+<p>Cache is automatically populated when:</p>
+<ul>
+<li>Server connects to CAD application</li>
+<li>Manual refresh is triggered</li>
+<li>The MCP tools have used the CAD, and are idle again</li>
+</ul>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p>The dashboard provides a real-time view of the CAD state. This is configurable in <code>src/config.json</code>:</p>
-<ul>
-<li><strong>Dashboard Port</strong>: Change <code>dashboard.port</code> to your preferred port.</li>
-<li><strong>Manual Refresh</strong>: Click the "Refresh Now" button to sync with current CAD state.</li>
-</ul>
+<p>Change the port with <code>dashboard.port</code> in <code>%USERPROFILE%\.multicad-mcp\config.json</code>.</p>
 <h3 id="static-files">Static Files<a class="headerlink" href="#static-files" title="Permanent link">&para;</a></h3>
-<p>Dashboard static files are located in <code>src/web/static/</code>. The server automatically mounts these at <code>/static/</code>.</p>
-<h2 id="performance-considerations">Performance Considerations<a class="headerlink" href="#performance-considerations" title="Permanent link">&para;</a></h2>
-<h3 id="large-drawings">Large Drawings<a class="headerlink" href="#large-drawings" title="Permanent link">&para;</a></h3>
-<p>For drawings with 10,000+ entities:</p>
-<ul>
-<li>Initial load may take 1-2 seconds</li>
-<li>Entity filtering is recommended</li>
-<li>Use manual refresh instead of auto-refresh for better responsiveness</li>
-</ul>
-<h3 id="network-optimization">Network Optimization<a class="headerlink" href="#network-optimization" title="Permanent link">&para;</a></h3>
-<ul>
-<li>All data is served locally (no external requests)</li>
-<li>WebSocket support not implemented (uses polling via HTTP)</li>
-<li>Cache is regenerated on manual refresh</li>
-</ul>
+<p>Dashboard static files are located in <code>src/multicad_mcp/web/static/</code>. The server automatically mounts these at <code>/static/</code>.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<h3 id="dashboard-shows-no-connection">Dashboard Shows "No Connection"<a class="headerlink" href="#dashboard-shows-no-connection" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Verify CAD application is running</li>
-<li>Check server logs for connection errors</li>
-<li>Try manual refresh</li>
-</ol>
-<h3 id="stale-data">Stale Data<a class="headerlink" href="#stale-data" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Click "Refresh Now" button to force update</li>
-<li>Verify CAD window is not minimized</li>
-<li>Check for operation locks in CAD application</li>
-</ol>
-<h3 id="performance-issues">Performance Issues<a class="headerlink" href="#performance-issues" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Click the "Refresh Now" button</li>
-<li>Filter entity list by type</li>
-<li>Verify CAD application performance</li>
-</ol>
-<h2 id="future-enhancements">Future Enhancements<a class="headerlink" href="#future-enhancements" title="Permanent link">&para;</a></h2>
-<p>Planned improvements for v0.3.0+:</p>
 <ul>
-<li>WebSocket support for real-time updates</li>
-<li>Entity property editor</li>
-<li>Layer/block creation from dashboard</li>
-<li>Drawing comparison tools</li>
-<li>Export drawing metadata</li>
-<li>Multi-drawing support</li>
+<li><strong>The list of the CAD is empty</strong>: choose the program in "Abiertos en el CAD". If it does not connect, close its open windows, such as a trial notice, and press Esc in it.</li>
+<li><strong>The page shows old data</strong>: press "Refrescar". For a file, open it again.</li>
+<li><strong>It is slow</strong>: most of the time is the CAD writing the copy. Hide the tab of the browser if you are not using it.</li>
+<li><strong>Anything else</strong>: the reason of an error is in "Consola".</li>
 </ul>
 
 
