@@ -77,6 +77,7 @@ La primera vez que abras un DWG, puede que la página te pida descargar CADCraft
 - **Modelo y presentaciones**: las pestañas de abajo.
 - **Capas**: la lista de la derecha las apaga y enciende, solo en la página.
 - **Medir**: en el modelo, haz clic dentro de un contorno cerrado para ver su superficie y su perímetro.
+- **Archivos enlazados**: las imágenes, los PDF y las referencias externas no se dibujan. Si el plano tiene alguno, un aviso a la derecha dice cuáles.
 - **Compartir**: «Descargar HTML» guarda una página que cualquiera puede abrir sin un CAD.
 
 ### Las otras secciones
