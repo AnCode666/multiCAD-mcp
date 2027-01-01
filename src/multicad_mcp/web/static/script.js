@@ -38,6 +38,7 @@ let logPollInterval = null;
 let logSeq = 0;
 
 document.addEventListener('DOMContentLoaded', () => {
+    translatePage();
     setupNav();
     setupEventListeners();
     refreshData().then(preparePlan);
@@ -67,7 +68,7 @@ function switchPanel(panelId) {
         panel.classList.toggle('active', panel.id === `panel-${panelId}`);
     });
     const titleEl = document.getElementById('panel-title');
-    if (titleEl) titleEl.textContent = PANEL_TITLES[panelId] || panelId;
+    if (titleEl) titleEl.textContent = t(PANEL_TITLES[panelId] || panelId);
 
     if (panelId === 'plan' && planIsOld) loadPlan();
 
@@ -113,13 +114,13 @@ async function handleManualRefresh() {
         if (await refreshNow()) {
             preparePlan();
             const isFile = source === 'file';
-            showToast(isFile ? 'Para ver los cambios del archivo, ábrelo otra vez' : 'Datos actualizados', isFile ? 'info' : 'success');
+            showToast(t(isFile ? 'Para ver los cambios del archivo, ábrelo otra vez' : 'Datos actualizados'), isFile ? 'info' : 'success');
             loadCadOptions();
         } else {
-            showToast('Error de refresco', 'error');
+            showToast(t('Error de refresco'), 'error');
         }
     } catch {
-        showToast('Error de conexión', 'error');
+        showToast(t('Error de conexión'), 'error');
     } finally {
         setTimeout(() => btn.classList.remove('loading'), 400);
     }
@@ -148,7 +149,7 @@ async function autoRefresh() {
         const showsPlan = document.getElementById('panel-plan')?.classList.contains('active');
         if (refreshMs + (showsPlan ? planMs : 0) > SLOW_MS) {
             shownCalls = lastCalls;
-            showToast('El dibujo puede haber cambiado. Pulsa Refrescar para verlo', 'info');
+            showToast(t('El dibujo puede haber cambiado. Pulsa Refrescar para verlo'), 'info');
             return;
         }
         await refreshNow(false); // Not after a disconnect
@@ -176,12 +177,12 @@ async function handleExport() {
         const res = await fetch(drawingUrl('export'), { method: 'POST' });
         const result = await res.json();
         if (result.success) {
-            showToast('Exportación completada con éxito', 'success');
+            showToast(t('Exportación completada con éxito'), 'success');
         } else {
-            showToast('Error al exportar: ' + (result.detail || 'Desconocido'), 'error');
+            showToast(t('Error al exportar: {error}', { error: result.detail || t('Desconocido') }), 'error');
         }
     } catch {
-        showToast('Error de conexión al exportar', 'error');
+        showToast(t('Error de conexión al exportar'), 'error');
     } finally {
         setTimeout(() => btn.classList.remove('loading'), 400);
     }
@@ -257,7 +258,7 @@ function makeTypePaginationHeader(type) {
     div.className = 'type-pagination';
     div.innerHTML = `
         <button class="btn-sm" ${pag.page <= 1 ? 'disabled' : ''} onclick="fetchEntitiesPage('${type}', ${pag.page - 1})">◀</button>
-        <span class="page-info">Pág. ${pag.page} de ${pag.totalPages}</span>
+        <span class="page-info">${t('Pág. {page} de {total}', { page: pag.page, total: pag.totalPages })}</span>
         <button class="btn-sm" ${pag.page >= pag.totalPages ? 'disabled' : ''} onclick="fetchEntitiesPage('${type}', ${pag.page + 1})">▶</button>
     `;
     return div;
@@ -274,12 +275,12 @@ function updateUI() {
     const headerDrawing = document.getElementById('header-drawing');
     if (headerDrawing) {
         headerDrawing.textContent = c
-            ? (shown.current_drawing || 'Sin dibujo')
-            : 'Sin conexión';
+            ? (shown.current_drawing || t('Sin dibujo'))
+            : t('Sin dibujo');
         headerDrawing.title = shown.current_drawing || '';
     }
 
-    setText('drawing-name', c ? shown.current_drawing : 'Sin dibujo');
+    setText('drawing-name', c ? shown.current_drawing : t('Sin dibujo'));
     renderDrawings();
 
     // Stats bar
@@ -289,9 +290,9 @@ function updateUI() {
     setText('blocks-count', blocks.length);
 
     // Panel count pills
-    setText('entities-panel-count', `${shown.total_entities || 0} entidades totales`);
-    setText('layers-panel-count', `${layers.length} capas`);
-    setText('blocks-panel-count', `${blocks.length} bloques`);
+    setText('entities-panel-count', t('{count} entidades totales', { count: shown.total_entities || 0 }));
+    setText('layers-panel-count', t('{count} capas', { count: layers.length }));
+    setText('blocks-panel-count', t('{count} bloques', { count: blocks.length }));
 
     populateLayerFilter();
     renderOverview();
@@ -309,7 +310,7 @@ function populateLayerFilter() {
     const sel = document.getElementById('filter-entities-layer');
     if (!sel) return;
     const cur = sel.value;
-    sel.innerHTML = '<option value="">Todas las capas</option>';
+    sel.replaceChildren(new Option(t('Todas las capas'), ''));
     // This filter now needs to work across all fetched entities, or be removed if not feasible.
     // For now, it will only filter what's currently loaded in entitiesByType.
     // A more robust solution would involve fetching entities by layer from the backend.
@@ -363,11 +364,11 @@ function renderOverviewEntities() {
     const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
 
     if (sorted.length === 0) {
-        container.innerHTML = '<div class="empty-state">Sin entidades</div>';
+        container.innerHTML = `<div class="empty-state">${t('Sin entidades')}</div>`;
     } else {
         container.innerHTML = sorted.map(([type, count]) => `
             <div class="ov-row">
-                <span class="ov-name" title="${esc(classifyEntityType(type))}">${esc(classifyEntityType(type))}</span>
+                <span class="ov-name" title="${esc(t(classifyEntityType(type)))}">${esc(t(classifyEntityType(type)))}</span>
                 <span class="ov-count">${Number(count)}</span>
             </div>`).join('');
     }
@@ -380,19 +381,19 @@ function renderOverviewLayers() {
     const container = document.getElementById('overview-layers');
     if (!container) return;
     if (layers.length === 0) {
-        container.innerHTML = '<div class="empty-state">Sin capas</div>';
+        container.innerHTML = `<div class="empty-state">${t('Sin capas')}</div>`;
         return;
     }
     container.innerHTML = layers.map(l => {
         const ch = getColorHex(l.Color);
         const visIcon = l.IsVisible ? ICON_EYE : ICON_EYE_OFF;
-        const visTitle = l.IsVisible ? 'Visible' : 'Oculta';
+        const visTitle = t(l.IsVisible ? 'Visible' : 'Oculta');
 
         return `<div class="ov-row">
             <span class="ov-dot" style="background:${ch}"></span>
             <span class="ov-name" title="${esc(l.Name)}">${esc(l.Name)}</span>
             <span class="vis-icon" title="${visTitle}">${visIcon}</span>
-            <span class="ov-count" title="Entidades">${l.ObjectCount || 0} <small>ent.</small></span>
+            <span class="ov-count" title="${t('Entidades')}">${l.ObjectCount || 0} <small>${t('ent.')}</small></span>
         </div>`;
     }).join('');
 }
@@ -401,13 +402,13 @@ function renderOverviewBlocks() {
     const container = document.getElementById('overview-blocks');
     if (!container) return;
     if (blocks.length === 0) {
-        container.innerHTML = '<div class="empty-state">Sin bloques</div>';
+        container.innerHTML = `<div class="empty-state">${t('Sin bloques')}</div>`;
         return;
     }
     container.innerHTML = blocks.map(b =>
         `<div class="ov-row">
             <span class="ov-name" title="${esc(b.Name)}">${esc(b.Name)}</span>
-            <span class="ov-count" title="Instancias">${b.Count || 0} <small>ins.</small></span>
+            <span class="ov-count" title="${t('Instancias')}">${b.Count || 0} <small>${t('ins.')}</small></span>
         </div>`
     ).join('');
 }
@@ -444,20 +445,20 @@ function renderEntities() {
         friendlyGroups[friendly].rawTypes.push(type);
     });
 
-    const sortedFriendly = Object.keys(friendlyGroups).sort();
+    const sortedFriendly = Object.keys(friendlyGroups).sort((a, b) => t(a).localeCompare(t(b)));
 
     sortedFriendly.forEach(friendlyType => {
-        if (filterText && !friendlyType.toLowerCase().includes(filterText)) return;
+        if (filterText && !t(friendlyType).toLowerCase().includes(filterText)) return;
 
         const data = friendlyGroups[friendlyType];
         // Use the first rawType as the primary identifier for the API
         const primaryRawType = data.rawTypes[0];
 
         // Use a wrapper to trigger fetch on first open
-        const section = createAccordionSection(friendlyType, `${data.count}`, null, (isOpen) => {
+        const section = createAccordionSection(t(friendlyType), `${data.count}`, null, (isOpen) => {
             if (isOpen && !entitiesByType[primaryRawType]) {
                 const content = section.querySelector('.accordion-body');
-                content.innerHTML = '<div class="empty-state">Cargando datos...</div>';
+                content.innerHTML = `<div class="empty-state">${t('Cargando datos...')}</div>`;
                 fetchEntitiesPage(primaryRawType, 1);
             } else if (isOpen) {
                 // Refresh table if already loaded (sync pagination)
@@ -477,7 +478,7 @@ function makeEntityTable(items) {
     if (!items || !Array.isArray(items) || items.length === 0) {
         const div = document.createElement('div');
         div.className = 'empty-state';
-        div.textContent = 'No hay entidades de este tipo en la página actual.';
+        div.textContent = t('No hay entidades de este tipo en la página actual.');
         return div;
     }
 
@@ -522,7 +523,7 @@ function renderLayers() {
     const filtered = layers.filter(l => (l.Name || '').toLowerCase().includes(ft));
 
     if (filtered.length === 0) {
-        container.innerHTML = '<div class="empty-state">No hay datos de capas disponibles</div>';
+        container.innerHTML = `<div class="empty-state">${t('No hay datos de capas disponibles')}</div>`;
         return;
     }
 
@@ -533,7 +534,7 @@ function renderLayers() {
         return [
             `<td><strong>${esc(l.Name)}</strong></td>`,
             `<td><span class="color-dot" style="background:${ch}"></span>${esc(String(l.Color || ''))}</td>`,
-            `<td><span class="vis-pill ${l.IsVisible ? 'on' : 'off'}">${l.IsVisible ? 'Visible' : 'Oculta'}</span></td>`,
+            `<td><span class="vis-pill ${l.IsVisible ? 'on' : 'off'}">${t(l.IsVisible ? 'Visible' : 'Oculta')}</span></td>`,
             `<td class="num">${l.ObjectCount || 0}</td>`
         ];
     });
@@ -548,7 +549,7 @@ function renderBlocks() {
     const filtered = blocks.filter(b => (b.Name || '').toLowerCase().includes(ft));
 
     if (filtered.length === 0) {
-        container.innerHTML = '<div class="empty-state">No hay bloques disponibles</div>';
+        container.innerHTML = `<div class="empty-state">${t('No hay bloques disponibles')}</div>`;
         return;
     }
 
@@ -556,7 +557,7 @@ function renderBlocks() {
     filtered.forEach(b => {
         const body = document.createElement('div');
         body.className = 'block-detail';
-        body.innerHTML = `<strong>Instancias:</strong> ${b.Count || 0} &middot; <strong>Entidades:</strong> ${b.ObjectCount || 0}`;
+        body.innerHTML = `<strong>${t('Instancias')}:</strong> ${b.Count || 0} &middot; <strong>${t('Entidades')}:</strong> ${b.ObjectCount || 0}`;
         container.appendChild(createAccordionSection(b.Name, `${b.Count || 0}×`, body));
     });
 }
@@ -596,11 +597,11 @@ async function loadPlan() {
     if (!shown.connected) { // Asking for the drawing would look for a CAD again
         setText('plan-name', '');
         showPlanTabs([]);
-        message('Abre un archivo DWG o DXF, o elige un dibujo del CAD, en el menú de la izquierda');
+        message(t('Abre un archivo DWG o DXF, o elige un dibujo del CAD, en el menú de la izquierda'));
         return;
     }
-    setText('plan-name', 'Cargando dibujo…');
-    if (!planViewer) message('Cargando dibujo…');
+    setText('plan-name', t('Cargando dibujo…'));
+    if (!planViewer) message(t('Cargando dibujo…'));
     try {
         const res = await fetch(drawingUrl('plan', layout ? { layout } : {}));
         const data = await res.json();
@@ -618,7 +619,7 @@ async function loadPlan() {
     } catch (err) {
         if (request !== planRequest) return;
         if (layout) { // Such as one that was deleted
-            showToast(`No se pudo mostrar ${layout}: ${err.message}`, 'error');
+            showToast(t('No se pudo mostrar {name}: {error}', { name: layout, error: err.message }), 'error');
             planLayout = null;
             await loadPlan();
             return;
@@ -626,7 +627,7 @@ async function loadPlan() {
         planIsOld = true;
         setText('plan-name', '');
         showPlanTabs([]);
-        message(`No se pudo mostrar el dibujo: ${err.message}`);
+        message(t('No se pudo mostrar el dibujo: {error}', { error: err.message }));
     }
 }
 
@@ -641,7 +642,7 @@ function showPlanTabs(layouts) {
         const isSeen = layout === planLayout;
         tab.type = 'button';
         tab.className = 'sheet-tab';
-        tab.textContent = layout ?? 'Modelo';
+        tab.textContent = layout ?? t('Modelo');
         tab.tabIndex = isSeen ? 0 : -1;
         tab.setAttribute('role', 'tab');
         tab.setAttribute('aria-selected', String(isSeen));
@@ -671,19 +672,19 @@ function preparePlan() {
     if (shown.connected && planIsOld) fetch(drawingUrl('plan')).catch(() => {});
 }
 
-/** Save the drawing and its viewer as a page that works without the server. */
+/** Save the drawing, its viewer and its texts as a page that works without the server. */
 async function downloadPlan() {
     if (!plan) return;
     const name = [plan.name.replace(/\.(dwg|dxf)$/i, ''), plan.layout].filter(Boolean).join(' - ');
     const data = JSON.stringify(plan).replace(/</g, '\\u003c');
     try {
-        const [script, style] = await Promise.all(['plan.js', 'plan.css'].map(async file => {
+        const [texts, script, style] = await Promise.all(['i18n.js', 'plan.js', 'plan.css'].map(async file => {
             const res = await fetch(`/static/${file}`);
             if (!res.ok) throw new Error(file);
             return res.text();
         }));
         const page = `<!DOCTYPE html>
-<html lang="es">
+<html lang="${LANGUAGE}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -696,6 +697,7 @@ ${style}
 <body>
 <div id="plan"></div>
 <script>
+${texts}
 ${script}
 createPlan(document.getElementById('plan'), ${data});
 </script>
@@ -707,7 +709,7 @@ createPlan(document.getElementById('plan'), ${data});
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 10000);
     } catch {
-        showToast('No se pudo descargar el plano', 'error');
+        showToast(t('No se pudo descargar el plano'), 'error');
     }
 }
 
@@ -763,7 +765,7 @@ function toggleAllAccordions(id, expand) {
         if (expand) {
             const type = s.getAttribute('data-type');
             if (type && !entitiesByType[type]) {
-                if (body) body.innerHTML = '<div class="empty-state">Cargando datos...</div>';
+                if (body) body.innerHTML = `<div class="empty-state">${t('Cargando datos...')}</div>`;
                 fetchEntitiesPage(type, 1);
             }
         }
@@ -830,13 +832,13 @@ function addLog(msg, type = 'info') {
 let toastTimer = 0;
 
 function showToast(msg, type = 'success') {
-    const t = document.getElementById('message-box');
-    if (!t) return;
-    t.textContent = msg;
-    t.className = 'toast show';
-    t.style.backgroundColor = { success: '#10b981', info: '#2563eb' }[type] || '#ef4444';
+    const box = document.getElementById('message-box');
+    if (!box) return;
+    box.textContent = msg;
+    box.className = 'toast show';
+    box.style.backgroundColor = { success: '#10b981', info: '#2563eb' }[type] || '#ef4444';
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.className = 'toast'; }, type === 'error' ? 8000 : 2500);
+    toastTimer = setTimeout(() => { box.className = 'toast'; }, type === 'error' ? 8000 : 2500);
 }
 
 function esc(text) {
@@ -847,7 +849,7 @@ function esc(text) {
 
 function fmtNum(val) {
     if (val === null || val === undefined || isNaN(val)) return '—';
-    return Number(val).toLocaleString('es-ES', {
+    return Number(val).toLocaleString(LOCALE, {
         minimumFractionDigits: 3,
         maximumFractionDigits: 3
     });
@@ -873,8 +875,8 @@ function getColorHex(color) {
  * @returns {HTMLTableElement} 
  */
 function createTable(headers, rows, tableClass = 'ent-table') {
-    const t = document.createElement('table');
-    t.className = tableClass;
+    const table = document.createElement('table');
+    table.className = tableClass;
 
     const thead = headers.map(h => {
         // Detect if it should be a numeric column based on name or presence of class
@@ -884,11 +886,11 @@ function createTable(headers, rows, tableClass = 'ent-table') {
             h.toLowerCase().includes('perímetro') ||
             h.toLowerCase().includes('entidades') ||
             h.toLowerCase().includes('instancias');
-        return `<th class="${isNum ? 'num' : ''}">${h}</th>`;
+        return `<th class="${isNum ? 'num' : ''}">${t(h)}</th>`;
     }).join('');
 
-    t.innerHTML = `<thead><tr>${thead}</tr></thead><tbody></tbody>`;
-    const tb = t.querySelector('tbody');
+    table.innerHTML = `<thead><tr>${thead}</tr></thead><tbody></tbody>`;
+    const tb = table.querySelector('tbody');
 
     rows.forEach(rowData => {
         const r = document.createElement('tr');
@@ -896,6 +898,6 @@ function createTable(headers, rows, tableClass = 'ent-table') {
         tb.appendChild(r);
     });
 
-    return t;
+    return table;
 }
 
