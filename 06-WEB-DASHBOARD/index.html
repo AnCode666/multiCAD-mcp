@@ -740,10 +740,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#drawing-plano" class="md-nav__link">
+  <a href="#drawing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Drawing ("Plano")
+        Drawing
       
     </span>
   </a>
@@ -1661,6 +1661,7 @@
 <h1 id="web-dashboard">Web Dashboard<a class="headerlink" href="#web-dashboard" title="Permanent link">&para;</a></h1>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
 <p>The server has a web page that shows a drawing and its data: one that is open in a CAD, or any DWG or DXF file of the computer. To learn how to use it, start with the <a href="../07-USER-GUIDE/#the-dashboard">User Guide</a>. This page has the details.</p>
+<p>It is in Spanish if the browser is, and in English if not. The texts are in <code>web/static/i18n.js</code>. The errors of the server are always in English.</p>
 <p><img alt="The dashboard with the plan of a house" src="../images/dashboard.png" /></p>
 <h2 id="access">Access<a class="headerlink" href="#access" title="Permanent link">&para;</a></h2>
 <p>When the server is running, the dashboard is available at (default: 8888):</p>
@@ -1668,22 +1669,22 @@
 </code></pre></div>
 <p>Each server has its own drawings and its own dashboard. If the port is taken, for example because the MCP client starts two servers, the next free one is used. Ask the assistant to open the dashboard (<code>open_dashboard</code>), and it opens the right one.</p>
 <p>It updates itself a few seconds after the MCP tools stop working on the drawing.</p>
-<p>It does not update itself, until you press "Refrescar", if:</p>
+<p>It does not update itself, until you press "Refresh", if:</p>
 <ul>
 <li>You change the drawing by hand in the CAD.</li>
 <li>The last update took more than 8 seconds, because the CAD cannot do anything else meanwhile. A message says that the drawing may have changed.</li>
 </ul>
 <p>It waits while its browser tab is hidden, or while a list of entities or a block is open, so as not to close it.</p>
 <h2 id="features">Features<a class="headerlink" href="#features" title="Permanent link">&para;</a></h2>
-<h3 id="drawing-plano">Drawing ("Plano")<a class="headerlink" href="#drawing-plano" title="Permanent link">&para;</a></h3>
+<h3 id="drawing">Drawing<a class="headerlink" href="#drawing" title="Permanent link">&para;</a></h3>
 <p><strong>Choosing what to see</strong>, in the menu on the left</p>
 <ul>
-<li>"Abrir archivo…" opens any DWG or DXF file of the computer, up to 512 MB. It needs no CAD, and it does not change the drawing of the CAD or of the assistant. DWG files need CADCraft: the page asks before downloading it</li>
+<li>"Open file…" opens any DWG or DXF file of the computer, up to 512 MB. It needs no CAD, and it does not change the drawing of the CAD or of the assistant. DWG files need CADCraft: the page asks before downloading it</li>
 <li>The file is read once, and never written. To see later changes, open it again. Opening another one replaces it</li>
-<li>"Abiertos en el CAD" has the drawings that are open in the chosen CAD. Choosing one makes it the active one</li>
+<li>"Open in the CAD" has the drawings that are open in the chosen CAD. Choosing one makes it the active one</li>
 <li>The list of CADs says which ones are open, closed or not installed, and has the mode without a CAD. Choosing one changes it also for the assistant. It asks before opening one that is closed</li>
-<li>"Refrescar" looks again for what is open</li>
-<li>The other sections and "Exportar" are also of what you choose</li>
+<li>"Refresh" looks again for what is open</li>
+<li>The other sections and "Export" are also of what you choose</li>
 <li>If part of a file cannot be read, because it is damaged, a message says so</li>
 </ul>
 <p><strong>Drawing Viewer</strong></p>
@@ -1691,25 +1692,25 @@
 <li>It is the first thing that the page shows</li>
 <li>Shows model space with its colors, texts, blocks and hatches</li>
 <li>The tabs under the drawing are the model and the layouts, as in the CAD. A layout is its sheet of paper with the model in its viewports. The ones that do not look from above are empty</li>
-<li>Zoom with the wheel, move by dragging, and "Encuadrar" to see everything</li>
+<li>Zoom with the wheel, move by dragging, and "Fit" to see everything</li>
 <li>Turn layers on and off, only in the viewer</li>
 <li>Click inside a closed polyline or circle to see its area, perimeter, layer, handle and name (the metadata <code>name</code>)</li>
 </ul>
-<p>The drawing is prepared after opening the page, pressing "Refrescar" or changing the drawing or the CAD, and updated as the rest of the page. Layers that are off or frozen, images and the content of external references are not shown.</p>
+<p>The drawing is prepared after opening the page, pressing "Refresh" or changing the drawing or the CAD, and updated as the rest of the page. Layers that are off or frozen, images and the content of external references are not shown.</p>
 <p><strong>Download</strong></p>
 <ul>
-<li>"Descargar HTML" saves the drawing and its viewer in a single file, which works without the server or a CAD. It is a copy: it does not change with the drawing.</li>
+<li>"Download HTML" saves the drawing and its viewer in a single file, which works without the server or a CAD. It is a copy: it does not change with the drawing.</li>
 </ul>
 <p>With a CAD, all the page reads a temporary DXF copy that the CAD writes, which is much faster than asking for each object. A drawing with 10,000 entities and 450 blocks takes 5 to 10 seconds.</p>
 <h3 id="the-other-sections">The other sections<a class="headerlink" href="#the-other-sections" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>"Resumen"</strong>: the program, the drawing, and how many entities, layers and blocks there are</li>
-<li><strong>"Entidades"</strong>: the entities by type, in pages of 500, with handle, layer, color, length or radius, area and perimeter</li>
-<li><strong>"Capas"</strong>: color, whether they are visible, and number of entities. They cannot be changed here</li>
-<li><strong>"Bloques"</strong>: how many times each one is inserted, and how many entities it has</li>
-<li><strong>"Consola"</strong>: the last messages of the server</li>
+<li><strong>"Summary"</strong>: the program, the drawing, and how many entities, layers and blocks there are</li>
+<li><strong>"Entities"</strong>: the entities by type, in pages of 500, with handle, layer, color, length or radius, area and perimeter</li>
+<li><strong>"Layers"</strong>: color, whether they are visible, and number of entities. They cannot be changed here</li>
+<li><strong>"Blocks"</strong>: how many times each one is inserted, and how many entities it has</li>
+<li><strong>"Console"</strong>: the last messages of the server</li>
 </ul>
-<p>"Exportar" writes an Excel file of the drawing that is shown, in the <code>sheets</code> folder of the output directory.</p>
+<p>"Export" writes an Excel file of the drawing that is shown, in the <code>sheets</code> folder of the output directory.</p>
 <h2 id="api-endpoints">API Endpoints<a class="headerlink" href="#api-endpoints" title="Permanent link">&para;</a></h2>
 <p>The dashboard uses these backend API endpoints:</p>
 <h3 id="get-apicadoptions">GET <code>/api/cad/options</code><a class="headerlink" href="#get-apicadoptions" title="Permanent link">&para;</a></h3>
@@ -1829,7 +1830,7 @@
 <p>The dashboard runs in a separate thread from the MCP server to avoid blocking CAD operations. Communication between threads is handled through a thread-safe cache:</p>
 <ul>
 <li>The CAD does one thing at a time, so the page waits for the tools to use it, and the tools for the page.</li>
-<li>The file opened with "Abrir archivo…" has its own copy in memory (<code>web/page_file.py</code>). It does not wait for the CAD.</li>
+<li>The file opened with "Open file…" has its own copy in memory (<code>web/page_file.py</code>). It does not wait for the CAD.</li>
 </ul>
 <h3 id="cache-system">Cache System<a class="headerlink" href="#cache-system" title="Permanent link">&para;</a></h3>
 <p>The <code>DashboardCache</code> class provides thread-safe read/write operations:</p>
@@ -1849,10 +1850,10 @@
 <p>Dashboard static files are located in <code>src/multicad_mcp/web/static/</code>. The server automatically mounts these at <code>/static/</code>.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>The list of the CAD is empty</strong>: choose the program in "Abiertos en el CAD". If it does not connect, close its open windows, such as a trial notice, and press Esc in it.</li>
-<li><strong>The page shows old data</strong>: press "Refrescar". For a file, open it again.</li>
+<li><strong>The list of the CAD is empty</strong>: choose the program in "Open in the CAD". If it does not connect, close its open windows, such as a trial notice, and press Esc in it.</li>
+<li><strong>The page shows old data</strong>: press "Refresh". For a file, open it again.</li>
 <li><strong>It is slow</strong>: most of the time is the CAD writing the copy. Hide the tab of the browser if you are not using it.</li>
-<li><strong>Anything else</strong>: the reason of an error is in "Consola".</li>
+<li><strong>Anything else</strong>: the reason of an error is in "Console".</li>
 </ul>
 
 

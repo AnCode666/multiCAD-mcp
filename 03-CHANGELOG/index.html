@@ -1728,8 +1728,9 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 </ul>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
+<li><strong>Dashboard in English</strong> or Spanish, as the browser. Before, it was only in Spanish.</li>
 <li><strong>User guide</strong>, in English and Spanish, and a corrected page of the dashboard.</li>
-<li><strong>Any file in the dashboard</strong>: "Abrir archivo…" shows a DWG or DXF file of the computer, without a CAD and without changing the drawing of the assistant. The list of the CADs and their open drawings are now in the menu on the left.</li>
+<li><strong>Any file in the dashboard</strong>: "Open file…" shows a DWG or DXF file of the computer, without a CAD and without changing the drawing of the assistant. The list of the CADs and their open drawings are now in the menu on the left.</li>
 <li><strong>AutoLISP</strong>: new <code>run_lisp</code> tool. The assistant writes code, runs it in the CAD and gets its value or its error. The user sees the code, with the parts that can touch files or programs named, and has to accept it each time. If it fails or takes too long, the drawing goes back to how it was. Useful routines can be saved with a name. Calling an AutoLISP routine with <code>command</code>, which hangs AutoCAD, is an error at once.</li>
 <li><strong>DWG files without a CAD</strong>: with <code>connect|dxf</code> and the program of <a href="https://github.com/storytold/cadcraft">CADCraft</a>, <code>open</code> reads DWG files and <code>save</code> writes them as a copy. The original is never replaced. <code>install_cadcraft</code> downloads or updates the program, when the assistant proposes it.</li>
 <li><strong>Confirmation</strong>: the user has to accept what has no undo (<code>save</code> with <code>overwrite</code>, <code>close|false</code>), if the MCP client can ask. Every tool also says if it only reads or if it can delete.</li>
@@ -1762,7 +1763,7 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 <li><strong>PDF at its real scale</strong>: <code>save|plan.pdf</code> plots the active layout on its own sheet. With a paper, such as <code>save|plan.pdf|pdf|A3</code>, it is fitted to it as before.</li>
 <li><strong>Faster dashboard</strong>: it reads the drawing from one copy, instead of asking the CAD for each object. A drawing with 10,000 entities and 450 blocks took more than a minute, and now some seconds.</li>
 <li><strong>Choose the CAD in the dashboard</strong>: a list with the ones of the computer, and the mode without a CAD. It changes also for the assistant.</li>
-<li><strong>Layouts in the dashboard</strong>: "Plano" is now the first thing that the page shows, with the tabs of the model and the layouts under the drawing, as in the CAD.</li>
+<li><strong>Layouts in the dashboard</strong>: "Drawing" is now the first thing that the page shows, with the tabs of the model and the layouts under the drawing, as in the CAD.</li>
 <li><strong>Dashboard that updates itself</strong> a few seconds after the tools stop working on the drawing.</li>
 <li><strong>Open files</strong> in <code>manage_files</code>: <code>open|C:/drawings/plan.dwg</code>.</li>
 <li><strong>Continuous integration</strong>: Unit tests and type checking on Windows for every pull request.</li>
