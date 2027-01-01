@@ -2,7 +2,7 @@
 // multiCAD-MCP Dashboard
 // ========================
 
-let cadStatus = { connected: false, cad_type: 'None', drawings: [], current_drawing: 'None' };
+let shown = NO_DRAWING; // The drawing of the page: see drawings.js
 let layers = [];
 let blocks = [];
 let entitiesByType = {}; // Stores entities per type
@@ -11,8 +11,8 @@ let entityPagination = {}; // Stores pagination state per type
 const entitiesPerPage = 500;
 
 const PANEL_TITLES = {
-    overview: 'Resumen',
     plan: 'Plano',
+    overview: 'Resumen',
     entities: 'Entidades',
     layers: 'Capas',
     blocks: 'Bloques',
@@ -22,8 +22,10 @@ const PANEL_TITLES = {
 let plan = null; // Data of the drawing in the viewer
 let planViewer = null;
 let planIsOld = true;
-let cadOptions = [];
 let planRequest = 0;
+let planLayout = null; // Name of the layout that is seen, or the model
+let planDrawing = ''; // The drawing of planLayout
+const planStates = new Map(); // Layout -> where the user left it
 
 const POLL_MS = 2000;
 const SLOW_MS = 8000; // The CAD cannot do anything else meanwhile
@@ -83,9 +85,9 @@ function switchPanel(panelId) {
 function setupEventListeners() {
     document.getElementById('refresh-all')?.addEventListener('click', handleManualRefresh);
     document.getElementById('download-plan')?.addEventListener('click', downloadPlan);
+    document.getElementById('plan-tabs')?.addEventListener('keydown', movePlanTab);
     document.getElementById('export-all')?.addEventListener('click', handleExport);
-    document.getElementById('drawing-selector')?.addEventListener('change', handleDrawingSwitch);
-    document.getElementById('cad-selector')?.addEventListener('change', handleCadSwitch);
+    setupDrawings();
 
     document.getElementById('filter-entities')?.addEventListener('input', renderEntities);
     document.getElementById('filter-entities-layer')?.addEventListener('change', renderEntities);
@@ -107,14 +109,11 @@ async function handleManualRefresh() {
     if (!btn || btn.classList.contains('loading')) return;
     btn.classList.add('loading');
 
-    // Deshabilitar selector de dibujos mientras carga
-    const selDropdown = document.getElementById('drawing-selector');
-    if (selDropdown) selDropdown.disabled = true;
-
     try {
         if (await refreshNow()) {
             preparePlan();
-            showToast('Datos actualizados', 'success');
+            const isFile = source === 'file';
+            showToast(isFile ? 'Para ver los cambios del archivo, ábrelo otra vez' : 'Datos actualizados', isFile ? 'info' : 'success');
             loadCadOptions();
         } else {
             showToast('Error de refresco', 'error');
@@ -144,7 +143,7 @@ async function autoRefresh() {
         const { status } = await (await fetch('/api/cad/status')).json();
         const isIdle = status.calls === lastCalls;
         lastCalls = status.calls;
-        if (!isIdle || lastCalls === shownCalls || isUserReading()) return;
+        if (source === 'file' || !isIdle || lastCalls === shownCalls || isUserReading()) return;
 
         const showsPlan = document.getElementById('panel-plan')?.classList.contains('active');
         if (refreshMs + (showsPlan ? planMs : 0) > SLOW_MS) {
@@ -162,7 +161,7 @@ async function autoRefresh() {
 
 /** Whether a refresh would close or move what the user is using. */
 function isUserReading() {
-    return ['drawing-selector', 'cad-selector'].includes(document.activeElement?.id)
+    return document.activeElement?.id === 'cad-selector'
         || document.getElementById('cad-selector')?.disabled
         || document.getElementById('refresh-all')?.classList.contains('loading')
         || document.querySelector('.panel.active .accordion-section.open') !== null;
@@ -174,7 +173,7 @@ async function handleExport() {
     btn.classList.add('loading');
 
     try {
-        const res = await fetch('/api/cad/export', { method: 'POST' });
+        const res = await fetch(drawingUrl('export'), { method: 'POST' });
         const result = await res.json();
         if (result.success) {
             showToast('Exportación completada con éxito', 'success');
@@ -188,111 +187,16 @@ async function handleExport() {
     }
 }
 
-const CAD_NAMES = { autocad: 'AutoCAD', zwcad: 'ZWCAD', gcad: 'GstarCAD', bricscad: 'BricsCAD', dxf: 'Sin CAD (archivos)' };
-const CAD_STATES = {
-    'open': 'abierto', 'open, but busy': 'abierto, ocupado', 'installed': 'cerrado', 'not installed': 'no instalado'
-};
-const cadName = cad => CAD_NAMES[cad] || cad;
-
-async function loadCadOptions() {
-    try {
-        cadOptions = (await (await fetch('/api/cad/options')).json()).options;
-    } catch (err) {
-        console.error('CAD options error:', err);
-    }
-    populateCadSelector();
-}
-
-function populateCadSelector() {
-    const selector = document.getElementById('cad-selector');
-    if (!selector || !cadOptions.length) return;
-    const current = cadStatus.connected ? cadStatus.cad_type : '';
-    const none = new Option('Elige un CAD', '');
-    none.disabled = true;
-    selector.replaceChildren(...(current ? [] : [none]), ...cadOptions.map(({ cad, state }) => {
-        const label = cad === current ? 'conectado' : CAD_STATES[state];
-        const option = new Option(cadName(cad) + (label ? ` · ${label}` : ''), cad);
-        option.disabled = state === 'not installed';
-        return option;
-    }));
-    selector.value = current;
-    selector.disabled = false;
-}
-
-/** Change the CAD of the page and of the assistant. */
-async function handleCadSwitch(e) {
-    const selector = e.target;
-    const cad = selector.value;
-    selector.blur(); // Or autoRefresh would wait for it
-    const isClosed = cadOptions.find(option => option.cad === cad)?.state === 'installed';
-    if (isClosed && !confirm(`${cadName(cad)} está cerrado. ¿Quieres abrirlo? Puede tardar un minuto.`)) {
-        populateCadSelector();
-        return;
-    }
-    selector.disabled = true;
-    showToast(isClosed ? `Abriendo ${cadName(cad)}…` : `Cambiando a ${cadName(cad)}…`, 'info');
-    try {
-        const res = await fetch('/api/cad/choose', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ cad })
-        });
-        const result = await res.json();
-        if (result.success) {
-            await refreshData();
-            preparePlan();
-            showToast(`Conectado a ${cadName(cad)}`, 'success');
-        } else {
-            showToast(`No se pudo usar ${cadName(cad)}: ${result.error}`, 'error');
-        }
-    } catch {
-        showToast('Error de red al cambiar de CAD', 'error');
-    } finally {
-        await loadCadOptions();
-    }
-}
-
-async function handleDrawingSwitch(e) {
-    const drawingName = e.target.value;
-    if (!drawingName) return;
-    e.target.blur(); // Or autoRefresh would wait for it
-
-    const selDropdown = document.getElementById('drawing-selector');
-    if (selDropdown) selDropdown.disabled = true;
-
-    try {
-        const res = await fetch('/api/cad/switch_drawing', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ drawing_name: drawingName })
-        });
-        const result = await res.json();
-
-        if (result.success) {
-            showToast(`Cambio a ${getFilename(drawingName)}`, 'success');
-            await refreshData(); // The server has already read it
-            preparePlan();
-        } else {
-            showToast('Error: No se pudo cambiar el dibujo', 'error');
-            // Revertir a current_drawing anterior
-            populateDrawingSelector(cadStatus.connected);
-        }
-    } catch {
-        showToast('Error de red al cambiar dibujo', 'error');
-        populateDrawingSelector(cadStatus.connected);
-    }
-}
-
 async function refreshData() {
     try {
         const res = await fetch('/api/cad/status');
         const data = await res.json();
         if (data.success) {
-            cadStatus = data.status;
-            if (cadStatus.connected) {
+            showStatus(data.status);
+            if (shown.connected) {
                 await fetchDetails();
             } else {
-                layers = []; blocks = []; entities = [];
+                layers = []; blocks = []; entitiesByType = {}; entityPagination = {};
             }
             updateUI();
             planIsOld = true;
@@ -306,8 +210,8 @@ async function refreshData() {
 async function fetchDetails() {
     try {
         const [lR, bR] = await Promise.all([
-            fetch('/api/cad/layers'),
-            fetch('/api/cad/blocks')
+            fetch(drawingUrl('layers')),
+            fetch(drawingUrl('blocks'))
         ]);
         const [lD, bD] = await Promise.all([lR.json(), bR.json()]);
         layers = lD.success ? lD.layers : [];
@@ -323,7 +227,7 @@ async function fetchDetails() {
 
 async function fetchEntitiesPage(type, page) {
     try {
-        const res = await fetch(`/api/cad/entities?type=${encodeURIComponent(type)}&page=${page}&limit=${entitiesPerPage}`);
+        const res = await fetch(drawingUrl('entities', { type, page, limit: entitiesPerPage }));
         const data = await res.json();
 
         if (data.success) {
@@ -364,35 +268,28 @@ function makeTypePaginationHeader(type) {
 // ========================
 
 function updateUI() {
-    const c = cadStatus.connected;
-
-    // Sidebar status
-    const dot = document.getElementById('status-dot');
-    const statusText = document.getElementById('status-text');
-    if (dot) dot.className = `status-dot${c ? ' online' : ''}`;
-    if (statusText) statusText.textContent = c ? 'Conectado' : 'Desconectado';
+    const c = shown.connected;
 
     // Overview drawing label (formerly in header)
     const headerDrawing = document.getElementById('header-drawing');
     if (headerDrawing) {
         headerDrawing.textContent = c
-            ? (cadStatus.current_drawing || 'Sin dibujo')
+            ? (shown.current_drawing || 'Sin dibujo')
             : 'Sin conexión';
-        headerDrawing.title = cadStatus.current_drawing || '';
+        headerDrawing.title = shown.current_drawing || '';
     }
 
-    // Topbar selectors
-    if (!document.getElementById('cad-selector')?.disabled) populateCadSelector();
-    populateDrawingSelector(c);
+    setText('drawing-name', c ? shown.current_drawing : 'Sin dibujo');
+    renderDrawings();
 
     // Stats bar
-    setText('cad-type-display', cadStatus.cad_type || '—');
-    setText('entities-count', cadStatus.total_entities || 0); // Always use total_entities for overview
+    setText('cad-type-display', shown.cad_type || '—');
+    setText('entities-count', shown.total_entities || 0); // Always use total_entities for overview
     setText('layers-count', layers.length);
     setText('blocks-count', blocks.length);
 
     // Panel count pills
-    setText('entities-panel-count', `${cadStatus.total_entities || 0} entidades totales`);
+    setText('entities-panel-count', `${shown.total_entities || 0} entidades totales`);
     setText('layers-panel-count', `${layers.length} capas`);
     setText('blocks-panel-count', `${blocks.length} bloques`);
 
@@ -406,38 +303,6 @@ function updateUI() {
 function setText(id, value) {
     const el = document.getElementById(id);
     if (el) el.textContent = value;
-}
-
-function getFilename(path) {
-    if (!path) return null;
-    return path.split(/[/\\]/).pop() || path;
-}
-
-function populateDrawingSelector(isConnected) {
-    const sel = document.getElementById('drawing-selector');
-    if (!sel) return;
-
-    sel.innerHTML = '';
-    sel.disabled = !isConnected;
-
-    if (!isConnected) {
-        sel.innerHTML = '<option value="">Sin conexión</option>';
-        return;
-    }
-
-    if (!cadStatus.drawings || cadStatus.drawings.length === 0) {
-        sel.innerHTML = '<option value="">Sin dibujos</option>';
-        sel.disabled = true;
-        return;
-    }
-
-    cadStatus.drawings.forEach(d => {
-        const opt = document.createElement('option');
-        opt.value = d;
-        opt.textContent = getFilename(d);
-        if (d === cadStatus.current_drawing) opt.selected = true;
-        sel.appendChild(opt);
-    });
 }
 
 function populateLayerFilter() {
@@ -494,7 +359,7 @@ function renderOverviewEntities() {
     if (!container) return;
 
     // Use actual counts from backend
-    const counts = cadStatus.entity_counts || {};
+    const counts = shown.entity_counts || {};
     const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
 
     if (sorted.length === 0) {
@@ -559,7 +424,7 @@ function renderEntities() {
     const filterLayer = (document.getElementById('filter-entities-layer')?.value || '');
 
     // We use actual counts from backend as the categories
-    const counts = cadStatus.entity_counts || {};
+    const counts = shown.entity_counts || {};
 
     // Filter the categories themselves? Or the entities inside?
     // Since we lazy load, we can only filter the visible categories/accordions here.
@@ -707,7 +572,16 @@ async function loadPlan() {
     planIsOld = false;
     const request = ++planRequest;
     const start = performance.now();
-    const previous = planViewer?.state();
+    const drawing = `${source}:${shown.current_drawing}`;
+    const isOther = planDrawing !== drawing;
+    if (isOther) { // Its layouts and layers are others
+        planDrawing = drawing;
+        planLayout = null;
+        planStates.clear();
+    }
+    const layout = planLayout;
+    const current = isOther ? null : planViewer?.state();
+    if (current) planStates.set(current.layout, current);
     const message = text => {
         planViewer?.close();
         planViewer = plan = null;
@@ -719,36 +593,88 @@ async function loadPlan() {
     };
 
     download.disabled = true;
+    if (!shown.connected) { // Asking for the drawing would look for a CAD again
+        setText('plan-name', '');
+        showPlanTabs([]);
+        message('Abre un archivo DWG o DXF, o elige un dibujo del CAD, en el menú de la izquierda');
+        return;
+    }
     setText('plan-name', 'Cargando dibujo…');
     if (!planViewer) message('Cargando dibujo…');
     try {
-        const res = await fetch('/api/cad/plan');
+        const res = await fetch(drawingUrl('plan', layout ? { layout } : {}));
         const data = await res.json();
         if (request !== planRequest) return; // There is a newer one
         if (!data.success) throw new Error(data.error);
         planViewer?.close();
         plan = data.plan;
         planMs = performance.now() - start;
+        // The layers that are off are the same in all the tabs
+        const previous = { ...planStates.get(plan.layout), hidden: current?.hidden || [] };
         planViewer = createPlan(container, plan, previous);
-        setText('plan-name', plan.name);
+        setText('plan-name', '');
+        showPlanTabs(plan.layouts);
         download.disabled = false;
     } catch (err) {
         if (request !== planRequest) return;
+        if (layout) { // Such as one that was deleted
+            showToast(`No se pudo mostrar ${layout}: ${err.message}`, 'error');
+            planLayout = null;
+            await loadPlan();
+            return;
+        }
         planIsOld = true;
         setText('plan-name', '');
+        showPlanTabs([]);
         message(`No se pudo mostrar el dibujo: ${err.message}`);
     }
 }
 
+/** Show the tabs of the model and the layouts, as a CAD does. */
+function showPlanTabs(layouts) {
+    const bar = document.getElementById('plan-tabs');
+    if (!bar) return;
+    const hasFocus = bar.contains(document.activeElement);
+    bar.hidden = !layouts.length;
+    bar.replaceChildren(...[null, ...layouts].map(layout => {
+        const tab = document.createElement('button');
+        const isSeen = layout === planLayout;
+        tab.type = 'button';
+        tab.className = 'sheet-tab';
+        tab.textContent = layout ?? 'Modelo';
+        tab.tabIndex = isSeen ? 0 : -1;
+        tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-selected', String(isSeen));
+        tab.addEventListener('click', () => {
+            planLayout = layout;
+            showPlanTabs(layouts);
+            loadPlan();
+        });
+        return tab;
+    }));
+    const seen = bar.querySelector('[aria-selected="true"]');
+    seen?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (hasFocus) seen?.focus();
+}
+
+function movePlanTab(event) {
+    const next = { ArrowLeft: 'previousElementSibling', ArrowRight: 'nextElementSibling' }[event.key];
+    const tab = next && event.target[next];
+    if (!tab) return;
+    event.preventDefault();
+    tab.focus();
+    tab.click();
+}
+
 /** Let the server prepare the drawing, so that it is ready when the user opens it. */
 function preparePlan() {
-    if (cadStatus.connected && planIsOld) fetch('/api/cad/plan').catch(() => {});
+    if (shown.connected && planIsOld) fetch(drawingUrl('plan')).catch(() => {});
 }
 
 /** Save the drawing and its viewer as a page that works without the server. */
 async function downloadPlan() {
     if (!plan) return;
-    const { name } = plan;
+    const name = [plan.name.replace(/\.(dwg|dxf)$/i, ''), plan.layout].filter(Boolean).join(' - ');
     const data = JSON.stringify(plan).replace(/</g, '\\u003c');
     try {
         const [script, style] = await Promise.all(['plan.js', 'plan.css'].map(async file => {
@@ -777,7 +703,7 @@ createPlan(document.getElementById('plan'), ${data});
 </html>`;
         const link = document.createElement('a');
         link.href = URL.createObjectURL(new Blob([page], { type: 'text/html' }));
-        link.download = `${name.replace(/\.(dwg|dxf)$/i, '')}.html`;
+        link.download = `${name}.html`;
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 10000);
     } catch {
@@ -901,13 +827,16 @@ function addLog(msg, type = 'info') {
     c.scrollTop = c.scrollHeight;
 }
 
+let toastTimer = 0;
+
 function showToast(msg, type = 'success') {
     const t = document.getElementById('message-box');
     if (!t) return;
     t.textContent = msg;
     t.className = 'toast show';
     t.style.backgroundColor = { success: '#10b981', info: '#2563eb' }[type] || '#ef4444';
-    setTimeout(() => { t.className = 'toast'; }, 2500);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.className = 'toast'; }, type === 'error' ? 8000 : 2500);
 }
 
 function esc(text) {

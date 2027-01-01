@@ -37,14 +37,23 @@ It waits while its browser tab is hidden, or while a list of entities or a block
 - Block library size
 
 **Choosing the CAD**
-- The first list of the top bar has the CADs of this computer, open, closed or not installed, and the mode without a CAD
+- The list under "Plano", in the menu on the left, has the CADs of this computer, open, closed or not installed, and the mode without a CAD
 - Choosing one changes it for the page and also for the assistant. It asks before opening one that is closed
 - "Refrescar" looks again for what is open
 
 ### 2. Drawing Section ("Plano")
 
+**Choosing what to see**, in the menu on the left
+- "Abrir archivo…" opens any DWG or DXF file of the computer, up to 512 MB. It needs no CAD, and it does not change the drawing of the CAD or of the assistant. DWG files need CADCraft: the page asks before downloading it
+- The file is read once, and never written. To see later changes, open it again. Opening another one replaces it
+- "Abiertos en el CAD" has the drawings that are open in the chosen CAD. Choosing one makes it the active one
+- The other sections and "Exportar" are also of what you choose
+- If part of a file cannot be read, because it is damaged, a message says so
+
 **Drawing Viewer**
+- It is the first thing that the page shows
 - Shows model space with its colors, texts, blocks and hatches
+- The tabs under the drawing are the model and the layouts, as in the CAD. A layout is its sheet of paper with the model in its viewports. The ones that do not look from above are empty
 - Zoom with the wheel, move by dragging, and "Encuadrar" to see everything
 - Turn layers on and off, only in the viewer
 - Click inside a closed polyline or circle to see its area, perimeter, layer, handle and name (the metadata `name`)
@@ -93,6 +102,14 @@ List the CADs of this computer and their state (`open`, `open, but busy`, `insta
 ### POST `/api/cad/choose`
 Use a CAD from now on, also for the assistant: `{"cad": "bricscad"}`. If it is closed, it is opened. After an error the previous one stays.
 
+### POST `/api/file?name=plan.dwg`
+Show a DWG or DXF file, which is the body of the request. After an error the previous one stays. `needs_converter` says that CADCraft is missing or old.
+
+### POST `/api/file/converter`
+Download CADCraft, which reads the DWG files.
+
+The `GET` endpoints for layers, blocks, entities and the plan, and the export, read the drawing of the CAD, or that file with `?source=file`.
+
 ### GET `/api/cad/status`
 
 Get current CAD connection status.
@@ -105,7 +122,8 @@ Get current CAD connection status.
     "cad_type": "autocad",
     "drawings": ["Drawing1.dwg"],
     "current_drawing": "Drawing1.dwg",
-    "supported": ["autocad", "zwcad", "gcad", "bricscad"]
+    "supported": ["autocad", "zwcad", "gcad", "bricscad"],
+    "file": null
   }
 }
 ```
@@ -164,13 +182,15 @@ Get entities from active drawing.
 
 ### GET `/api/cad/plan`
 
-Get the visible part of model space. The paths are SVG, in whole numbers, and the longest side of the drawing is 1,000,000. A `weight` of 0 means that the shape is filled.
+Get the visible part of model space, or of a layout with `?layout=Layout1`. The paths are SVG, in whole numbers, and the longest side of the drawing is 1,000,000. A `weight` of 0 means that the shape is filled.
 
 ```json
 {
   "success": true,
   "plan": {
     "name": "plan.dxf",
+    "layout": null,
+    "layouts": ["Layout1", "Layout2"],
     "units": "m",
     "metres": 1.0,
     "size": [1000000, 500000],

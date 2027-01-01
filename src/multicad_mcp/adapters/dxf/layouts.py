@@ -24,7 +24,7 @@ from multicad_mcp.adapters.sheets import (
 )
 from multicad_mcp.core import CADOperationError
 
-_MILLIMETRES = 1
+_INCHES, _MILLIMETRES = 0, 1
 _TOP_VIEW_LOCKED = 0x4000 | 0x8000 | 0x20  # Locked scale, on, and with an UCS icon
 
 
@@ -34,9 +34,28 @@ def read_sheet(layout: Paperspace) -> Sheet:
     Raises:
         ValueError: If it is not in millimetres.
     """
-    page = layout.dxf
-    if page.plot_paper_units != _MILLIMETRES:
+    if layout.dxf.plot_paper_units != _MILLIMETRES:
         raise ValueError(f"the page setup of '{layout.name}' is not in millimetres")
+    return _sheet(layout)
+
+
+def read_paper(layout: Paperspace) -> Optional[Box]:
+    """Return the paper of a layout in its own units, or None without a page setup."""
+    page = layout.dxf
+    if page.paper_width <= 0 or page.paper_height <= 0:
+        return None
+    sheet = _sheet(layout)
+    # The page setup is always in millimetres
+    unit = 1 / 25.4 if page.plot_paper_units == _INCHES else 1.0
+    if page.scale_numerator > 0 and page.scale_denominator > 0:
+        unit *= page.scale_denominator / page.scale_numerator
+    left, bottom = sheet.place(0, 0)
+    right, top = sheet.place(sheet.width, sheet.height)
+    return (left * unit, bottom * unit, right * unit, top * unit)
+
+
+def _sheet(layout: Paperspace) -> Sheet:
+    page = layout.dxf
     return placed_sheet(
         (page.paper_width, page.paper_height),
         (page.left_margin, page.bottom_margin, page.right_margin, page.top_margin),

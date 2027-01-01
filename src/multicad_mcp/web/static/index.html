@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>multiCAD-MCP</title>
-    <link rel="stylesheet" href="/static/style.css?v=2">
+    <link rel="stylesheet" href="/static/style.css?v=4">
     <link rel="stylesheet" href="/static/plan.css?v=2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,13 +22,23 @@
                 <span class="brand-name">multiCAD-mcp</span>
             </div>
             <ul class="nav-list">
-                <li class="nav-item active" data-panel="overview">
-                    <span class="nav-icon">◎</span>
-                    <span class="nav-label">Resumen</span>
-                </li>
-                <li class="nav-item" data-panel="plan">
+                <li class="nav-item active" data-panel="plan">
                     <span class="nav-icon">▱</span>
                     <span class="nav-label">Plano</span>
+                </li>
+                <li class="plan-menu">
+                    <button type="button" class="btn-sm" id="open-file">Abrir archivo…</button>
+                    <input type="file" id="file-input" accept=".dwg,.dxf" hidden>
+                    <div id="file-entry"></div>
+                    <label class="plan-menu-title" for="cad-selector">Abiertos en el CAD</label>
+                    <select class="drawing-selector" id="cad-selector" disabled>
+                        <option value="">Buscando CAD…</option>
+                    </select>
+                    <div id="drawing-list"></div>
+                </li>
+                <li class="nav-item" data-panel="overview">
+                    <span class="nav-icon">◎</span>
+                    <span class="nav-label">Resumen</span>
                 </li>
                 <li class="nav-item" data-panel="entities">
                     <span class="nav-icon">◇</span>
@@ -49,7 +59,7 @@
             </ul>
             <div class="sidebar-status">
                 <div class="status-dot" id="status-dot"></div>
-                <span id="status-text">Desconectado</span>
+                <span id="status-text">Sin CAD</span>
             </div>
         </nav>
 
@@ -59,14 +69,9 @@
             <!-- Topbar -->
             <header class="topbar">
                 <div class="topbar-left">
-                    <span class="panel-title" id="panel-title">Resumen</span>
+                    <span class="panel-title" id="panel-title">Plano</span>
                     <span class="topbar-sep">·</span>
-                    <select class="drawing-selector" id="cad-selector" aria-label="Programa CAD" disabled>
-                        <option value="">Buscando CAD…</option>
-                    </select>
-                    <select class="drawing-selector" id="drawing-selector" aria-label="Dibujo" disabled>
-                        <option value="">Sin conexión</option>
-                    </select>
+                    <span class="drawing-label" id="drawing-name"></span>
                 </div>
                 <div class="topbar-right">
                     <button class="btn-refresh" id="export-all">
@@ -83,8 +88,24 @@
             <!-- Panels -->
             <div class="panels">
 
+                <!-- Plan -->
+                <div class="panel active" id="panel-plan">
+                    <div class="panel-toolbar">
+                        <span class="count-pill" id="plan-name"></span>
+                        <div class="toolbar-gap"></div>
+                        <button class="btn-sm" id="download-plan" disabled>⤓ Descargar HTML</button>
+                    </div>
+                    <div class="plan-warning" id="plan-warning" role="status" hidden>
+                        Falta parte del dibujo: no se ha podido leer todo el archivo, que puede estar dañado.
+                    </div>
+                    <div class="panel-body" id="plan-container">
+                        <div class="empty-state">Sin dibujo</div>
+                    </div>
+                    <div class="sheet-tabs" id="plan-tabs" role="tablist" aria-label="Modelo y presentaciones" hidden></div>
+                </div>
+
                 <!-- Overview -->
-                <div class="panel active" id="panel-overview">
+                <div class="panel" id="panel-overview">
                     <div class="stats-bar">
                         <div class="stat">
                             <div class="stat-label">Aplicación CAD</div>
@@ -120,18 +141,6 @@
                             <div class="col-header">Bloques</div>
                             <div class="col-body" id="overview-blocks"></div>
                         </div>
-                    </div>
-                </div>
-
-                <!-- Plan -->
-                <div class="panel" id="panel-plan">
-                    <div class="panel-toolbar">
-                        <span class="count-pill" id="plan-name"></span>
-                        <div class="toolbar-gap"></div>
-                        <button class="btn-sm" id="download-plan" disabled>⤓ Descargar HTML</button>
-                    </div>
-                    <div class="panel-body" id="plan-container">
-                        <div class="empty-state">Sin dibujo</div>
                     </div>
                 </div>
 
@@ -199,8 +208,9 @@
 
     <div id="message-box" class="toast"></div>
     <script src="/static/aci_colors.js?v=2"></script>
-    <script src="/static/plan.js?v=2"></script>
-    <script src="/static/script.js?v=4"></script>
+    <script src="/static/plan.js?v=3"></script>
+    <script src="/static/drawings.js?v=1"></script>
+    <script src="/static/script.js?v=6"></script>
 </body>
 
 </html>

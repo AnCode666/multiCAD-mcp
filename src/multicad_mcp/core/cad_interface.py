@@ -1080,9 +1080,12 @@ class CADInterface(ABC):
         pass
 
     @abstractmethod
-    def get_plan(self) -> Dict[str, Any]:
+    def get_plan(self, layout: Optional[str] = None) -> Dict[str, Any]:
         """
         Return model space as shapes that a web page can draw.
+
+        Args:
+            layout: Name of a layout, to return it instead of the model.
 
         Returns:
             Dict: See adapters.dxf.web_plan.build_plan

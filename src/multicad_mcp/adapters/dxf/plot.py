@@ -1,8 +1,9 @@
 """PDF and SVG files of a DXF drawing, without a CAD application."""
 
 import zlib
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Iterable, List, Optional, Tuple
+from typing import Any, Iterable, Iterator, List, Optional, Tuple
 
 from ezdxf.addons.drawing import Frontend, RenderContext, layout, recorder
 from ezdxf.addons.drawing.backend import BackendInterface
@@ -19,6 +20,8 @@ from multicad_mcp.core import CADOperationError
 
 _MARGIN_MM = 10
 _POINTS_PER_MM = 72 / 25.4
+_MAIN = 1  # Number of the window that is the sheet itself
+_OFF = 0x20000  # Flag of a window
 _CONFIGURATION = Configuration(background_policy=BackgroundPolicy.WHITE)
 
 
@@ -30,9 +33,35 @@ def record(
 ) -> None:
     """Send a layout, or model space by default, to a backend."""
     context = RenderContext(drawing)
-    Frontend(context, backend, config=configuration).draw_layout(
-        space or drawing.modelspace()
-    )
+    if space is None:  # An empty layout is False
+        space = drawing.modelspace()
+    with _all_windows(space):
+        Frontend(context, backend, config=configuration).draw_layout(space)
+
+
+@contextmanager
+def _all_windows(space: Layout) -> Iterator[None]:
+    """Let ezdxf draw all the windows of a sheet that are on.
+
+    It leaves out the ones without a place on the screen of the CAD, such as all the
+    windows of a sheet that was never open. The drawing is then put back as it was.
+    """
+    windows = list(space.viewports()) if isinstance(space, Paperspace) else []
+    before = [window.dxf.get("status") for window in windows]
+    # A sheet that was never open has no numbers, and its own one goes first
+    has_numbers = any(window.dxf.id for window in windows)
+    try:
+        for index, window in enumerate(windows):
+            is_main = window.dxf.id == _MAIN if has_numbers else index == 0
+            is_off = window.dxf.flags & _OFF
+            window.dxf.status = 1 if is_main else 0 if is_off else index + 2
+        yield
+    finally:
+        for window, status in zip(windows, before):
+            if status is None:
+                window.dxf.discard("status")
+            else:
+                window.dxf.status = status
 
 
 def write_svg(drawing: Drawing, path: Path) -> None:

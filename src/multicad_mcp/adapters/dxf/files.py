@@ -3,11 +3,12 @@
 import logging
 import tempfile
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import TYPE_CHECKING, Any, ContextManager, Dict, List, Optional
 
 import ezdxf
 from ezdxf import zoom
 from ezdxf.document import Drawing
+from ezdxf.layouts import Paperspace
 
 from multicad_mcp.adapters.dxf.base import DxfBase, DxfDocument, unavailable
 from multicad_mcp.adapters.dxf.dwg import convert
@@ -23,6 +24,12 @@ logger = logging.getLogger(__name__)
 
 class DxfFileMixin(DxfBase, FileMixin):
     """Mixin for DXF files. The path of a saved file is chosen as with a CAD."""
+
+    if TYPE_CHECKING:
+
+        def _sheet_operation(self, operation: str) -> ContextManager[None]: ...
+
+        def _paper_layout(self, name: str) -> Paperspace: ...
 
     document: DxfDocument
     _documents: List[DxfDocument]
@@ -190,9 +197,17 @@ class DxfFileMixin(DxfBase, FileMixin):
         """Return this adapter, which is fast enough."""
         return self
 
-    def get_plan(self) -> Dict[str, Any]:
-        """Return the drawing for the web page of the dashboard."""
-        return build_plan(self.document)
+    def get_plan(self, layout: Optional[str] = None) -> Dict[str, Any]:
+        """Return the model, or a layout, for the web page of the dashboard.
+
+        Raises:
+            CADOperationError: If the layout is not there.
+        """
+        if layout is None:
+            return build_plan(self.document)
+        with self._sheet_operation("plan"):
+            sheet = self._paper_layout(layout)
+        return build_plan(self.document, sheet)
 
     def get_screenshot(self) -> Dict[str, str]:
         """Fail: there is no window."""

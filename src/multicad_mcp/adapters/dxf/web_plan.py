@@ -1,15 +1,17 @@
-"""Model space of a DXF drawing as shapes that a web page can draw."""
+"""Model space and layouts of a DXF drawing as shapes that a web page can draw."""
 
 from itertools import groupby
-from typing import Any, Dict, Iterable, List, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from ezdxf.addons.drawing import recorder
 from ezdxf.addons.drawing.config import BackgroundPolicy, Configuration
-from ezdxf.math import Matrix44
+from ezdxf.layouts import Paperspace
+from ezdxf.math import BoundingBox2d, Matrix44
 from ezdxf.path import Command
 
 from multicad_mcp.adapters.dxf.base import DxfDocument
 from multicad_mcp.adapters.dxf.data import read_metadata
+from multicad_mcp.adapters.dxf.layouts import read_paper
 from multicad_mcp.adapters.dxf.outlines import read_outline
 from multicad_mcp.adapters.dxf.plot import PathBackend, record
 from multicad_mcp.adapters.mixins.annotation_mixin import metadata_name
@@ -21,35 +23,47 @@ from multicad_mcp.adapters.outline_geometry import (
 )
 
 BACKGROUND = "#0f172a"  # The one of the dashboard
+_DESK = "#475569"  # Around the paper of a layout
+_PAPER = "#ffffff"
 _SIZE = 1_000_000  # Of the longest side: whole numbers are enough
-_CONFIGURATION = Configuration(
+_ON_SCREEN = Configuration(
     background_policy=BackgroundPolicy.CUSTOM, custom_bg_color=BACKGROUND
 )
+_ON_PAPER = Configuration(background_policy=BackgroundPolicy.WHITE)
 
 Style = Tuple[str, str, float]  # Layer, color and line weight in mm, 0 if it is filled
 
 
-def build_plan(document: DxfDocument) -> Dict[str, Any]:
-    """Return the visible part of model space.
+def build_plan(
+    document: DxfDocument, layout: Optional[Paperspace] = None
+) -> Dict[str, Any]:
+    """Return the visible part of model space, or a layout with its paper.
 
     Returns:
-        Dictionary with ``name``, ``units`` and ``metres`` (None if unknown), ``size`` (width and
+        Dictionary with ``name``, ``layout`` (None for the model), ``layouts`` (names,
+        in the order of their tabs), ``units`` and ``metres`` (None if unknown), ``size`` (width and
         height), ``background``, ``layers`` (names), ``shapes`` (layer, color, weight
         and SVG paths; a weight of 0 means filled) and ``outlines``: the closed
         polylines and circles, first the smallest ones, with handle, layer, name, area,
-        perimeter and SVG path.
+        perimeter and SVG path. A layout has no outlines: they are of the model.
     """
     recording = recorder.Recorder()
-    record(document.drawing, recording, _CONFIGURATION)
+    record(
+        document.drawing, recording, _ON_SCREEN if layout is None else _ON_PAPER, layout
+    )
     player = recording.player()
-    box = player.bbox()
+    paper = None if layout is None else read_paper(layout)
+    box = BoundingBox2d([paper[:2], paper[2:]]) if paper else player.bbox()
     units, metres = drawing_units(document)
+    names_in_order = document.drawing.layouts.names_in_taborder()
     plan: Dict[str, Any] = {
         "name": document.Name,
+        "layout": None if layout is None else layout.name,
+        "layouts": [name for name in names_in_order if name != "Model"],
         "units": units,
         "metres": metres,
         "size": [0, 0],
-        "background": BACKGROUND,
+        "background": _background(layout, paper),
         "layers": [],
         "shapes": [],
         "outlines": [],
@@ -71,8 +85,13 @@ def build_plan(document: DxfDocument) -> Dict[str, Any]:
     def to_page(points: Iterable[Any]) -> str:
         return _polygon([((p[0] - left) * scale, (top - p[1]) * scale) for p in points])
 
+    if paper:
+        left_x, bottom, right, top_y = paper
+        corners = [(left_x, bottom), (right, bottom), (right, top_y), (left_x, top_y)]
+        sheet = {"layer": "", "color": _PAPER, "weight": 0, "paths": [to_page(corners)]}
+        shapes = [sheet, *shapes]
     outlines = []
-    for entity in document.drawing.modelspace():
+    for entity in document.drawing.modelspace() if layout is None else ():
         layer = names.get(entity.dxf.layer.lower(), entity.dxf.layer)
         if layer not in layers:
             continue
@@ -100,6 +119,12 @@ def build_plan(document: DxfDocument) -> Dict[str, Any]:
         "shapes": shapes,
         "outlines": sorted(outlines, key=lambda outline: outline["area"]),
     }
+
+
+def _background(layout: Optional[Paperspace], paper: Any) -> str:
+    if layout is None:
+        return BACKGROUND
+    return _DESK if paper else _PAPER
 
 
 def _polygon(points: List[Tuple[float, float]]) -> str:
