@@ -3,7 +3,6 @@
 from itertools import groupby
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-from ezdxf.addons.drawing import recorder
 from ezdxf.addons.drawing.config import BackgroundPolicy, Configuration
 from ezdxf.layouts import Paperspace
 from ezdxf.math import BoundingBox2d, Matrix44
@@ -12,6 +11,7 @@ from ezdxf.path import Command
 from multicad_mcp.adapters.dxf.base import DxfDocument
 from multicad_mcp.adapters.dxf.data import read_metadata
 from multicad_mcp.adapters.dxf.layouts import read_paper
+from multicad_mcp.adapters.dxf.missing import LinkRecorder
 from multicad_mcp.adapters.dxf.outlines import read_outline
 from multicad_mcp.adapters.dxf.plot import PathBackend, record
 from multicad_mcp.adapters.mixins.annotation_mixin import metadata_name
@@ -42,12 +42,13 @@ def build_plan(
     Returns:
         Dictionary with ``name``, ``layout`` (None for the model), ``layouts`` (names,
         in the order of their tabs), ``units`` and ``metres`` (None if unknown), ``size`` (width and
-        height), ``background``, ``layers`` (names), ``shapes`` (layer, color, weight
+        height), ``background``, ``missing`` (names of the linked files that are seen in
+        the CAD and not here), ``layers`` (names), ``shapes`` (layer, color, weight
         and SVG paths; a weight of 0 means filled) and ``outlines``: the closed
         polylines and circles, first the smallest ones, with handle, layer, name, area,
         perimeter and SVG path. A layout has no outlines: they are of the model.
     """
-    recording = recorder.Recorder()
+    recording = LinkRecorder()
     record(
         document.drawing, recording, _ON_SCREEN if layout is None else _ON_PAPER, layout
     )
@@ -64,6 +65,7 @@ def build_plan(
         "metres": metres,
         "size": [0, 0],
         "background": _background(layout, paper),
+        "missing": recording.missing,
         "layers": [],
         "shapes": [],
         "outlines": [],

@@ -37,6 +37,14 @@ function createPlan(host, plan, previous) {
     info.setAttribute('aria-live', 'polite');
     stage.style.background = plan.background;
     stage.append(canvas, tools);
+    if (plan.missing.length) {
+        const names = make('ul');
+        names.append(...plan.missing.map(name => make('li', '', name)));
+        const notice = make('div', 'plan-missing');
+        notice.setAttribute('role', 'status');
+        notice.append(make('strong', '', t('Faltan archivos enlazados, que aquí no se dibujan:')), names);
+        side.append(notice);
+    }
     side.append(info, list);
     host.replaceChildren(stage, side);
     host.classList.add('plan');
@@ -181,6 +189,7 @@ function createPlan(host, plan, previous) {
         if (!selected) {
             let hint = t('Haz clic dentro de un recinto cerrado para ver su superficie.');
             if (plan.layout) hint = t('Para ver la superficie de un recinto, ve a la pestaña Modelo.');
+            else if (!plan.shapes.length && plan.missing.length) hint = t('El dibujo no tiene nada más.');
             else if (!plan.shapes.length) hint = t('El dibujo está vacío.');
             info.replaceChildren(make('p', 'plan-hint', hint));
             return;

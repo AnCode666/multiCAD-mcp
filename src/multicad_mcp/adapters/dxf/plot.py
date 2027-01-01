@@ -10,7 +10,9 @@ from ezdxf.addons.drawing.backend import BackendInterface
 from ezdxf.addons.drawing.config import BackgroundPolicy, Configuration
 from ezdxf.addons.drawing.svg import SVGBackend
 from ezdxf.document import Drawing
+from ezdxf.entities import Insert
 from ezdxf.layouts import Layout, Paperspace
+from ezdxf.lldxf.validator import make_table_key
 from ezdxf.math import Matrix44
 from ezdxf.path import Command
 
@@ -25,6 +27,26 @@ _OFF = 0x20000  # Flag of a window
 _CONFIGURATION = Configuration(background_policy=BackgroundPolicy.WHITE)
 
 
+class _Context(RenderContext):
+    """Hides the blocks of the frozen layers, which ezdxf draws."""
+
+    def resolve_visible(
+        self, entity: Any, *, resolved_layer: Optional[str] = None
+    ) -> bool:
+        """Return whether an entity is seen in the CAD."""
+        if not super().resolve_visible(entity, resolved_layer=resolved_layer):
+            return False
+        if not isinstance(entity, Insert):
+            return True
+        name = resolved_layer or self.resolve_layer(entity)
+        here = self.layers.get(make_table_key(name))  # As the window shows it
+        if here is None or here.is_visible or entity.doc is None:
+            return True
+        # When the layer is only off, what the block has in other layers is seen
+        layer = entity.doc.layers.get(name)
+        return bool(layer.is_off() and not layer.is_frozen())
+
+
 def record(
     drawing: Drawing,
     backend: BackendInterface,
@@ -32,7 +54,7 @@ def record(
     space: Optional[Layout] = None,
 ) -> None:
     """Send a layout, or model space by default, to a backend."""
-    context = RenderContext(drawing)
+    context = _Context(drawing)
     if space is None:  # An empty layout is False
         space = drawing.modelspace()
     with _all_windows(space):

@@ -68,6 +68,8 @@ const ENGLISH = {
     'Haz clic dentro de un recinto cerrado para ver su superficie.': 'Click inside a closed outline to see its area.',
     'Para ver la superficie de un recinto, ve a la pestaña Modelo.': 'To see the area of an outline, go to the Model tab.',
     'El dibujo está vacío.': 'The drawing is empty.',
+    'El dibujo no tiene nada más.': 'The drawing has nothing else.',
+    'Faltan archivos enlazados, que aquí no se dibujan:': 'Linked files are missing, as they are not drawn here:',
     'Recinto': 'Outline',
     'Superficie': 'Area',
     'Perímetro': 'Perimeter',
