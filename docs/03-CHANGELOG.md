@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Any file in the dashboard**: "Abrir archivo…" shows a DWG or DXF file of the computer, without a CAD and without changing the drawing of the assistant. The list of the CADs and their open drawings are now in the menu on the left.
 - **AutoLISP**: new `run_lisp` tool. The assistant writes code, runs it in the CAD and gets its value or its error. The user sees the code, with the parts that can touch files or programs named, and has to accept it each time. If it fails or takes too long, the drawing goes back to how it was. Useful routines can be saved with a name. Calling an AutoLISP routine with `command`, which hangs AutoCAD, is an error at once.
 - **DWG files without a CAD**: with `connect|dxf` and the program of [CADCraft](https://github.com/storytold/cadcraft), `open` reads DWG files and `save` writes them as a copy. The original is never replaced. `install_cadcraft` downloads or updates the program, when the assistant proposes it.
 - **Confirmation**: the user has to accept what has no undo (`save` with `overwrite`, `close|false`), if the MCP client can ask. Every tool also says if it only reads or if it can delete.

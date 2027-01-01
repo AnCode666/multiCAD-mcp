@@ -2,9 +2,10 @@ import collections
 import importlib
 import logging
 import threading
+from contextlib import contextmanager
 from functools import wraps
 from pathlib import Path
-from typing import Any, Callable, Dict, Optional, TypeVar
+from typing import Any, Callable, Dict, Iterator, Literal, Optional, TypeVar
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
@@ -17,9 +18,12 @@ from multicad_mcp.adapters.adapter_manager import cad_lock, calls_done
 from multicad_mcp.core import (
     CADBusyError,
     CADConnectionError,
+    CADOperationError,
     get_config,
     get_supported_cads,
 )
+from multicad_mcp.web.details import read_details
+from multicad_mcp.web.page_file import PageFile
 
 logger = logging.getLogger(__name__)
 
@@ -121,24 +125,63 @@ def uses_cad(function: Callable[..., T]) -> Callable[..., T]:
     return wrapper
 
 
-@api_app.post("/api/cad/export")
-@uses_cad
-def api_cad_export() -> dict:
-    """Trigger an Excel export."""
-    if not _cache.get("connected"):
-        return {"success": False, "detail": "No CAD connection"}
+# What an endpoint reads: the active drawing of the CAD, or the file opened in the page
+Source = Literal["cad", "file"]
+page_file = PageFile()
+
+
+@contextmanager
+def _reading(source: Source) -> Iterator[Any]:
+    """Give the adapter to read from. A file does not wait for the CAD."""
+    if source == "file":
+        with page_file.lock:
+            yield page_file.adapter
+        return
+    from multicad_mcp.adapters.adapter_manager import get_adapter
+
+    with cad_lock:
+        adapter = get_adapter()
+        if hasattr(adapter, "check_document_change"):
+            adapter.check_document_change()
+        yield adapter
+
+
+@api_app.post("/api/file")
+async def api_file_open(request: Request, name: str = Query(min_length=1)) -> dict:
+    """Show a DWG or DXF file, which is the body of the request."""
+    try:
+        await page_file.receive(request, name)
+        return {"success": True}
+    except Exception as e:
+        logger.error(f"Failed to open {name}: {e}")
+        # The message is for the assistant, which can install it
+        needs_converter = "install_cadcraft" in str(e)
+        return {"success": False, "error": str(e), "needs_converter": needs_converter}
+
+
+@api_app.post("/api/file/converter")
+def api_file_converter() -> dict:
+    """Download the DWG converter. The page asks the user first."""
+    from multicad_mcp.adapters.dxf import dwg
 
     try:
-        from multicad_mcp.adapters.adapter_manager import get_adapter
+        dwg.install()
+        return {"success": True}
+    except CADOperationError as e:
+        logger.error(f"Failed to install the DWG converter: {e}")
+        return {"success": False, "error": str(e)}
 
-        adapter = get_adapter()
-        if adapter:
-            path = adapter.export_to_excel()
-            return {"success": True, "detail": f"Exportado: {path}"}
-        else:
+
+@api_app.post("/api/cad/export")
+def api_cad_export(source: Source = "cad") -> dict:
+    """Trigger an Excel export."""
+    if source == "cad" and not _cache.get("connected"):
+        return {"success": False, "detail": "No CAD connection"}
+    try:
+        with _reading(source) as adapter:
             return {
-                "success": False,
-                "detail": "No se encontró un adaptador CAD activo",
+                "success": True,
+                "detail": f"Exportado: {adapter.export_to_excel()}",
             }
     except Exception as e:
         logger.error(f"Error in export: {e}")
@@ -170,7 +213,6 @@ _NO_CAD: Dict[str, Any] = {
     "current_drawing": "None",
     "layers": [],
     "blocks": [],
-    "entities": [],
     "entity_counts": {},
     "total_entities": 0,
 }
@@ -261,73 +303,20 @@ def refresh_dashboard_cache(reconnect: bool = True) -> None:
         # The page asks alone after the tools: another page may have read it already
         source = _reading_copy(adapter, again=reconnect)
 
-        # 1. Get exact overall entity counts VERY fast (DXF SelectionSets)
-        try:
-            entity_counts = source.get_entity_counts()
-            total_entities = sum(entity_counts.values())
-        except Exception as e:
-            logger.warning(f"Could not get fast entity counts: {e}")
-            entity_counts = {}
-            total_entities = 0
-
-        # 2. Extract detailed entities only for a sample (max 1000) to prevent UI/COM freeze
-        # We no longer extract a sample here. We fetch dynamically via /api/cad/entities.
-        entities_info: list[dict] = []
-
-        # 3. Get Layers info
-        try:
-            layers_info = source.get_layers_info(entity_data=None)
-        except Exception as e:
-            logger.error(f"Failed to get layers info: {e}")
-            layers_info = _cache.get("layers", [])
-
-        # 4. Get exact block insertion counts VERY fast
-        try:
-            insert_counts = source.get_block_counts()
-        except Exception:
-            insert_counts = {}
-
-        # Build rich block dicts: list_blocks() returns List[str], we need List[dict]
-        try:
-            block_names: list = source.list_blocks()
-        except Exception as e:
-            logger.error(f"Failed to list blocks: {e}")
-            block_names = []
-        blocks_info: list = []
-        for name in block_names:
-            try:
-                info = source.get_block_info(name)
-                # Apply fast counts
-                count = insert_counts.get(name, 0)
-                if info:
-                    info["Count"] = count
-                    blocks_info.append(info)
-                else:
-                    blocks_info.append({"Name": name, "ObjectCount": 0, "Count": count})
-            except Exception:
-                blocks_info.append(
-                    {
-                        "Name": name,
-                        "ObjectCount": 0,
-                        "Count": insert_counts.get(name, 0),
-                    }
-                )
-
+        # The entities are not here: the page asks for them by type
+        details = read_details(source, _cache.get("layers", []))
         _cache.update(
             connected=True,
             cad_type=active,
             drawings=open_drawings,
             current_drawing=current_drawing,
-            layers=layers_info,
-            blocks=blocks_info,
-            entities=entities_info,  # Note: This is now a sample of max 1000
-            entity_counts=entity_counts,  # New: Fast overview data
-            total_entities=total_entities,  # New: Accurate total number
+            **details,
         )
 
         logger.info(
             f"Dashboard cache refreshed: {active}, drawing '{current_drawing}' — "
-            f"Total Entities: {total_entities}, {len(layers_info)} layers, {len(blocks_info)} blocks."
+            f"Total Entities: {details['total_entities']}, "
+            f"{len(details['layers'])} layers, {len(details['blocks'])} blocks."
         )
     except Exception as e:
         logger.error(f"Failed to refresh dashboard cache: {e}")
@@ -427,7 +416,8 @@ def api_cad_switch_drawing(request: SwitchDrawingRequest) -> dict:
 
 @api_app.get("/api/cad/status")
 async def api_cad_status() -> dict:
-    """Get current CAD connection status (from cache)."""
+    """Get current CAD connection status (from cache), and the file of the page."""
+    file = page_file.details
     return {
         "success": True,
         "status": {
@@ -439,45 +429,53 @@ async def api_cad_status() -> dict:
             "total_entities": _cache.get("total_entities", 0),
             "entity_counts": _cache.get("entity_counts", {}),
             "calls": calls_done(),  # To know when to refresh
+            "file": file
+            and {key: file[key] for key in file if key not in ("layers", "blocks")},
         },
     }
 
 
-@api_app.get("/api/cad/layers")
-async def api_cad_layers() -> dict:
-    """Get layers from the active CAD drawing (from cache)."""
+def _details(source: Source) -> Optional[Dict[str, Any]]:
+    """Return the data of the drawing that was already read, or None without one."""
+    if source == "file":
+        return page_file.details
     if not _cache.get("connected"):
-        return {"success": False, "error": "No CAD connection"}
-    return {"success": True, "layers": _cache.get("layers", [])}
+        return None
+    names = ("layers", "blocks", "entity_counts", "total_entities")
+    return {name: _cache.get(name) for name in names}
+
+
+@api_app.get("/api/cad/layers")
+async def api_cad_layers(source: Source = "cad") -> dict:
+    """Get layers from the drawing (from cache)."""
+    details = _details(source)
+    if details is None:
+        return {"success": False, "error": "No drawing"}
+    return {"success": True, "layers": details["layers"]}
 
 
 @api_app.get("/api/cad/blocks")
-async def api_cad_blocks() -> dict:
-    """Get block definitions from the active CAD drawing (from cache)."""
-    if not _cache.get("connected"):
-        return {"success": False, "error": "No CAD connection"}
-    return {"success": True, "blocks": _cache.get("blocks", [])}
+async def api_cad_blocks(source: Source = "cad") -> dict:
+    """Get block definitions from the drawing (from cache)."""
+    details = _details(source)
+    if details is None:
+        return {"success": False, "error": "No drawing"}
+    return {"success": True, "blocks": details["blocks"]}
 
 
 @api_app.get("/api/cad/entities")
-@uses_cad
 def api_cad_entities(
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=500, ge=1, le=2000),
     type: Optional[str] = Query(default=None),
+    source: Source = "cad",
 ) -> dict:
-    """Get entities from the active CAD drawing dynamically (paginated, by type)."""
-    if not _cache.get("connected"):
-        return {"success": False, "error": "No CAD connection"}
+    """Get entities from the drawing dynamically (paginated, by type)."""
+    details = _details(source)
+    if details is None:
+        return {"success": False, "error": "No drawing"}
 
     try:
-        from multicad_mcp.adapters.adapter_manager import get_adapter
-
-        adapter = get_adapter()
-        if hasattr(adapter, "check_document_change"):
-            adapter.check_document_change()
-        source = _reading_copy(adapter)
-
         # Map friendly name or internal count key to DXF name
         # Values are lists of DXF types to try in order.
         mapping = {
@@ -510,38 +508,28 @@ def api_cad_entities(
         if type and not requested_types:
             requested_types = [type]
 
-        offset = (page - 1) * limit
-        entities = []
-        dxf_type = None
-
-        if requested_types:
-            # Try types in order until we find some entities or run out of types
-            for t_variant in requested_types:
-                res_entities = source.extract_drawing_data(
+        # Without a type, all of them
+        dxf_type = requested_types[0] if requested_types else None
+        entities: list = []
+        with _reading(source) as adapter:
+            reader = adapter if source == "file" else _reading_copy(adapter)
+            kinds: list[Optional[str]] = (
+                list(requested_types) if requested_types else [None]
+            )
+            for kind in kinds:
+                entities = reader.extract_drawing_data(
                     only_selected=False,
                     limit=limit,
-                    offset=offset,
-                    entity_type=t_variant,
+                    offset=(page - 1) * limit,
+                    entity_type=kind,
                 )
-                if res_entities:
-                    entities = res_entities
-                    dxf_type = t_variant
+                if entities:
+                    dxf_type = kind
                     break
 
-            # If still nothing after all variants, ensure we tried at least the first one for consistency
-            if not entities and requested_types:
-                dxf_type = requested_types[0]
-        else:
-            # Global extraction
-            entities = source.extract_drawing_data(
-                only_selected=False, limit=limit, offset=offset
-            )
-
         # Get total for this specific type or global
-        entity_counts = _cache.get("entity_counts", {})
-        total_items = (
-            entity_counts.get(type, 0) if type else _cache.get("total_entities", 0)
-        )
+        counts, total = details["entity_counts"], details["total_entities"]
+        total_items = counts.get(type, 0) if type else total
 
         return {
             "success": True,
@@ -563,22 +551,22 @@ def api_cad_entities(
 
 
 @api_app.get("/api/cad/plan")
-@uses_cad
-def api_cad_plan(layout: Optional[str] = Query(default=None)) -> JSONResponse:
-    """Get the visible part of the active drawing, or a layout, to show it in the page.
+def api_cad_plan(
+    layout: Optional[str] = Query(default=None), source: Source = "cad"
+) -> JSONResponse:
+    """Get the visible part of the drawing, or a layout, to show it in the page.
 
     It can take some seconds, so it runs in its own thread (it is not async).
     """
-    from multicad_mcp.adapters.adapter_manager import get_adapter
-
     try:
-        adapter = get_adapter()
-        if hasattr(adapter, "check_document_change"):
-            adapter.check_document_change()
-        source = _reading_copy(adapter)
-        plan = _copy["plans"].get(layout) or source.get_plan(layout)
-        if _copy["of"]:
-            _copy["plans"][layout] = plan
+        if source == "file":
+            plan = page_file.plan(layout)
+        else:
+            with _reading(source) as adapter:
+                copy = _reading_copy(adapter)
+                plan = _copy["plans"].get(layout) or copy.get_plan(layout)
+                if _copy["of"]:
+                    _copy["plans"][layout] = plan
         return JSONResponse({"success": True, "plan": plan})
     except Exception as e:
         logger.error(f"Failed to show the drawing: {e}")
