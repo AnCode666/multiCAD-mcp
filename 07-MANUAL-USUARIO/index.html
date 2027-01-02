@@ -1535,7 +1535,7 @@
 <h2 id="que-puedes-hacer">Qué puedes hacer<a class="headerlink" href="#que-puedes-hacer" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Pedirle a tu asistente de IA que trabaje en tu CAD</strong>: dibujar, editar, medir, ordenar capas, rellenar cajetines o exportar a Excel, con tus propias palabras.</li>
-<li><strong>Ver cualquier plano en el navegador</strong>: abrir archivos DWG y DXF sin un CAD, apagar capas y medir estancias.</li>
+<li><strong>Ver cualquier plano en el navegador</strong>: abrir archivos DWG y DXF sin un CAD, con sus referencias externas e imágenes, apagar capas y medir estancias.</li>
 </ul>
 <p>Funciona con AutoCAD, ZWCAD, GstarCAD y BricsCAD, en Windows. También puedes trabajar con archivos sin tener ninguno.</p>
 <h2 id="antes-de-empezar">Antes de empezar<a class="headerlink" href="#antes-de-empezar" title="Permanent link">&para;</a></h2>
@@ -1635,9 +1635,9 @@
 <ul>
 <li><strong>Acercar y alejar</strong> con la rueda, y <strong>mover</strong> arrastrando. «Encuadrar» lo muestra todo.</li>
 <li><strong>Modelo y presentaciones</strong>: las pestañas de abajo.</li>
-<li><strong>Capas</strong>: la lista de la derecha las apaga y enciende, solo en la página.</li>
+<li><strong>Capas</strong>: la lista de la derecha las apaga y enciende, solo en la página. Si el plano tiene referencias externas, imágenes, PDF o tablas de Excel enlazadas, sale su estructura: cada archivo dentro del que lo contiene. Al apagar una referencia se apaga todo lo que tiene dentro. Lo que la página no dibuja lleva la marca «no se dibuja».</li>
 <li><strong>Medir</strong>: en el modelo, haz clic dentro de un contorno cerrado para ver su superficie y su perímetro.</li>
-<li><strong>Archivos enlazados</strong>: las imágenes, los PDF y las referencias externas no se dibujan. Si el plano tiene alguno, un aviso a la derecha dice cuáles.</li>
+<li><strong>Archivos enlazados</strong>: también se ven las imágenes y las referencias externas. Se buscan en la ruta que guarda el plano, absoluta o relativa, y después en la carpeta del plano. Los PDF no se dibujan. Si falta algo, un aviso a la derecha dice qué. Con muchas referencias grandes, la primera vez puede tardar un minuto o más; las siguientes, unos segundos.</li>
 <li><strong>Compartir</strong>: «Descargar HTML» guarda una página que cualquiera puede abrir sin un CAD.</li>
 </ul>
 <h3 id="las-otras-secciones">Las otras secciones<a class="headerlink" href="#las-otras-secciones" title="Permanent link">&para;</a></h3>
@@ -1713,6 +1713,18 @@
 <tr>
 <td>Una ventana de una presentación sale vacía</td>
 <td>No mira desde arriba. Esas no se muestran</td>
+</tr>
+<tr>
+<td>«Faltan archivos enlazados»</td>
+<td>Pon los archivos en la ruta que guarda el plano, o junto al plano, y ábrelo otra vez</td>
+</tr>
+<tr>
+<td>Un plano grande tarda en abrirse</td>
+<td>La primera vez se leen todas sus referencias. Las siguientes tarda segundos</td>
+</tr>
+<tr>
+<td>El dibujo se ve diminuto</td>
+<td>Hay algo muy lejos del resto. Acércate con la rueda</td>
 </tr>
 <tr>
 <td>Una superficie sale muchísimo mayor o menor</td>

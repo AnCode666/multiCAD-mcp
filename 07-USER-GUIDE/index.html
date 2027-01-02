@@ -1535,7 +1535,7 @@
 <h2 id="what-you-can-do">What you can do<a class="headerlink" href="#what-you-can-do" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Ask your AI assistant to work in your CAD</strong>: draw, edit, measure, tidy layers, fill in title blocks or export to Excel, in your own words.</li>
-<li><strong>See any drawing in the browser</strong>: open DWG and DXF files without a CAD, turn layers off and measure rooms.</li>
+<li><strong>See any drawing in the browser</strong>: open DWG and DXF files without a CAD, with their external references and images, turn layers off and measure rooms.</li>
 </ul>
 <p>It works with AutoCAD, ZWCAD, GstarCAD and BricsCAD, on Windows. You can also work on files without any of them.</p>
 <h2 id="before-you-start">Before you start<a class="headerlink" href="#before-you-start" title="Permanent link">&para;</a></h2>
@@ -1635,9 +1635,9 @@
 <ul>
 <li><strong>Zoom</strong> with the wheel, and <strong>move</strong> by dragging. "Fit" shows everything.</li>
 <li><strong>Model and layouts</strong>: the tabs at the bottom.</li>
-<li><strong>Layers</strong>: the list on the right turns them on and off, only in the page.</li>
+<li><strong>Layers</strong>: the list on the right turns them on and off, only in the page. If the drawing has external references, images, PDF files or linked Excel tables, their structure is shown: each file inside the one that contains it. Turning a reference off turns off all it contains. What the page does not draw is marked as "not drawn".</li>
 <li><strong>Measure</strong>: in the model, click inside a closed outline to see its area and perimeter.</li>
-<li><strong>Linked files</strong>: images, PDFs and external references are not drawn. If the drawing has any, a notice on the right says which ones.</li>
+<li><strong>Linked files</strong>: the images and external references are drawn too. They are looked for in the path that the drawing has, full or relative, and then in the folder of the drawing. PDFs are not drawn. If anything is missing, a notice on the right says what. With many large references, the first time can take a minute or more, and the next ones a few seconds.</li>
 <li><strong>Share</strong>: "Download HTML" saves a page that anyone can open without a CAD.</li>
 </ul>
 <h3 id="the-other-sections">The other sections<a class="headerlink" href="#the-other-sections" title="Permanent link">&para;</a></h3>
@@ -1713,6 +1713,18 @@
 <tr>
 <td>A viewport is empty in the page</td>
 <td>It does not look from above. Those are not shown</td>
+</tr>
+<tr>
+<td>"Linked files are missing"</td>
+<td>Put the files in the path that the drawing has, or next to the drawing, and open it again</td>
+</tr>
+<tr>
+<td>A large drawing takes long to open</td>
+<td>The first time, all its references are read. The next ones take seconds</td>
+</tr>
+<tr>
+<td>The drawing looks tiny</td>
+<td>Something is very far from the rest. Zoom with the wheel</td>
 </tr>
 <tr>
 <td>An area is far too large or too small</td>

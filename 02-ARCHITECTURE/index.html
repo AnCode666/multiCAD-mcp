@@ -1706,6 +1706,13 @@
 </ul>
 <p><strong>Without a CAD</strong> - <code>EzdxfAdapter</code> (<code>ezdxf_adapter.py</code>, with its parts in <code>adapters/dxf/</code>) implements the same <code>CADInterface</code> on DXF files, with <a href="https://ezdxf.mozman.at/">ezdxf</a>. The tools do not know which adapter they use. It shares with the COM mixins the geometry of outlines, the search of texts, the format of the metadata and the Excel export.</p>
 <p>With a CAD, <code>DxfCopyMixin</code> uses this adapter too: the CAD writes a temporary DXF copy, with the same handles, and <code>intersections</code>, <code>snap</code> and the viewer of the dashboard work on it. The geometry is in <code>crossings.py</code>.</p>
+<p>The viewer draws a plan in three steps, with the modules of <code>adapters/dxf/</code>:</p>
+<ol>
+<li><strong>Read</strong> (<code>trace.py</code>, <code>hatching.py</code>): what each file draws, as numpy arrays. Each external reference is read once, by other processes, and <code>traces.py</code> keeps the result in <code>%USERPROFILE%\.multicad-mcp\cache</code>.</li>
+<li><strong>Place</strong> (<code>placing.py</code>, <code>compose.py</code>): put each file where it is inserted, and in each viewport, with the colors and layers that it has there. <code>links.py</code> finds the linked files.</li>
+<li><strong>Write</strong> (<code>svg.py</code>, <code>web_plan.py</code>): SVG paths for the page, in groups with the same style. Each path counts from its own place, so small texts are exact in very large drawings.</li>
+</ol>
+<p>If a change makes step 1 give something different, raise <code>_VERSION</code> in <code>traces.py</code>, so that what was kept is not used.</p>
 <p><code>EditMixin</code> never types commands such as <code>_FILLET</code>: their options depend on the language of the CAD, and can leave it waiting for an answer. <code>fillet</code> and <code>chamfer</code> use the geometry of <code>corners.py</code> with and without a CAD. <code>offset</code> uses the one of the CAD, or <code>offsetting.py</code> on DXF files.</p>
 <p><code>PathMixin</code> does the same with <code>trim</code>, <code>extend</code>, <code>join</code> (<code>trimming.py</code>) and <code>boundary</code> (<code>tracing.py</code>, on the DXF copy).</p>
 <p><code>SheetMixin</code> creates the sheets of the layouts for all the adapters, with the design in <code>sheets.py</code>. <code>LayoutMixin</code> and <code>DxfLayoutMixin</code> only say how to draw on them.</p>
