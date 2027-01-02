@@ -88,6 +88,11 @@ class DxfDocument:
         self.Name = name
         self.file = path
         self.original: Optional[Path] = None  # The DWG it was read from
+        # Folder of the real drawing, if its links are shown
+        self.links_from: Optional[Path] = None
+        self.is_cad_copy = False  # And not a file, which says less about them
+        self.references: Any = None  # Of that drawing, once they are looked for
+        self.traces: Dict[str, Any] = {}  # Layout -> what it draws
         self.warning = ""  # What was lost the last time it was converted
 
     @classmethod

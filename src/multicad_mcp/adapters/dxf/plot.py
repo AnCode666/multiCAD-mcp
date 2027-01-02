@@ -3,7 +3,7 @@
 import zlib
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Iterable, Iterator, List, Optional, Tuple
+from typing import Any, Callable, Iterable, Iterator, List, Optional, Tuple
 
 from ezdxf.addons.drawing import Frontend, RenderContext, layout, recorder
 from ezdxf.addons.drawing.backend import BackendInterface
@@ -27,7 +27,7 @@ _OFF = 0x20000  # Flag of a window
 _CONFIGURATION = Configuration(background_policy=BackgroundPolicy.WHITE)
 
 
-class _Context(RenderContext):
+class Context(RenderContext):
     """Hides the blocks of the frozen layers, which ezdxf draws."""
 
     def resolve_visible(
@@ -52,17 +52,18 @@ def record(
     backend: BackendInterface,
     configuration: Configuration = _CONFIGURATION,
     space: Optional[Layout] = None,
+    frontend: Callable[..., Frontend] = Frontend,
 ) -> None:
     """Send a layout, or model space by default, to a backend."""
-    context = _Context(drawing)
+    context = Context(drawing)
     if space is None:  # An empty layout is False
         space = drawing.modelspace()
-    with _all_windows(space):
-        Frontend(context, backend, config=configuration).draw_layout(space)
+    with all_windows(space):
+        frontend(context, backend, config=configuration).draw_layout(space)
 
 
 @contextmanager
-def _all_windows(space: Layout) -> Iterator[None]:
+def all_windows(space: Layout) -> Iterator[None]:
     """Let ezdxf draw all the windows of a sheet that are on.
 
     It leaves out the ones without a place on the screen of the CAD, such as all the

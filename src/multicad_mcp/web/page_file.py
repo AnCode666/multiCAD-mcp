@@ -24,6 +24,9 @@ class PageFile:
     def __init__(self) -> None:
         self.lock = threading.RLock()
         self.details: Optional[Dict[str, Any]] = None  # None without a file
+        self.path: Optional[Path] = (
+            None  # The last one that was chosen in this computer
+        )
         self._adapter: Any = None
         self._plans: Dict[Optional[str], Dict[str, Any]] = {}
 
@@ -60,12 +63,30 @@ class PageFile:
                     file.write(chunk)
             await run_in_threadpool(self._open, path, name)
 
-    def _open(self, path: Path, name: str) -> None:
+    def open_path(self, path: Path) -> None:
+        """Open a file of this computer, with what it links. It is only read.
+
+        Raises:
+            CADOperationError: If it is not a drawing, or it cannot be read.
+        """
+        self.path = path
+        if path.suffix.lower() not in _TYPES:
+            raise CADOperationError("open", "only DWG and DXF files can be opened")
+        try:
+            if path.stat().st_size > MAX_SIZE:
+                reason = f"the file has more than {MAX_SIZE >> 20} MB"
+                raise CADOperationError("open", reason)
+        except OSError as e:
+            raise CADOperationError("open", f"{path.name} cannot be read: {e}") from e
+        self._open(path, path.name, path.parent)
+
+    def _open(self, path: Path, name: str, folder: Optional[Path] = None) -> None:
         from multicad_mcp.adapters.ezdxf_adapter import EzdxfAdapter  # Slow to load
 
         adapter = EzdxfAdapter()
         adapter.open_drawing(str(path))
         adapter.document.Name = name
+        adapter.document.links_from = folder
         details = {
             "name": name,
             "warning": adapter.document.warning,

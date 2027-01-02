@@ -203,11 +203,12 @@ class DxfFileMixin(DxfBase, FileMixin):
         Raises:
             CADOperationError: If the layout is not there.
         """
+        document = self.document
         if layout is None:
-            return build_plan(self.document)
+            return build_plan(document)
         with self._sheet_operation("plan"):
             sheet = self._paper_layout(layout)
-        return build_plan(self.document, sheet)
+        return build_plan(document, sheet)
 
     def get_screenshot(self) -> Dict[str, str]:
         """Fail: there is no window."""

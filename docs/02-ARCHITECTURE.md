@@ -103,6 +103,14 @@ class AutoCADAdapter(
 
 With a CAD, `DxfCopyMixin` uses this adapter too: the CAD writes a temporary DXF copy, with the same handles, and `intersections`, `snap` and the viewer of the dashboard work on it. The geometry is in `crossings.py`.
 
+The viewer draws a plan in three steps, with the modules of `adapters/dxf/`:
+
+1. **Read** (`trace.py`, `hatching.py`): what each file draws, as numpy arrays. Each external reference is read once, by other processes, and `traces.py` keeps the result in `%USERPROFILE%\.multicad-mcp\cache`.
+2. **Place** (`placing.py`, `compose.py`): put each file where it is inserted, and in each viewport, with the colors and layers that it has there. `links.py` finds the linked files.
+3. **Write** (`svg.py`, `web_plan.py`): SVG paths for the page, in groups with the same style. Each path counts from its own place, so small texts are exact in very large drawings.
+
+If a change makes step 1 give something different, raise `_VERSION` in `traces.py`, so that what was kept is not used.
+
 `EditMixin` never types commands such as `_FILLET`: their options depend on the language of the CAD, and can leave it waiting for an answer. `fillet` and `chamfer` use the geometry of `corners.py` with and without a CAD. `offset` uses the one of the CAD, or `offsetting.py` on DXF files.
 
 `PathMixin` does the same with `trim`, `extend`, `join` (`trimming.py`) and `boundary` (`tracing.py`, on the DXF copy).

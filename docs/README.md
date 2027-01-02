@@ -22,6 +22,7 @@
 ## I Want To...
 
 - **Learn to use it** → [07-USER-GUIDE.md](07-USER-GUIDE.md)
+- **See a drawing in the browser** → [The dashboard](07-USER-GUIDE.md#the-dashboard)
 - **Install** → [01-SETUP.md](01-SETUP.md)
 - **Understand the code/Extend** → [02-ARCHITECTURE.md](02-ARCHITECTURE.md)
 - **Fix a problem** → [04-TROUBLESHOOTING.md](04-TROUBLESHOOTING.md)

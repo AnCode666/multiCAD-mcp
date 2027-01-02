@@ -124,3 +124,52 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+.plan-layers summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.plan-layers summary::before {
+    content: '▸';
+    color: #94a3b8;
+}
+
+.plan-layers details[open] > summary::before {
+    content: '▾';
+}
+
+.plan-layers small {
+    flex-shrink: 0;
+    margin-left: auto;
+    color: #94a3b8;
+    font-weight: 400;
+}
+
+.plan-layers .plan-file {
+    font-weight: 600;
+}
+
+.plan-not-drawn {
+    display: flex;
+    gap: 8px;
+    color: #94a3b8;
+}
+
+.plan-layers details > :not(summary) {
+    margin-left: 4px;
+    padding-left: 12px;
+    border-left: 1px solid #2e3f55;
+}
+
+.plan-layers .plan-own > summary {
+    font-weight: 400;
+}
+
+.plan-not-drawn span { /* As the names with a checkbox */
+    margin: 2px 0 2px 21px;
+}

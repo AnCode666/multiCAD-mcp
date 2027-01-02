@@ -5,7 +5,7 @@ Cómo usar multiCAD-mcp en el día a día, sin programar. [User guide in English
 ## Qué puedes hacer
 
 - **Pedirle a tu asistente de IA que trabaje en tu CAD**: dibujar, editar, medir, ordenar capas, rellenar cajetines o exportar a Excel, con tus propias palabras.
-- **Ver cualquier plano en el navegador**: abrir archivos DWG y DXF sin un CAD, apagar capas y medir estancias.
+- **Ver cualquier plano en el navegador**: abrir archivos DWG y DXF sin un CAD, con sus referencias externas e imágenes, apagar capas y medir estancias.
 
 Funciona con AutoCAD, ZWCAD, GstarCAD y BricsCAD, en Windows. También puedes trabajar con archivos sin tener ninguno.
 
@@ -75,9 +75,9 @@ La primera vez que abras un DWG, puede que la página te pida descargar CADCraft
 
 - **Acercar y alejar** con la rueda, y **mover** arrastrando. «Encuadrar» lo muestra todo.
 - **Modelo y presentaciones**: las pestañas de abajo.
-- **Capas**: la lista de la derecha las apaga y enciende, solo en la página.
+- **Capas**: la lista de la derecha las apaga y enciende, solo en la página. Si el plano tiene referencias externas, imágenes, PDF o tablas de Excel enlazadas, sale su estructura: cada archivo dentro del que lo contiene. Al apagar una referencia se apaga todo lo que tiene dentro. Lo que la página no dibuja lleva la marca «no se dibuja».
 - **Medir**: en el modelo, haz clic dentro de un contorno cerrado para ver su superficie y su perímetro.
-- **Archivos enlazados**: las imágenes, los PDF y las referencias externas no se dibujan. Si el plano tiene alguno, un aviso a la derecha dice cuáles.
+- **Archivos enlazados**: también se ven las imágenes y las referencias externas. Se buscan en la ruta que guarda el plano, absoluta o relativa, y después en la carpeta del plano. Los PDF no se dibujan. Si falta algo, un aviso a la derecha dice qué. Con muchas referencias grandes, la primera vez puede tardar un minuto o más; las siguientes, unos segundos.
 - **Compartir**: «Descargar HTML» guarda una página que cualquiera puede abrir sin un CAD.
 
 ### Las otras secciones
@@ -115,6 +115,9 @@ Di *«Hazlo sin CAD»*. El asistente dibuja y edita directamente archivos DXF y 
 | La página no muestra un cambio | Pulsa «Refrescar» |
 | «Falta parte del dibujo» | El archivo no se ha podido leer entero, y puede estar dañado. Prueba a abrirlo en el CAD |
 | Una ventana de una presentación sale vacía | No mira desde arriba. Esas no se muestran |
+| «Faltan archivos enlazados» | Pon los archivos en la ruta que guarda el plano, o junto al plano, y ábrelo otra vez |
+| Un plano grande tarda en abrirse | La primera vez se leen todas sus referencias. Las siguientes tarda segundos |
+| El dibujo se ve diminuto | Hay algo muy lejos del resto. Acércate con la rueda |
 | Una superficie sale muchísimo mayor o menor | Las unidades del dibujo están mal. Dile al asistente las reales |
 | AutoCAD pregunta si guardas un DXF que no has tocado | Al leerlo para la página puede quedar marcado como modificado. Puedes decir que no |
 

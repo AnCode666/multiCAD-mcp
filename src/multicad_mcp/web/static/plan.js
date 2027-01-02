@@ -11,6 +11,10 @@ function createPlan(host, plan, previous) {
     const LARGE = 300000; // Characters. Above this, moving only shifts the last image
     const REST_MS = 150;
     const CLICK_PX = 4;
+    const WHOLE = [0, 0, 1]; // The place of what counts from the corner of the plan
+    const NEAR = 2; // Pixels of each unit. Above this, numbers from that corner are not exact enough
+    const TINY_PX = 3; // A filled area below this, such as a letter, is only a spot
+    const FILE = 'file:'; // Instead of a layer: what comes from a linked file
 
     const make = (tag, className, text) => {
         const element = document.createElement(tag);
@@ -51,13 +55,25 @@ function createPlan(host, plan, previous) {
 
     const shapes = plan.shapes.map(shape => ({
         ...shape,
-        paths: shape.paths.map(path => new Path2D(path))
+        paths: shape.paths.map((text, i) => ({ text, box: shape.boxes[i], place: shape.places[i] }))
     }));
     const isLarge = plan.shapes.reduce(
-        (total, shape) => total + shape.paths.join('').length, 0
+        (total, shape) => shape.paths.reduce((sum, path) => sum + path.length, total), 0
     ) > LARGE;
+    let loaded = 0;
+    const pictures = new Map(Object.entries(plan.images).map(([key, data]) => {
+        const picture = new Image();
+        picture.onload = () => {
+            cancelAnimationFrame(loaded);
+            loaded = requestAnimationFrame(() => paint(true)); // Once for all of them
+        };
+        picture.src = data;
+        return [key, picture];
+    }));
     const outlines = plan.outlines.map(outline => ({ ...outline, shape: new Path2D(outline.path) }));
     const hidden = new Set(previous ? previous.hidden : []);
+    const open = new Map(previous ? previous.open : []); // Branch of the tree of layers -> if it is open
+    let boxes = []; // Of that tree, with the layers of each one
     const context = canvas.getContext('2d');
     const image = document.createElement('canvas'); // Last complete drawing
     let imageView = null;
@@ -77,16 +93,36 @@ function createPlan(host, plan, previous) {
         const target = image.getContext('2d');
         image.width = canvas.width;
         image.height = canvas.height;
-        target.setTransform(view.scale, 0, 0, view.scale, view.x, view.y);
+        moveTo(target, WHOLE);
+        // From far all the pieces have the same place: a browser draws them together, much faster
+        const isNear = view.scale > NEAR;
         target.lineCap = target.lineJoin = 'round';
         const pixel = (window.devicePixelRatio || 1) / view.scale;
+        const left = -view.x / view.scale, top = -view.y / view.scale;
+        const right = left + canvas.width / view.scale, bottom = top + canvas.height / view.scale;
+        const tiny = TINY_PX / view.scale;
         for (const shape of shapes) {
             if (hidden.has(shape.layer)) continue;
+            if (shape.image) {
+                drawPicture(target, shape);
+                continue;
+            }
             target.fillStyle = target.strokeStyle = shape.color;
-            target.lineWidth = Math.max(1, shape.weight * 3) * pixel;
-            for (const path of shape.paths) {
-                if (shape.weight) target.stroke(path);
-                else target.fill(path, 'evenodd');
+            const margin = Math.max(1, shape.weight * 3) * pixel;
+            for (const piece of shape.paths) {
+                const [x1, y1, x2, y2] = piece.box;
+                if (x2 + margin < left || x1 - margin > right || y2 + margin < top || y1 - margin > bottom) continue;
+                if (!shape.weight && x2 - x1 < tiny && y2 - y1 < tiny) {
+                    target.globalAlpha = 0.5;
+                    target.fillRect(x1, y1, x2 - x1, y2 - y1);
+                    target.globalAlpha = 1;
+                    continue;
+                }
+                if (isNear) moveTo(target, piece.place);
+                target.lineWidth = isNear ? margin * piece.place[2] : margin;
+                if (shape.weight) target.stroke(shapeOf(piece, isNear));
+                else target.fill(shapeOf(piece, isNear), 'evenodd');
+                if (isNear) moveTo(target, WHOLE);
             }
         }
         if (selected && !hidden.has(selected.layer)) {
@@ -97,6 +133,43 @@ function createPlan(host, plan, previous) {
             target.stroke(selected.shape);
         }
         imageView = { ...view };
+    }
+
+    /** The numbers of a path count from its place, so that what is small keeps its form. */
+    function moveTo(target, [left, top, steps]) {
+        const scale = view.scale / steps;
+        target.setTransform(scale, 0, 0, scale, view.x + left * view.scale, view.y + top * view.scale);
+    }
+
+    /**
+     * Most of a large drawing may never be seen: its paths are read when they are.
+     * @param {boolean} isNear - Count from the place of the piece, and not from the corner.
+     */
+    function shapeOf(piece, isNear) {
+        const kept = isNear ? 'near' : 'far';
+        if (!piece[kept]) {
+            piece[kept] = new Path2D(piece.text);
+            const [left, top, steps] = piece.place;
+            if (!isNear && (left || top || steps !== 1)) {
+                const path = new Path2D();
+                path.addPath(piece[kept], new DOMMatrix([1 / steps, 0, 0, 1 / steps, left, top]));
+                piece[kept] = path;
+            }
+        }
+        return piece[kept];
+    }
+
+    function drawPicture(target, shape) {
+        const picture = pictures.get(shape.image);
+        if (!picture.naturalWidth) return; // Not ready yet
+        for (const piece of shape.paths) {
+            target.save();
+            target.clip(shapeOf(piece, false), 'evenodd');
+            target.transform(...shape.matrix);
+            target.globalAlpha = shape.opacity;
+            target.drawImage(picture, 0, 0, ...shape.size);
+            target.restore();
+        }
     }
 
     function paint(complete) {
@@ -221,20 +294,103 @@ function createPlan(host, plan, previous) {
             button(t('Todas'), t('Mostrar todas las capas'), () => set(true)),
             button(t('Ninguna'), t('Ocultar todas las capas'), () => set(false))
         );
-        list.replaceChildren(all, ...plan.layers.map(layer => {
-            const label = make('label');
-            const box = make('input');
-            box.type = 'checkbox';
-            box.checked = !hidden.has(layer);
-            box.addEventListener('change', () => {
-                if (box.checked) hidden.delete(layer);
-                else hidden.add(layer);
-                paint(true);
-            });
-            label.append(box, make('span', '', layer));
-            label.title = layer;
-            return label;
-        }));
+        const place = (path, name) => ({ path, name, layers: [], files: [], notDrawn: [], inside: new Map() });
+        const tree = place('', plan.name);
+        const find = text => { // Such as topo|sub|WALLS: the references, and its name
+            const names = text.split('|');
+            const name = names.pop();
+            return [name, names.reduce((parent, reference) => {
+                const path = `${parent.path}${reference}|`;
+                if (!parent.inside.has(reference)) {
+                    parent.inside.set(reference, place(path, reference));
+                }
+                return parent.inside.get(reference);
+            }, tree)];
+        };
+        plan.layers.forEach(layer => {
+            const [name, owner] = find(layer);
+            if (name.startsWith(FILE)) owner.files.push({ layer, name: name.slice(FILE.length) });
+            else owner.layers.push({ layer, name });
+        });
+        plan.not_drawn.forEach(text => {
+            const [name, owner] = find(text);
+            owner.notDrawn.push(name);
+        });
+        boxes = [];
+        list.replaceChildren(all, ...(hasFiles(tree) ? [showReference(tree)] : tree.layers.map(showLayer)));
+        showChecks();
+    }
+
+    function checkbox(layers) {
+        const box = make('input');
+        box.type = 'checkbox';
+        box.addEventListener('change', () => {
+            layers.forEach(layer => box.checked ? hidden.delete(layer) : hidden.add(layer));
+            showChecks();
+            paint(true);
+        });
+        boxes.push({ box, layers });
+        return box;
+    }
+
+    function showChecks() {
+        boxes.forEach(({ box, layers }) => {
+            const off = layers.filter(layer => hidden.has(layer)).length;
+            box.checked = off < layers.length;
+            box.indeterminate = off > 0 && off < layers.length;
+        });
+    }
+
+    function showLayer({ layer, name }) {
+        const label = make('label');
+        label.append(checkbox([layer]), make('span', '', name));
+        label.title = name;
+        return label;
+    }
+
+    const hasFiles = ({ files, notDrawn, inside }) => files.length + notDrawn.length + inside.size > 0;
+
+    function showFile(file) {
+        const row = showLayer(file);
+        row.className = 'plan-file';
+        return row;
+    }
+
+    function showNotDrawn(name) {
+        const row = make('div', 'plan-file plan-not-drawn');
+        row.title = name;
+        row.append(make('span', '', name), make('small', '', t('no se dibuja')));
+        return row;
+    }
+
+    /** Show the drawing or a reference, with its layers and the files linked in it. */
+    function showReference(owner) {
+        const { path, name, layers, files, notDrawn, inside } = owner;
+        const rows = layers.map(showLayer);
+        const all = plan.layers.filter(layer => layer.startsWith(path));
+        if (!hasFiles(owner)) return showBranch(path, name, all, rows, false);
+        const branches = [
+            ...[...inside.values()].map(showReference), ...files.map(showFile), ...notDrawn.map(showNotDrawn)
+        ];
+        if (rows.length) {
+            const own = showBranch(`${path}|`, t('Capas'), layers.map(({ layer }) => layer), rows, false);
+            own.classList.add('plan-own');
+            branches.unshift(own);
+        }
+        return showBranch(path, name, all, branches, true); // All the references are seen
+    }
+
+    function showBranch(key, name, layers, rows, isOpen) {
+        const branch = make('details');
+        const title = make('summary');
+        const box = checkbox(layers);
+        box.setAttribute('aria-label', t('Mostrar las capas de {name}', { name }));
+        title.title = name;
+        title.append(box, make('span', '', name), make('small', '', layers.filter(layer => !layer.includes(FILE)).length));
+        branch.open = open.has(key) ? open.get(key) : isOpen;
+        branch.addEventListener('toggle', () => open.set(key, branch.open));
+        branch.append(title, ...rows);
+        return branch;
     }
 
     tools.append(
@@ -258,11 +414,12 @@ function createPlan(host, plan, previous) {
     observer.observe(stage);
 
     return {
-        state: () => ({ name: plan.name, layout: plan.layout, size: plan.size, view, hidden: [...hidden] }),
+        state: () => ({ name: plan.name, layout: plan.layout, size: plan.size, view, hidden: [...hidden], open: [...open] }),
         close: () => {
             observer.disconnect();
             clearTimeout(restTimer);
             cancelAnimationFrame(frame);
+            cancelAnimationFrame(loaded);
         }
     };
 }

@@ -48,6 +48,11 @@ class DxfCopyMixin:
                         raise CADOperationError(operation, reason)
                     copy.open_drawing(str(path))
         copy.document.Name = document.Name
+        # Without a folder, only the full paths of the links are found
+        copy.document.is_cad_copy = True
+        copy.document.links_from = path.parent
+        if document.FullName:
+            copy.document.links_from = Path(document.Path)
         return copy
 
     def find_intersections(

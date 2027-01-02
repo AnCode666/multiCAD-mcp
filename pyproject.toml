@@ -34,6 +34,7 @@ dependencies = [
     "pywin32>=300",
     "openpyxl>=3.1.0",
     "ezdxf>=1.4.0",
+    "numpy>=2.0.0",
     "pillow>=12.0.0",
     "fastapi>=0.135.0",
     "uvicorn>=0.30.0",

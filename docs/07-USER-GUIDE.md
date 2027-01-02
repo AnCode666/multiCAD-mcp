@@ -5,7 +5,7 @@ How to use multiCAD-mcp day to day, without programming. [Manual en español](07
 ## What you can do
 
 - **Ask your AI assistant to work in your CAD**: draw, edit, measure, tidy layers, fill in title blocks or export to Excel, in your own words.
-- **See any drawing in the browser**: open DWG and DXF files without a CAD, turn layers off and measure rooms.
+- **See any drawing in the browser**: open DWG and DXF files without a CAD, with their external references and images, turn layers off and measure rooms.
 
 It works with AutoCAD, ZWCAD, GstarCAD and BricsCAD, on Windows. You can also work on files without any of them.
 
@@ -75,9 +75,9 @@ The first time you open a DWG file, the page may ask to download CADCraft (97 MB
 
 - **Zoom** with the wheel, and **move** by dragging. "Fit" shows everything.
 - **Model and layouts**: the tabs at the bottom.
-- **Layers**: the list on the right turns them on and off, only in the page.
+- **Layers**: the list on the right turns them on and off, only in the page. If the drawing has external references, images, PDF files or linked Excel tables, their structure is shown: each file inside the one that contains it. Turning a reference off turns off all it contains. What the page does not draw is marked as "not drawn".
 - **Measure**: in the model, click inside a closed outline to see its area and perimeter.
-- **Linked files**: images, PDFs and external references are not drawn. If the drawing has any, a notice on the right says which ones.
+- **Linked files**: the images and external references are drawn too. They are looked for in the path that the drawing has, full or relative, and then in the folder of the drawing. PDFs are not drawn. If anything is missing, a notice on the right says what. With many large references, the first time can take a minute or more, and the next ones a few seconds.
 - **Share**: "Download HTML" saves a page that anyone can open without a CAD.
 
 ### The other sections
@@ -115,6 +115,9 @@ Say *"Do it without a CAD"*. The assistant draws and edits DXF and DWG files dir
 | The page does not show a change | Press "Refresh" |
 | "Part of the drawing is missing" | The file could not be read completely, and may be damaged. Try to open it in the CAD |
 | A viewport is empty in the page | It does not look from above. Those are not shown |
+| "Linked files are missing" | Put the files in the path that the drawing has, or next to the drawing, and open it again |
+| A large drawing takes long to open | The first time, all its references are read. The next ones take seconds |
+| The drawing looks tiny | Something is very far from the rest. Zoom with the wheel |
 | An area is far too large or too small | The units of the drawing are wrong. Tell the assistant the real ones |
 | AutoCAD asks to save a DXF that you did not change | Reading it for the page can mark it as changed. You can say no |
 
