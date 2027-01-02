@@ -1,6 +1,7 @@
 """What is kept of the files that a drawing links, and how a plan is written."""
 
 import os
+import re
 
 import ezdxf
 import numpy as np
@@ -178,3 +179,44 @@ def test_a_dense_hatch_is_lighter(monkeypatch):
     whole = count()
     monkeypatch.setattr(svg, "_MAX_LINES", 3)
     assert 10 < count() < whole / 2
+
+
+def read_points(shape):
+    """Return the points of the paths of a shape, in units of the page."""
+    found = []
+    for path, (left, top, detail) in zip(shape["paths"], shape["places"], strict=True):
+        x = y = 0
+        for order, text in re.findall(r"([Ml])([^Mlqc]*)", path):
+            values = [int(value) for value in re.findall(r"-?\d+", text)]
+            for a, b in zip(values[::2], values[1::2], strict=True):
+                x, y = (a, b) if order == "M" else (x + a, y + b)
+                found.append((left + x / detail, top + y / detail))
+    return found
+
+
+@pytest.mark.parametrize("kind", ["line", "dashed", "fill"])
+def test_what_is_small_keeps_its_form_in_a_very_large_drawing(kind):
+    side, x, y = 160_000, 90_000.123, 70_000.456
+    corners = [(x, y), (x + 1.237, y), (x + 1.237, y + 0.731), (x + 0.313, y + 1.419)]
+
+    def draw(model):
+        model.add_line((0, 0), (side, side), {"layer": "LARGE"})
+        look = {"layer": "SMALL", "color": 1}
+        if kind == "fill":
+            model.add_hatch(dxfattribs=look).paths.add_polyline_path(corners)
+            return
+        if kind == "dashed":
+            model.doc.linetypes.add("DASHES", [0.2, 0.1, -0.1])
+            look["linetype"] = "DASHES"
+        model.add_lwpolyline(corners, close=True, dxfattribs=look)
+
+    found = shapes(draw)
+    small = next(shape for shape in found if shape["layer"] == "SMALL")
+    real = [(a * side / 1e6, side - b * side / 1e6) for a, b in read_points(small)]
+    for corner in corners[:1] if kind == "dashed" else corners:
+        assert min(np.hypot(*np.subtract(point, corner)) for point in real) < 0.003
+    large = next(shape for shape in found if shape["layer"] == "LARGE")
+    assert read_points(large) == [(0, 1e6), (1e6, 0)]
+    # A browser only keeps whole numbers below this one
+    numbers = re.findall(r"\d+", "".join(large["paths"] + small["paths"]))
+    assert max(map(int, numbers)) < 2**24

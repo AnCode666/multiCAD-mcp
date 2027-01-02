@@ -11,6 +11,8 @@ function createPlan(host, plan, previous) {
     const LARGE = 300000; // Characters. Above this, moving only shifts the last image
     const REST_MS = 150;
     const CLICK_PX = 4;
+    const WHOLE = [0, 0, 1]; // The place of what counts from the corner of the plan
+    const NEAR = 2; // Pixels of each unit. Above this, numbers from that corner are not exact enough
     const TINY_PX = 3; // A filled area below this, such as a letter, is only a spot
     const FILE = 'file:'; // Instead of a layer: what comes from a linked file
 
@@ -53,14 +55,18 @@ function createPlan(host, plan, previous) {
 
     const shapes = plan.shapes.map(shape => ({
         ...shape,
-        paths: shape.paths.map((text, i) => ({ text, box: shape.boxes[i], path: null }))
+        paths: shape.paths.map((text, i) => ({ text, box: shape.boxes[i], place: shape.places[i] }))
     }));
     const isLarge = plan.shapes.reduce(
         (total, shape) => shape.paths.reduce((sum, path) => sum + path.length, total), 0
     ) > LARGE;
+    let loaded = 0;
     const pictures = new Map(Object.entries(plan.images).map(([key, data]) => {
         const picture = new Image();
-        picture.onload = () => paint(true);
+        picture.onload = () => {
+            cancelAnimationFrame(loaded);
+            loaded = requestAnimationFrame(() => paint(true)); // Once for all of them
+        };
         picture.src = data;
         return [key, picture];
     }));
@@ -87,7 +93,9 @@ function createPlan(host, plan, previous) {
         const target = image.getContext('2d');
         image.width = canvas.width;
         image.height = canvas.height;
-        target.setTransform(view.scale, 0, 0, view.scale, view.x, view.y);
+        moveTo(target, WHOLE);
+        // From far all the pieces have the same place: a browser draws them together, much faster
+        const isNear = view.scale > NEAR;
         target.lineCap = target.lineJoin = 'round';
         const pixel = (window.devicePixelRatio || 1) / view.scale;
         const left = -view.x / view.scale, top = -view.y / view.scale;
@@ -100,17 +108,21 @@ function createPlan(host, plan, previous) {
                 continue;
             }
             target.fillStyle = target.strokeStyle = shape.color;
-            target.lineWidth = Math.max(1, shape.weight * 3) * pixel;
-            const margin = target.lineWidth;
+            const margin = Math.max(1, shape.weight * 3) * pixel;
             for (const piece of shape.paths) {
                 const [x1, y1, x2, y2] = piece.box;
                 if (x2 + margin < left || x1 - margin > right || y2 + margin < top || y1 - margin > bottom) continue;
-                if (shape.weight) target.stroke(shapeOf(piece));
-                else if (x2 - x1 < tiny && y2 - y1 < tiny) {
+                if (!shape.weight && x2 - x1 < tiny && y2 - y1 < tiny) {
                     target.globalAlpha = 0.5;
                     target.fillRect(x1, y1, x2 - x1, y2 - y1);
                     target.globalAlpha = 1;
-                } else target.fill(shapeOf(piece), 'evenodd');
+                    continue;
+                }
+                if (isNear) moveTo(target, piece.place);
+                target.lineWidth = isNear ? margin * piece.place[2] : margin;
+                if (shape.weight) target.stroke(shapeOf(piece, isNear));
+                else target.fill(shapeOf(piece, isNear), 'evenodd');
+                if (isNear) moveTo(target, WHOLE);
             }
         }
         if (selected && !hidden.has(selected.layer)) {
@@ -123,13 +135,28 @@ function createPlan(host, plan, previous) {
         imageView = { ...view };
     }
 
-    /** Most of a large drawing may never be seen: its paths are read when they are. */
-    function shapeOf(piece) {
-        if (!piece.path) {
-            piece.path = new Path2D(piece.text);
-            piece.text = '';
+    /** The numbers of a path count from its place, so that what is small keeps its form. */
+    function moveTo(target, [left, top, steps]) {
+        const scale = view.scale / steps;
+        target.setTransform(scale, 0, 0, scale, view.x + left * view.scale, view.y + top * view.scale);
+    }
+
+    /**
+     * Most of a large drawing may never be seen: its paths are read when they are.
+     * @param {boolean} isNear - Count from the place of the piece, and not from the corner.
+     */
+    function shapeOf(piece, isNear) {
+        const kept = isNear ? 'near' : 'far';
+        if (!piece[kept]) {
+            piece[kept] = new Path2D(piece.text);
+            const [left, top, steps] = piece.place;
+            if (!isNear && (left || top || steps !== 1)) {
+                const path = new Path2D();
+                path.addPath(piece[kept], new DOMMatrix([1 / steps, 0, 0, 1 / steps, left, top]));
+                piece[kept] = path;
+            }
         }
-        return piece.path;
+        return piece[kept];
     }
 
     function drawPicture(target, shape) {
@@ -137,7 +164,7 @@ function createPlan(host, plan, previous) {
         if (!picture.naturalWidth) return; // Not ready yet
         for (const piece of shape.paths) {
             target.save();
-            target.clip(shapeOf(piece), 'evenodd');
+            target.clip(shapeOf(piece, false), 'evenodd');
             target.transform(...shape.matrix);
             target.globalAlpha = shape.opacity;
             target.drawImage(picture, 0, 0, ...shape.size);
@@ -392,6 +419,7 @@ function createPlan(host, plan, previous) {
             observer.disconnect();
             clearTimeout(restTimer);
             cancelAnimationFrame(frame);
+            cancelAnimationFrame(loaded);
         }
     };
 }

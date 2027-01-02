@@ -173,7 +173,7 @@ Get entities from the drawing, in pages: `?type=Circle&page=1&limit=500`. Withou
 
 ### GET `/api/cad/plan`
 
-Get the visible part of model space, or of a layout with `?layout=Layout1`. The paths are SVG, in whole numbers, and the longest side of the drawing is 1,000,000. `boxes` has the left, top, right and bottom of each path. A `weight` of 0 means that the shape is filled. The layers of an external reference are `reference|LAYER`, or `outer|inner|LAYER` if it is inside another one. An image or a table linked to a file has `file:photo.png` instead of its layer. `not_drawn` has the linked files that are not drawn, in the same way: `reference|plan.pdf`.
+Get the visible part of model space, or of a layout with `?layout=Layout1`. The paths are SVG, in whole numbers, and the longest side of the drawing is 1,000,000. `boxes` has the left, top, right and bottom of each path. `places` has where each path starts to count, and how many of its steps are one unit: a point of a path is at `left + x / steps`, `top + y / steps`. A `weight` of 0 means that the shape is filled. The layers of an external reference are `reference|LAYER`, or `outer|inner|LAYER` if it is inside another one. An image or a table linked to a file has `file:photo.png` instead of its layer. `not_drawn` has the linked files that are not drawn, in the same way: `reference|plan.pdf`.
 
 ```json
 {
@@ -188,7 +188,7 @@ Get the visible part of model space, or of a layout with `?layout=Layout1`. The 
     "background": "#0f172a",
     "layers": ["ROOMS"],
     "shapes": [
-      {"layer": "ROOMS", "color": "#ff0000", "weight": 0.25, "paths": ["M0 0l1000000 0"], "boxes": [[0, 0, 1000000, 0]]}
+      {"layer": "ROOMS", "color": "#ff0000", "weight": 0.25, "paths": ["M0 0l1000000 0"], "boxes": [[0, 0, 1000000, 0]], "places": [[0, 0, 1]]}
     ],
     "outlines": [
       {"handle": "2F", "layer": "ROOMS", "name": "Hall", "area": 50.0, "perimeter": 30.0, "path": "M0 0L1000000 0L1000000 500000Z"}
