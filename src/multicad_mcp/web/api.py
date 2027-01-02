@@ -241,7 +241,7 @@ class DashboardCache:
 
 
 _cache = DashboardCache()
-_copy: Dict[str, Any] = {"of": None, "adapter": None, "plans": {}}
+_copy: Dict[str, Any] = {"of": None, "adapter": None, "plans": {}, "details": None}
 
 
 def _reading_copy(adapter: Any, again: bool = False) -> Any:
@@ -253,11 +253,12 @@ def _reading_copy(adapter: Any, again: bool = False) -> Any:
         document = adapter.document
         drawing = (id(adapter), document.FullName, document.Name, calls_done())
         if again or _copy["of"] != drawing:
-            _copy.update(of=drawing, adapter=adapter.reading_copy(), plans={})
+            copy = adapter.reading_copy()
+            _copy.update(of=drawing, adapter=copy, plans={}, details=None)
         return _copy["adapter"]
     except Exception as e:
         logger.warning(f"Without a copy of the drawing, reading it is slow: {e}")
-        _copy.update(of=None, adapter=None, plans={})
+        _copy.update(of=None, adapter=None, plans={}, details=None)
         return adapter
 
 
@@ -304,7 +305,10 @@ def refresh_dashboard_cache(reconnect: bool = True) -> None:
         source = _reading_copy(adapter, again=reconnect)
 
         # The entities are not here: the page asks for them by type
-        details = read_details(source, _cache.get("layers", []))
+        # Showing the plan puts the references in the copy, which are not of the drawing
+        details = _copy["details"] or read_details(source, _cache.get("layers", []))
+        if _copy["of"]:
+            _copy["details"] = details
         _cache.update(
             connected=True,
             cad_type=active,

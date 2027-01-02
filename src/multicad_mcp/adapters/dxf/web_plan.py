@@ -1,8 +1,9 @@
 """Model space and layouts of a DXF drawing as shapes that a web page can draw."""
 
 from itertools import groupby
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple, Type
 
+from ezdxf.addons.drawing import Frontend
 from ezdxf.addons.drawing.config import BackgroundPolicy, Configuration
 from ezdxf.layouts import Paperspace
 from ezdxf.math import BoundingBox2d, Matrix44
@@ -13,6 +14,11 @@ from multicad_mcp.adapters.dxf.data import read_metadata
 from multicad_mcp.adapters.dxf.layouts import read_paper
 from multicad_mcp.adapters.dxf.missing import LinkRecorder
 from multicad_mcp.adapters.dxf.outlines import read_outline
+from multicad_mcp.adapters.dxf.pictures import (
+    Picture,
+    PictureFrontend,
+    PictureRecorder,
+)
 from multicad_mcp.adapters.dxf.plot import PathBackend, record
 from multicad_mcp.adapters.mixins.annotation_mixin import metadata_name
 from multicad_mcp.adapters.mixins.entity_data_mixin import drawing_units
@@ -43,15 +49,19 @@ def build_plan(
         Dictionary with ``name``, ``layout`` (None for the model), ``layouts`` (names,
         in the order of their tabs), ``units`` and ``metres`` (None if unknown), ``size`` (width and
         height), ``background``, ``missing`` (names of the linked files that are seen in
-        the CAD and not here), ``layers`` (names), ``shapes`` (layer, color, weight
-        and SVG paths; a weight of 0 means filled) and ``outlines``: the closed
+        the CAD and not here), ``needs_converter`` (if it would show some of them),
+        ``images`` (key and data), ``layers`` (names), ``shapes`` (layer, color, weight
+        and SVG paths; a weight of 0 means filled; or an image with its size, matrix and
+        opacity, where the paths are what is seen of it) and ``outlines``: the closed
         polylines and circles, first the smallest ones, with handle, layer, name, area,
         perimeter and SVG path. A layout has no outlines: they are of the model.
     """
+    configuration = _ON_SCREEN if layout is None else _ON_PAPER
     recording = LinkRecorder()
-    record(
-        document.drawing, recording, _ON_SCREEN if layout is None else _ON_PAPER, layout
-    )
+    frontend: Type[Frontend] = Frontend
+    if document.links_from:
+        recording, frontend = PictureRecorder(), PictureFrontend
+    record(document.drawing, recording, configuration, layout, frontend)
     player = recording.player()
     paper = None if layout is None else read_paper(layout)
     box = BoundingBox2d([paper[:2], paper[2:]]) if paper else player.bbox()
@@ -66,6 +76,8 @@ def build_plan(
         "size": [0, 0],
         "background": _background(layout, paper),
         "missing": recording.missing,
+        "needs_converter": document.needs_converter,
+        "images": recording.images,
         "layers": [],
         "shapes": [],
         "outlines": [],
@@ -75,13 +87,12 @@ def build_plan(
     scale = _SIZE / (max(box.size.x, box.size.y) or 1)
     left, top = box.extmin.x, box.extmax.y
     # The Y axis of a page goes down
-    player.transform(
-        Matrix44.translate(-left, -top, 0) @ Matrix44.scale(scale, -scale, 1)
-    )
+    page = Matrix44.translate(-left, -top, 0) @ Matrix44.scale(scale, -scale, 1)
+    player.transform(page)
     names = {layer.Name.lower(): layer.Name for layer in document.Layers}
     backend = _Shapes(names)
     player.replay(backend)
-    shapes = backend.shapes()
+    shapes = [_with_picture(shape, recording, page) for shape in backend.shapes()]
     layers = {shape["layer"] for shape in shapes}
 
     def to_page(points: Iterable[Any]) -> str:
@@ -120,6 +131,29 @@ def build_plan(
         "layers": sorted(layers, key=str.lower),
         "shapes": shapes,
         "outlines": sorted(outlines, key=lambda outline: outline["area"]),
+    }
+
+
+def _with_picture(
+    shape: Dict[str, Any], recording: LinkRecorder, page: Matrix44
+) -> Dict[str, Any]:
+    picture: Optional[Picture] = recording.picture(shape["color"])
+    if picture is None:
+        return shape
+    place = picture.transform @ page
+    height = picture.size[1]
+    # A page draws an image from its top, and down
+    corner, right, down = place.transform_vertices(
+        [(0, height, 0), (1, height, 0), (0, height - 1, 0)]
+    )
+    x, y = right - corner, down - corner
+    return {
+        **shape,
+        "color": "",
+        "image": picture.image,
+        "size": picture.size,
+        "matrix": [x.x, x.y, y.x, y.y, corner.x, corner.y],
+        "opacity": picture.opacity,
     }
 
 

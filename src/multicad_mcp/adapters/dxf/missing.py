@@ -1,7 +1,7 @@
 """The linked files that are not drawn: external references, images and underlays."""
 
 from pathlib import PureWindowsPath
-from typing import Any, List, Optional, Set
+from typing import Any, Dict, List, Optional, Set
 
 from ezdxf.addons.drawing.recorder import Recorder
 from ezdxf.entities import Image, Insert
@@ -14,18 +14,27 @@ class LinkRecorder(Recorder):
     def __init__(self) -> None:
         super().__init__()
         self._links: Set[str] = set()
+        self.images: Dict[str, str] = {}  # None are drawn
 
     @property
     def missing(self) -> List[str]:
         """Names of the files, without their folders: a downloaded plan has them."""
         return sorted(self._links, key=str.lower)
 
+    def has_image(self, entity: Any) -> bool:
+        """Return whether the image of an entity can be drawn."""
+        return False
+
+    def picture(self, color: str) -> Any:
+        """Return the image that a color stands for, or None."""
+        return None
+
     def enter_entity(self, entity: Any, properties: Any) -> None:
         """Take note of an entity that is going to be drawn."""
         # shortcut: a layout also names the images of the model that are out of its
         # windows, as ezdxf sends them all. Compare with the window if it confuses
         name = _missing_file(entity)
-        if name:
+        if name and not (entity.dxftype() == "IMAGE" and self.has_image(entity)):
             self._links.add(name)
 
 

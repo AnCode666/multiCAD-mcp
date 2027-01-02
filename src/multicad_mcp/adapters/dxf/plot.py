@@ -3,7 +3,7 @@
 import zlib
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Iterable, Iterator, List, Optional, Tuple
+from typing import Any, Callable, Iterable, Iterator, List, Optional, Tuple
 
 from ezdxf.addons.drawing import Frontend, RenderContext, layout, recorder
 from ezdxf.addons.drawing.backend import BackendInterface
@@ -52,13 +52,14 @@ def record(
     backend: BackendInterface,
     configuration: Configuration = _CONFIGURATION,
     space: Optional[Layout] = None,
+    frontend: Callable[..., Frontend] = Frontend,
 ) -> None:
     """Send a layout, or model space by default, to a backend."""
     context = _Context(drawing)
     if space is None:  # An empty layout is False
         space = drawing.modelspace()
     with _all_windows(space):
-        Frontend(context, backend, config=configuration).draw_layout(space)
+        frontend(context, backend, config=configuration).draw_layout(space)
 
 
 @contextmanager

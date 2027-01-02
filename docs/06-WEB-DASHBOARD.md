@@ -50,7 +50,7 @@ It waits while its browser tab is hidden, or while a list of entities or a block
 - Turn layers on and off, only in the viewer
 - Click inside a closed polyline or circle to see its area, perimeter, layer, handle and name (the metadata `name`)
 
-The drawing is prepared after opening the page, pressing "Refresh" or changing the drawing or the CAD, and updated as the rest of the page. Layers that are off or frozen are not shown. Images, PDF underlays and the content of external references are not drawn either, and a notice on the right names the files that are missing.
+The drawing is prepared after opening the page, pressing "Refresh" or changing the drawing or the CAD, and updated as the rest of the page. Layers that are off or frozen are not shown. In a drawing of a CAD, the images and the external references that are loaded are read from their own files and drawn; the DWG ones need CADCraft, which the page offers to install. PDF underlays, and the linked files of a drawing that is opened with "Open file…" or without a CAD, are not drawn. A notice on the right names the files that are missing.
 
 **Download**
 

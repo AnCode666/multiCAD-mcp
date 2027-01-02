@@ -31,6 +31,8 @@ const ENGLISH = {
     '{name} abierto': '{name} opened',
     'No se pudo leer {name}. Puede estar dañado: el motivo está en la Consola.': '{name} could not be read. It may be damaged: the reason is in the Console.',
     'Para abrir archivos DWG hace falta CADCraft, o actualizarlo. ¿Descargarlo ahora (97 MB)?': 'Opening DWG files needs CADCraft, or a newer version of it. Download it now (97 MB)?',
+    'Instalar CADCraft para verlos': 'Install CADCraft to see them',
+    'No se pudo descargar CADCraft: {error}': 'CADCraft could not be downloaded: {error}',
     'Descargando CADCraft…': 'Downloading CADCraft…',
     '{cad} está cerrado. ¿Quieres abrirlo? Puede tardar un minuto.': '{cad} is closed. Do you want to open it? It can take a minute.',
     'Abriendo {cad}…': 'Opening {cad}…',

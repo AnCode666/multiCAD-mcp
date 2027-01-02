@@ -88,6 +88,10 @@ class DxfDocument:
         self.Name = name
         self.file = path
         self.original: Optional[Path] = None  # The DWG it was read from
+        # Folder of the real drawing, in a copy whose links are shown
+        self.links_from: Optional[Path] = None
+        self.has_links = False  # They are already here
+        self.needs_converter = False  # For some of them
         self.warning = ""  # What was lost the last time it was converted
 
     @classmethod

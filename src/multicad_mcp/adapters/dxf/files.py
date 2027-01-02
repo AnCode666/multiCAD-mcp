@@ -13,6 +13,7 @@ from ezdxf.layouts import Paperspace
 from multicad_mcp.adapters.dxf.base import DxfBase, DxfDocument, unavailable
 from multicad_mcp.adapters.dxf.dwg import convert
 from multicad_mcp.adapters.dxf.layouts import active_layout
+from multicad_mcp.adapters.dxf.links import load_references
 from multicad_mcp.adapters.dxf.plot import write_pdf, write_sheet, write_svg
 from multicad_mcp.adapters.dxf.web_plan import build_plan
 from multicad_mcp.adapters.mixins.file_mixin import FileMixin
@@ -203,11 +204,15 @@ class DxfFileMixin(DxfBase, FileMixin):
         Raises:
             CADOperationError: If the layout is not there.
         """
+        document = self.document
+        if document.links_from and not document.has_links:
+            document.needs_converter = load_references(document, document.links_from)
+            document.has_links = True
         if layout is None:
-            return build_plan(self.document)
+            return build_plan(document)
         with self._sheet_operation("plan"):
             sheet = self._paper_layout(layout)
-        return build_plan(self.document, sheet)
+        return build_plan(document, sheet)
 
     def get_screenshot(self) -> Dict[str, str]:
         """Fail: there is no window."""

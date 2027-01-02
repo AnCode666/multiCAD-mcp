@@ -613,6 +613,7 @@ async function loadPlan() {
         // The layers that are off are the same in all the tabs
         const previous = { ...planStates.get(plan.layout), hidden: current?.hidden || [] };
         planViewer = createPlan(container, plan, previous);
+        if (plan.needs_converter) offerConverter(container.querySelector('.plan-missing'));
         setText('plan-name', '');
         showPlanTabs(plan.layouts);
         download.disabled = false;

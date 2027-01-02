@@ -84,6 +84,26 @@ async function installConverter() {
     return true;
 }
 
+/** Add to the notice of the plan what reads the references that are DWG files. */
+function offerConverter(notice) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn-sm';
+    button.textContent = t('Instalar CADCraft para verlos');
+    button.addEventListener('click', async () => {
+        button.disabled = true;
+        try {
+            if (await installConverter()) await refreshNow();
+        } catch (err) {
+            showToast(t('No se pudo descargar CADCraft: {error}', { error: err.message }), 'error');
+        } finally {
+            button.disabled = false;
+            document.getElementById('open-file').textContent = t('Abrir archivo…');
+        }
+    });
+    notice.append(button);
+}
+
 // ----- CAD -----
 
 async function loadCadOptions() {

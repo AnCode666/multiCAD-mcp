@@ -56,6 +56,12 @@ function createPlan(host, plan, previous) {
     const isLarge = plan.shapes.reduce(
         (total, shape) => total + shape.paths.join('').length, 0
     ) > LARGE;
+    const pictures = new Map(Object.entries(plan.images).map(([key, data]) => {
+        const picture = new Image();
+        picture.onload = () => paint(true);
+        picture.src = data;
+        return [key, picture];
+    }));
     const outlines = plan.outlines.map(outline => ({ ...outline, shape: new Path2D(outline.path) }));
     const hidden = new Set(previous ? previous.hidden : []);
     const context = canvas.getContext('2d');
@@ -82,6 +88,10 @@ function createPlan(host, plan, previous) {
         const pixel = (window.devicePixelRatio || 1) / view.scale;
         for (const shape of shapes) {
             if (hidden.has(shape.layer)) continue;
+            if (shape.image) {
+                drawPicture(target, shape);
+                continue;
+            }
             target.fillStyle = target.strokeStyle = shape.color;
             target.lineWidth = Math.max(1, shape.weight * 3) * pixel;
             for (const path of shape.paths) {
@@ -97,6 +107,19 @@ function createPlan(host, plan, previous) {
             target.stroke(selected.shape);
         }
         imageView = { ...view };
+    }
+
+    function drawPicture(target, shape) {
+        const picture = pictures.get(shape.image);
+        if (!picture.naturalWidth) return; // Not ready yet
+        for (const path of shape.paths) {
+            target.save();
+            target.clip(path, 'evenodd');
+            target.transform(...shape.matrix);
+            target.globalAlpha = shape.opacity;
+            target.drawImage(picture, 0, 0, ...shape.size);
+            target.restore();
+        }
     }
 
     function paint(complete) {
