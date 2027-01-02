@@ -16,7 +16,7 @@ multiCAD-mcp is an MCP server that lets you control your CAD software using AI a
 ## Features
 
 - **Multiple CAD Support**: Works with AutoCAD®, ZWCAD®, GstarCAD®, and BricsCAD®
-- **Drawing viewer**: See any DWG or DXF file, or what is open in the CAD, in the web dashboard. Measure its rooms and download it as an HTML file for someone without a CAD ([how](docs/07-USER-GUIDE.md#the-dashboard))
+- **Drawing viewer**: See any DWG or DXF file, or what is open in the CAD, in the web dashboard, with its external references, images and layouts. Measure its rooms and download it as an HTML file for someone without a CAD ([how](docs/07-USER-GUIDE.md#the-dashboard))
 - **You choose the program in the prompt**: AutoCAD, BricsCAD, ZWCAD, GstarCAD, or none. The assistant can check what the computer has and propose it
 - **DXF and DWG files without a CAD**: The same tools draw, measure and edit them with no CAD application ([how](docs/05-REFERENCE.md#dxf-files-without-a-cad))
 - **10 Unified MCP Tools**: Clean access to about **100 operations** for drawing, layers, entities, blocks, and files

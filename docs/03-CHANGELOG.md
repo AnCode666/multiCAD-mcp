@@ -63,7 +63,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **PDF at its real scale**: `save|plan.pdf` plots the active layout on its own sheet. With a paper, such as `save|plan.pdf|pdf|A3`, it is fitted to it as before.
 - **Faster dashboard**: it reads the drawing from one copy, instead of asking the CAD for each object. A drawing with 10,000 entities and 450 blocks took more than a minute, and now some seconds.
 - **Choose the CAD in the dashboard**: a list with the ones of the computer, and the mode without a CAD. It changes also for the assistant.
+- **External references and images in the dashboard**: they are drawn, also the nested ones, with "Open file…" and from the CAD. They are looked for in the path that the drawing has, and then in its folder.
+- **Structure of the references**: the layers of the viewer are in a tree, with each file inside the one that contains it. What is not drawn, such as a PDF, is marked.
 - **Large drawings in the dashboard**: the external references are read once, several at a time, and kept for the next time. A drawing with 25 references, two of them huge, took more than 4 minutes for each layout: now about one the first time, and then 2 seconds.
+- **Exact small texts** in the viewer when something is very far from the rest of the drawing, annotative texts only once, and no spots from hatches with an open boundary.
 - **Layouts in the dashboard**: "Drawing" is now the first thing that the page shows, with the tabs of the model and the layouts under the drawing, as in the CAD.
 - **Dashboard that updates itself** a few seconds after the tools stop working on the drawing.
 - **Open files** in `manage_files`: `open|C:/drawings/plan.dwg`.

@@ -19,7 +19,7 @@ multiCAD-mcp es un servidor MCP que te permite controlar tu software CAD utiliza
 
 - **Compatibilidad con múltiples CAD**: Funciona con AutoCAD®, ZWCAD®, GstarCAD® y BricsCAD®
 - **10 Herramientas MCP Unificadas**: Acceso limpio a unas **100 operaciones** para dibujo, capas, entidades, bloques y archivos
-- **Visor de planos**: Abre en el navegador cualquier archivo DWG o DXF, o lo que tengas abierto en el CAD. Mide sus estancias y descárgalo como HTML para quien no tenga un CAD ([cómo](docs/07-MANUAL-USUARIO.md#el-panel-web))
+- **Visor de planos**: Abre en el navegador cualquier archivo DWG o DXF, o lo que tengas abierto en el CAD, con sus referencias externas, imágenes y presentaciones. Mide sus estancias y descárgalo como HTML para quien no tenga un CAD ([cómo](docs/07-MANUAL-USUARIO.md#el-panel-web))
 - **Tú eliges el programa en el prompt**: AutoCAD, BricsCAD, ZWCAD, GstarCAD o ninguno. El asistente puede mirar qué hay en el equipo y proponerlo
 - **Archivos DXF y DWG sin CAD**: Las mismas herramientas dibujan, miden y editan sin ninguna aplicación CAD ([cómo](docs/05-REFERENCE.md#dxf-files-without-a-cad))
 - **Atributos de Bloques** (v0.2.0+): Leer y escribir valores de atributos de bloques

@@ -5,7 +5,7 @@ How to use multiCAD-mcp day to day, without programming. [Manual en español](07
 ## What you can do
 
 - **Ask your AI assistant to work in your CAD**: draw, edit, measure, tidy layers, fill in title blocks or export to Excel, in your own words.
-- **See any drawing in the browser**: open DWG and DXF files without a CAD, turn layers off and measure rooms.
+- **See any drawing in the browser**: open DWG and DXF files without a CAD, with their external references and images, turn layers off and measure rooms.
 
 It works with AutoCAD, ZWCAD, GstarCAD and BricsCAD, on Windows. You can also work on files without any of them.
 
@@ -115,6 +115,9 @@ Say *"Do it without a CAD"*. The assistant draws and edits DXF and DWG files dir
 | The page does not show a change | Press "Refresh" |
 | "Part of the drawing is missing" | The file could not be read completely, and may be damaged. Try to open it in the CAD |
 | A viewport is empty in the page | It does not look from above. Those are not shown |
+| "Linked files are missing" | Put the files in the path that the drawing has, or next to the drawing, and open it again |
+| A large drawing takes long to open | The first time, all its references are read. The next ones take seconds |
+| The drawing looks tiny | Something is very far from the rest. Zoom with the wheel |
 | An area is far too large or too small | The units of the drawing are wrong. Tell the assistant the real ones |
 | AutoCAD asks to save a DXF that you did not change | Reading it for the page can mark it as changed. You can say no |
 

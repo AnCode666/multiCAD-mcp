@@ -5,7 +5,7 @@ Cómo usar multiCAD-mcp en el día a día, sin programar. [User guide in English
 ## Qué puedes hacer
 
 - **Pedirle a tu asistente de IA que trabaje en tu CAD**: dibujar, editar, medir, ordenar capas, rellenar cajetines o exportar a Excel, con tus propias palabras.
-- **Ver cualquier plano en el navegador**: abrir archivos DWG y DXF sin un CAD, apagar capas y medir estancias.
+- **Ver cualquier plano en el navegador**: abrir archivos DWG y DXF sin un CAD, con sus referencias externas e imágenes, apagar capas y medir estancias.
 
 Funciona con AutoCAD, ZWCAD, GstarCAD y BricsCAD, en Windows. También puedes trabajar con archivos sin tener ninguno.
 
@@ -115,6 +115,9 @@ Di *«Hazlo sin CAD»*. El asistente dibuja y edita directamente archivos DXF y 
 | La página no muestra un cambio | Pulsa «Refrescar» |
 | «Falta parte del dibujo» | El archivo no se ha podido leer entero, y puede estar dañado. Prueba a abrirlo en el CAD |
 | Una ventana de una presentación sale vacía | No mira desde arriba. Esas no se muestran |
+| «Faltan archivos enlazados» | Pon los archivos en la ruta que guarda el plano, o junto al plano, y ábrelo otra vez |
+| Un plano grande tarda en abrirse | La primera vez se leen todas sus referencias. Las siguientes tarda segundos |
+| El dibujo se ve diminuto | Hay algo muy lejos del resto. Acércate con la rueda |
 | Una superficie sale muchísimo mayor o menor | Las unidades del dibujo están mal. Dile al asistente las reales |
 | AutoCAD pregunta si guardas un DXF que no has tocado | Al leerlo para la página puede quedar marcado como modificado. Puedes decir que no |
 

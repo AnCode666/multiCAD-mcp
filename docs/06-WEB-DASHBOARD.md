@@ -44,7 +44,7 @@ It waits while its browser tab is hidden, or while a list of entities or a block
 **Drawing Viewer**
 
 - It is the first thing that the page shows
-- Shows model space with its colors, texts, blocks and hatches
+- Shows model space with its colors, texts, blocks, hatches, external references and images
 - The tabs under the drawing are the model and the layouts, as in the CAD. A layout is its sheet of paper with the model in its viewports. The ones that do not look from above are empty
 - Zoom with the wheel, move by dragging, and "Fit" to see everything
 - Turn layers on and off, only in the viewer. They are in a tree with the external references, the images and the linked tables, and turning a reference off turns off all it contains
@@ -52,7 +52,7 @@ It waits while its browser tab is hidden, or while a list of entities or a block
 
 The drawing is prepared after opening the page, pressing "Refresh" or changing the drawing or the CAD, and updated as the rest of the page. Layers that are off or frozen are not shown. The images and the external references are read from their own files and drawn; the DWG ones need CADCraft, which the page offers to install. They are looked for in the path that the drawing has, which can be full or start in the folder of the drawing, and then in that folder. PDF underlays, and the linked files in the mode without a CAD, are not drawn. Neither are they with "Open file…" if the page is open in another computer, as only that file arrives. A notice on the right names the files that are missing.
 
-Each linked file is read once, in other processes, and what it draws is kept in `%USERPROFILE%\.multicad-mcp\cache` (2 GB at most, then the oldest is deleted). So a drawing with many large references takes long only the first time, or when one of them changes. Deleting the folder is safe. A hatch with too many lines is drawn with fewer of them when the whole drawing is shown. An annotative text that an old file keeps once for each scale is seen once, for the scale of its viewport.
+Each linked file is read once, in other processes, and what it draws is kept in `%USERPROFILE%\.multicad-mcp\cache` (2 GB at most, then the oldest is deleted). So a drawing with many large references takes long only the first time, or when one of them changes. Deleting the folder is safe. In the model, a hatch with too many lines is drawn with fewer of them. An annotative text that an old file keeps once for each scale is seen once, for the scale of its viewport.
 
 **Download**
 
@@ -256,5 +256,7 @@ Dashboard static files are located in `src/multicad_mcp/web/static/`. The server
 
 - **The list of the CAD is empty**: choose the program in "Open in the CAD". If it does not connect, close its open windows, such as a trial notice, and press Esc in it.
 - **The page shows old data**: press "Refresh". For a file, open it again.
-- **It is slow**: most of the time is the CAD writing the copy. Hide the tab of the browser if you are not using it.
+- **A reference is missing**: the notice on the right has its name. Check that its file is in the path that the drawing has, or next to the drawing, and open it again. A DWG one needs CADCraft.
+- **A drawing with many references is slow**: only the first time, while they are read. If it always is, check that the folder `%USERPROFILE%\.multicad-mcp\cache` can be written.
+- **It is slow with a CAD**: most of the time is the CAD writing the copy. Hide the tab of the browser if you are not using it.
 - **Anything else**: the reason of an error is in "Console".
