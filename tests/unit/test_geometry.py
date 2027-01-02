@@ -219,7 +219,7 @@ def test_plan(adapter):
     assert (plan["units"], plan["metres"]) == ("mm", 0.001)
     square = next(shape for shape in plan["shapes"] if shape["layer"] == "ROOMS")
     assert (square["color"], square["weight"]) == ("#ff0000", 0.25)
-    assert square["paths"][0].startswith("M0 500000l1000000 0l0 -500000")
+    assert square["paths"][0].startswith("M0 500000l1000000 0 0-500000")
     small, large = plan["outlines"]
     assert small["handle"] == inner and small["area"] == pytest.approx(math.pi)
     assert (large["name"], large["area"], large["perimeter"]) == ("Hall", 50, 30)

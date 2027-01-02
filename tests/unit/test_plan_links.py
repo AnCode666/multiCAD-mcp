@@ -12,7 +12,7 @@ from ezdxf.lldxf.extendedtags import ExtendedTags
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from multicad_mcp.adapters.dxf import links
+from multicad_mcp.adapters.dxf import trace, traces
 from multicad_mcp.adapters.ezdxf_adapter import EzdxfAdapter
 from multicad_mcp.core import CADOperationError
 from multicad_mcp.web import api
@@ -22,8 +22,9 @@ MUROS = {"layer": "MUROS"}
 
 
 @pytest.fixture(autouse=True)
-def no_cache():
-    links.forget()
+def no_cache(tmp_path_factory, monkeypatch):
+    monkeypatch.setattr(traces, "FOLDER", tmp_path_factory.mktemp("cache"))
+    traces.forget()
 
 
 @pytest.fixture
@@ -213,8 +214,8 @@ def test_objects_that_only_have_a_picture_are_kept(host, tmp_path, monkeypatch):
     proxy = ACADProxyEntity.new(doc=drawing)
     drawing.entitydb.add(proxy)
     drawing.modelspace().add_entity(proxy)
-    links.make_plain(drawing)
-    assert [e.dxftype() for e in drawing.modelspace()] == ["LINE", "LINE"]
+    made = trace.trace_layout(drawing, drawing.modelspace(), is_reference=True)
+    assert made.kind.tolist() == [trace.LINE, trace.LINE]
 
 
 def test_a_file_is_read_again_only_if_it_changes(host, tmp_path, monkeypatch):
@@ -270,7 +271,6 @@ def test_the_lists_of_the_page_do_not_have_what_is_in_the_references(
     assert client.get("/api/cad/plan").json()["plan"]["missing"] == []
     client.post("/api/cad/refresh?reconnect=false")
     assert client.get("/api/cad/layers").json() == before
-    assert len(before["layers"]) < len(host._dxf.layers)
 
 
 # ----- Images -----
@@ -350,7 +350,7 @@ def test_a_window_cuts_the_image(host, tmp_path):
     assert shape["matrix"] == pytest.approx([2500, 0, 0, 2500, 250e3, 250e3], abs=1)
     x = y = 0
     corners = set()
-    for step_x, step_y in re.findall(r"(-?\d+) (-?\d+)", shape["paths"][0]):
+    for step_x, step_y in re.findall(r"(-?\d+)(?: |(?=-))(-?\d+)", shape["paths"][0]):
         x, y = x + int(step_x), y + int(step_y)
         corners.add((x, y))
     # The window starts at 375_000 and ends down at 375_000: it cuts two sides

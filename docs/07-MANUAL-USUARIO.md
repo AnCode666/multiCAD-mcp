@@ -77,7 +77,7 @@ La primera vez que abras un DWG, puede que la página te pida descargar CADCraft
 - **Modelo y presentaciones**: las pestañas de abajo.
 - **Capas**: la lista de la derecha las apaga y enciende, solo en la página. Si el plano tiene referencias externas, imágenes, PDF o tablas de Excel enlazadas, sale su estructura: cada archivo dentro del que lo contiene. Al apagar una referencia se apaga todo lo que tiene dentro. Lo que la página no dibuja lleva la marca «no se dibuja».
 - **Medir**: en el modelo, haz clic dentro de un contorno cerrado para ver su superficie y su perímetro.
-- **Archivos enlazados**: también se ven las imágenes y las referencias externas. Se buscan en la ruta que guarda el plano, absoluta o relativa, y después en la carpeta del plano. Los PDF no se dibujan. Si falta algo, un aviso a la derecha dice qué.
+- **Archivos enlazados**: también se ven las imágenes y las referencias externas. Se buscan en la ruta que guarda el plano, absoluta o relativa, y después en la carpeta del plano. Los PDF no se dibujan. Si falta algo, un aviso a la derecha dice qué. Con muchas referencias grandes, la primera vez puede tardar un minuto o más; las siguientes, unos segundos.
 - **Compartir**: «Descargar HTML» guarda una página que cualquiera puede abrir sin un CAD.
 
 ### Las otras secciones

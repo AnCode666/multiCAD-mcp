@@ -11,6 +11,7 @@ function createPlan(host, plan, previous) {
     const LARGE = 300000; // Characters. Above this, moving only shifts the last image
     const REST_MS = 150;
     const CLICK_PX = 4;
+    const TINY_PX = 3; // A filled area below this, such as a letter, is only a spot
     const FILE = 'file:'; // Instead of a layer: what comes from a linked file
 
     const make = (tag, className, text) => {
@@ -52,10 +53,10 @@ function createPlan(host, plan, previous) {
 
     const shapes = plan.shapes.map(shape => ({
         ...shape,
-        paths: shape.paths.map(path => new Path2D(path))
+        paths: shape.paths.map((text, i) => ({ text, box: shape.boxes[i], path: null }))
     }));
     const isLarge = plan.shapes.reduce(
-        (total, shape) => total + shape.paths.join('').length, 0
+        (total, shape) => shape.paths.reduce((sum, path) => sum + path.length, total), 0
     ) > LARGE;
     const pictures = new Map(Object.entries(plan.images).map(([key, data]) => {
         const picture = new Image();
@@ -89,6 +90,9 @@ function createPlan(host, plan, previous) {
         target.setTransform(view.scale, 0, 0, view.scale, view.x, view.y);
         target.lineCap = target.lineJoin = 'round';
         const pixel = (window.devicePixelRatio || 1) / view.scale;
+        const left = -view.x / view.scale, top = -view.y / view.scale;
+        const right = left + canvas.width / view.scale, bottom = top + canvas.height / view.scale;
+        const tiny = TINY_PX / view.scale;
         for (const shape of shapes) {
             if (hidden.has(shape.layer)) continue;
             if (shape.image) {
@@ -97,9 +101,16 @@ function createPlan(host, plan, previous) {
             }
             target.fillStyle = target.strokeStyle = shape.color;
             target.lineWidth = Math.max(1, shape.weight * 3) * pixel;
-            for (const path of shape.paths) {
-                if (shape.weight) target.stroke(path);
-                else target.fill(path, 'evenodd');
+            const margin = target.lineWidth;
+            for (const piece of shape.paths) {
+                const [x1, y1, x2, y2] = piece.box;
+                if (x2 + margin < left || x1 - margin > right || y2 + margin < top || y1 - margin > bottom) continue;
+                if (shape.weight) target.stroke(shapeOf(piece));
+                else if (x2 - x1 < tiny && y2 - y1 < tiny) {
+                    target.globalAlpha = 0.5;
+                    target.fillRect(x1, y1, x2 - x1, y2 - y1);
+                    target.globalAlpha = 1;
+                } else target.fill(shapeOf(piece), 'evenodd');
             }
         }
         if (selected && !hidden.has(selected.layer)) {
@@ -112,12 +123,21 @@ function createPlan(host, plan, previous) {
         imageView = { ...view };
     }
 
+    /** Most of a large drawing may never be seen: its paths are read when they are. */
+    function shapeOf(piece) {
+        if (!piece.path) {
+            piece.path = new Path2D(piece.text);
+            piece.text = '';
+        }
+        return piece.path;
+    }
+
     function drawPicture(target, shape) {
         const picture = pictures.get(shape.image);
         if (!picture.naturalWidth) return; // Not ready yet
-        for (const path of shape.paths) {
+        for (const piece of shape.paths) {
             target.save();
-            target.clip(path, 'evenodd');
+            target.clip(shapeOf(piece), 'evenodd');
             target.transform(...shape.matrix);
             target.globalAlpha = shape.opacity;
             target.drawImage(picture, 0, 0, ...shape.size);

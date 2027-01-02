@@ -1,14 +1,13 @@
 """The tables of a drawing that come from a file, such as an Excel one."""
 
 from pathlib import PureWindowsPath
-from typing import Any, Dict, Optional
+from typing import Dict
 
 from ezdxf.document import Drawing
 from ezdxf.entities import DXFTagStorage
 
 _SOURCE = 302  # In a link: C:\works\data.xlsx!Sheet1!A1:C4
 _USERS = 330  # In a link: the tables that use it, among others
-_MARK = "MULTICAD_MCP_FILE"
 
 
 def read_table_links(drawing: Drawing) -> Dict[str, str]:
@@ -23,19 +22,3 @@ def read_table_links(drawing: Drawing) -> Dict[str, str]:
         if name:
             links.update({tag.value: name for tag in tags if tag.code == _USERS})
     return links
-
-
-def mark_file(drawing: Drawing, entity: Any, name: str) -> None:
-    """Write in a part of a table the file of the table, which is going to be lost."""
-    if not drawing.appids.has_entry(_MARK):
-        drawing.appids.add(_MARK)
-    entity.set_xdata(_MARK, [(1000, name)])
-
-
-def marked_file(entity: Any) -> Optional[str]:
-    """Return what mark_file wrote, or None."""
-    if not entity.has_xdata(_MARK):
-        return None
-    return next(
-        (tag.value for tag in entity.get_xdata(_MARK) if tag.code == 1000), None
-    )

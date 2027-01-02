@@ -91,8 +91,8 @@ class DxfDocument:
         # Folder of the real drawing, if its links are shown
         self.links_from: Optional[Path] = None
         self.is_cad_copy = False  # And not a file, which says less about them
-        self.has_links = False  # They are already here
-        self.needs_converter = False  # For some of them
+        self.references: Any = None  # Of that drawing, once they are looked for
+        self.traces: Dict[str, Any] = {}  # Layout -> what it draws
         self.warning = ""  # What was lost the last time it was converted
 
     @classmethod
