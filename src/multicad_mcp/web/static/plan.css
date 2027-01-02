@@ -124,3 +124,31 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+.plan-layers summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.plan-layers summary::before {
+    content: '▸';
+    color: #94a3b8;
+}
+
+.plan-layers details[open] > summary::before {
+    content: '▾';
+}
+
+.plan-layers summary small {
+    margin-left: auto;
+    color: #94a3b8;
+    font-weight: 400;
+}
+
+.plan-layers details label {
+    padding-left: 20px;
+}

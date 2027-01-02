@@ -47,7 +47,7 @@ It waits while its browser tab is hidden, or while a list of entities or a block
 - Shows model space with its colors, texts, blocks and hatches
 - The tabs under the drawing are the model and the layouts, as in the CAD. A layout is its sheet of paper with the model in its viewports. The ones that do not look from above are empty
 - Zoom with the wheel, move by dragging, and "Fit" to see everything
-- Turn layers on and off, only in the viewer
+- Turn layers on and off, only in the viewer. They are grouped by external reference, and a reference can be turned off as a whole
 - Click inside a closed polyline or circle to see its area, perimeter, layer, handle and name (the metadata `name`)
 
 The drawing is prepared after opening the page, pressing "Refresh" or changing the drawing or the CAD, and updated as the rest of the page. Layers that are off or frozen are not shown. The images and the external references are read from their own files and drawn; the DWG ones need CADCraft, which the page offers to install. They are looked for in the path that the drawing has, which can be full or start in the folder of the drawing, and then in that folder. PDF underlays, and the linked files in the mode without a CAD, are not drawn. Neither are they with "Open file…" if the page is open in another computer, as only that file arrives. A notice on the right names the files that are missing.
@@ -171,7 +171,7 @@ Get entities from the drawing, in pages: `?type=Circle&page=1&limit=500`. Withou
 
 ### GET `/api/cad/plan`
 
-Get the visible part of model space, or of a layout with `?layout=Layout1`. The paths are SVG, in whole numbers, and the longest side of the drawing is 1,000,000. A `weight` of 0 means that the shape is filled.
+Get the visible part of model space, or of a layout with `?layout=Layout1`. The paths are SVG, in whole numbers, and the longest side of the drawing is 1,000,000. A `weight` of 0 means that the shape is filled. The layers of an external reference are `reference|LAYER`.
 
 ```json
 {

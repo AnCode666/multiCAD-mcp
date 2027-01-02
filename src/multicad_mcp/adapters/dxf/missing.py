@@ -1,7 +1,7 @@
 """The linked files that are not drawn: external references, images and underlays."""
 
 from pathlib import PureWindowsPath
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from ezdxf.addons.drawing.recorder import Recorder
 from ezdxf.entities import Image, Insert
@@ -15,6 +15,8 @@ class LinkRecorder(Recorder):
         super().__init__()
         self._links: Set[str] = set()
         self.images: Dict[str, str] = {}  # None are drawn
+        # References that are being drawn, and the layer where each one is
+        self._inside: List[Tuple[str, str]] = []
 
     @property
     def missing(self) -> List[str]:
@@ -36,6 +38,34 @@ class LinkRecorder(Recorder):
         name = _missing_file(entity)
         if name and not (entity.dxftype() == "IMAGE" and self.has_image(entity)):
             self._links.add(name)
+        reference = _reference(entity)
+        if reference:
+            self._inside.append((reference, properties.layer))
+        elif self._inside and not isinstance(entity, Insert):
+            properties.layer = self._own_layer(properties.layer)
+
+    def exit_entity(self, entity: Any) -> None:
+        """Take note that an entity has been drawn."""
+        if _reference(entity):
+            self._inside.pop()
+
+    def _own_layer(self, layer: str) -> str:
+        """Return a layer of the reference, also for what is in the one of its place.
+
+        The color is already chosen. This is only the name that the page shows.
+        """
+        name, place = self._inside[-1]
+        if layer == place:  # It is in layer 0 of the reference
+            return f"{name}|0"
+        return layer if "|" in layer else f"{name}|{layer}"
+
+
+def _reference(entity: Any) -> Optional[str]:
+    """Return the name of the reference that an entity inserts, or None."""
+    block = entity.block() if isinstance(entity, Insert) else None
+    if block is None or block.block is None:
+        return None
+    return block.name if block.block.dxf.get("xref_path") else None
 
 
 def _missing_file(entity: Any) -> Optional[str]:

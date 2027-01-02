@@ -64,6 +64,7 @@ function createPlan(host, plan, previous) {
     }));
     const outlines = plan.outlines.map(outline => ({ ...outline, shape: new Path2D(outline.path) }));
     const hidden = new Set(previous ? previous.hidden : []);
+    const open = new Set(previous ? previous.open : []); // Branches of the tree of layers
     const context = canvas.getContext('2d');
     const image = document.createElement('canvas'); // Last complete drawing
     let imageView = null;
@@ -244,20 +245,65 @@ function createPlan(host, plan, previous) {
             button(t('Todas'), t('Mostrar todas las capas'), () => set(true)),
             button(t('Ninguna'), t('Ocultar todas las capas'), () => set(false))
         );
-        list.replaceChildren(all, ...plan.layers.map(layer => {
-            const label = make('label');
-            const box = make('input');
-            box.type = 'checkbox';
-            box.checked = !hidden.has(layer);
-            box.addEventListener('change', () => {
-                if (box.checked) hidden.delete(layer);
-                else hidden.add(layer);
-                paint(true);
-            });
-            label.append(box, make('span', '', layer));
-            label.title = layer;
-            return label;
-        }));
+        const groups = new Map([['', []]]); // Reference -> its layers, such as topo|WALLS
+        plan.layers.forEach(layer => {
+            const reference = layer.slice(0, Math.max(layer.indexOf('|'), 0));
+            if (!groups.has(reference)) groups.set(reference, []);
+            groups.get(reference).push(layer);
+        });
+        const branches = groups.size === 1
+            ? plan.layers.map(layer => layerRow(layer, layer))
+            : [...groups].filter(([, layers]) => layers.length).map(showBranch);
+        list.replaceChildren(all, ...branches);
+    }
+
+    function checkbox(layers, changed) {
+        const box = make('input');
+        box.type = 'checkbox';
+        box.addEventListener('change', () => {
+            layers.forEach(layer => box.checked ? hidden.delete(layer) : hidden.add(layer));
+            changed();
+            paint(true);
+        });
+        return box;
+    }
+
+    function layerRow(layer, name, changed = () => {}) {
+        const label = make('label');
+        const box = checkbox([layer], changed);
+        box.checked = !hidden.has(layer);
+        label.append(box, make('span', '', name));
+        label.title = name;
+        return label;
+    }
+
+    /** Show the drawing, or one of its references, with its layers inside. */
+    function showBranch([reference, layers]) {
+        const name = reference || plan.name;
+        const branch = make('details');
+        const title = make('summary');
+        const all = checkbox(layers, () => {
+            rows.forEach(row => { row.firstChild.checked = all.checked; });
+        });
+        const update = () => {
+            const off = layers.filter(layer => hidden.has(layer)).length;
+            all.checked = off < layers.length;
+            all.indeterminate = off > 0 && off < layers.length;
+        };
+        const rows = layers.map(layer => layerRow(
+            layer, reference ? layer.slice(reference.length + 1) : layer, update
+        ));
+        all.setAttribute('aria-label', t('Mostrar las capas de {name}', { name }));
+        title.title = name;
+        title.append(all, make('span', '', name), make('small', '', layers.length));
+        branch.open = open.has(reference);
+        branch.addEventListener('toggle', () => {
+            if (branch.open) open.add(reference);
+            else open.delete(reference);
+        });
+        branch.append(title, ...rows);
+        update();
+        return branch;
     }
 
     tools.append(
@@ -281,7 +327,7 @@ function createPlan(host, plan, previous) {
     observer.observe(stage);
 
     return {
-        state: () => ({ name: plan.name, layout: plan.layout, size: plan.size, view, hidden: [...hidden] }),
+        state: () => ({ name: plan.name, layout: plan.layout, size: plan.size, view, hidden: [...hidden], open: [...open] }),
         close: () => {
             observer.disconnect();
             clearTimeout(restTimer);

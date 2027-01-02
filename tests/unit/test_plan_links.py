@@ -85,6 +85,28 @@ def test_the_layers_are_as_in_the_main_drawing(host, tmp_path):
     assert not {"#ff0000", "#00ff00"} & colors(plan)
 
 
+def test_all_that_a_reference_has_is_in_its_own_layers(host, tmp_path):
+    """What is in layer 0 takes the layer where the reference is, but is still its own."""
+    topo, save = reference(tmp_path, "topo.dxf")
+    topo.blocks.new("marco").add_line((0, 0), (5, 5))  # In layer 0
+    topo.modelspace().add_line((0, 0), (5, 9))
+    topo.modelspace().add_blockref("marco", (0, 0))
+    topo.add_xref_def("sub.dxf", "sub")
+    topo.modelspace().add_blockref("sub", (0, 0), {"layer": "MUROS"})
+    save()
+    inner, save = reference(tmp_path, "sub.dxf")
+    inner.modelspace()[0].dxf.layer = "0"
+    save()
+    host._dxf.layers.add("REFS", color=4)
+    attach(host, "topo.dxf", "topo").dxf.layer = "REFS"
+    host._dxf.add_xref_def("sub.dxf", "sub")
+    host._dxf.blocks.get("sub").block.dxf.flags |= LOADED
+    plan = host.get_plan()
+    assert plan["layers"] == ["0", "sub|0", "topo|0", "topo|MUROS"]
+    color = {shape["layer"]: shape["color"] for shape in plan["shapes"]}
+    assert (color["topo|0"], color["sub|0"]) == ("#00ffff", "#ff0000")
+
+
 def test_its_blocks_are_not_the_ones_of_the_main_drawing(host, tmp_path):
     drawing, save = reference(tmp_path, "topo.dxf")
     drawing.blocks.new("marco").add_line((0, 0), (5, 5), {"color": 3})

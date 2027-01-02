@@ -67,6 +67,7 @@ const ENGLISH = {
     'Ninguna': 'None',
     'Mostrar todas las capas': 'Show all the layers',
     'Ocultar todas las capas': 'Hide all the layers',
+    'Mostrar las capas de {name}': 'Show the layers of {name}',
     'Haz clic dentro de un recinto cerrado para ver su superficie.': 'Click inside a closed outline to see its area.',
     'Para ver la superficie de un recinto, ve a la pestaña Modelo.': 'To see the area of an outline, go to the Model tab.',
     'El dibujo está vacío.': 'The drawing is empty.',

@@ -610,8 +610,8 @@ async function loadPlan() {
         planViewer?.close();
         plan = data.plan;
         planMs = performance.now() - start;
-        // The layers that are off are the same in all the tabs
-        const previous = { ...planStates.get(plan.layout), hidden: current?.hidden || [] };
+        // The list of layers is the same in all the tabs
+        const previous = { ...planStates.get(plan.layout), hidden: current?.hidden || [], open: current?.open || [] };
         planViewer = createPlan(container, plan, previous);
         if (plan.needs_converter) offerConverter(container.querySelector('.plan-missing'));
         setText('plan-name', '');
