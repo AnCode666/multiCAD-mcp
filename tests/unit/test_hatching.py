@@ -97,3 +97,21 @@ def test_an_empty_pattern_has_no_lines(model):
     hatch = add_hatch(model, SQUARE)
     hatch.pattern.lines = []
     assert hatch_lines(hatch, []) is None
+
+
+def test_an_arc_without_length_is_not_in_the_origin(model):
+    """ezdxf puts it there, so the hatch and the plan would reach it."""
+    corners = [(x + 5000, y + 5000) for x, y in SQUARE]
+    hatch = model.add_hatch()
+    hatch.set_pattern_fill("ANSI31", scale=1)
+    path = hatch.paths.add_edge_path()
+    path.add_arc(corners[0], 1, 20, 20.00000001)
+    for start, end in zip(corners, [*corners[1:], corners[0]]):
+        path.add_line(start, end)
+    hatch.paths.add_edge_path().add_arc(corners[0], 1, 20, 20.00000001)
+    length, _ = traced(model)
+    assert length == pytest.approx(100 * 50 / 3.175, rel=0.02)
+    assert trace.trace_layout(model.doc, model, False).vertices.min() > 4999
+    hatch.set_solid_fill()
+    assert trace.trace_layout(model.doc, model, False).vertices.min() > 4999
+    assert len(path.edges) == 5

@@ -4,6 +4,7 @@ It is done once for each file. What depends on the drawing that shows it, such a
 color of the layers and which ones are on, is only marked here, and decided later.
 """
 
+import copy
 import json
 import math
 import re
@@ -30,7 +31,7 @@ from ezdxf.addons.drawing.recorder import Recorder
 from ezdxf.document import Drawing
 from ezdxf.entities import Image as ImageEntity
 from ezdxf.entities import Insert
-from ezdxf.entities.boundary_paths import BoundaryPaths
+from ezdxf.entities.boundary_paths import ArcEdge, BoundaryPaths, EllipseEdge
 from ezdxf.layouts import Layout
 from ezdxf.math import BoundingBox2d, Matrix44, Vec2
 from ezdxf.npshapes import NumpyPath2d
@@ -55,6 +56,7 @@ ALL_SCALES = (0.0, math.inf)
 
 _NOT_CLOSED = 32  # Flag of a boundary of a hatch
 _MAX_GAP = 0.1  # Of its size
+_MIN_ANGLE = 1e-5  # Degrees
 
 POINT, LINE, FILL, LINES, CHILD, MISSING = range(6)
 
@@ -300,13 +302,13 @@ class _Frontend(UniversalFrontend):
     def _draw_copies(self, entity: Any, properties: Properties) -> None:
         """Draw each copy of an annotative object for the windows that show it."""
         copies = list(entity.virtual_entities())
-        scales = _windows_of_each([copy.dxf.layer for copy in copies])
+        scales = _windows_of_each([each.dxf.layer for each in copies])
         self.ctx.push_state(properties)
-        for copy, seen in zip(copies, scales):
+        for each, seen in zip(copies, scales):
             if seen:
-                copy.dxf.layer = entity.dxf.layer
+                each.dxf.layer = entity.dxf.layer
                 self._writer.scales = seen
-                self.draw_entities([copy])
+                self.draw_entities([each])
         self._writer.scales = ALL_SCALES
         self.ctx.pop_state()
 
@@ -318,7 +320,10 @@ class _Frontend(UniversalFrontend):
         A CAD keeps the ones that failed. To close them would fill what is not theirs.
         """
         paths = entity.paths
-        entity.paths = BoundaryPaths([path for path in paths if not _is_open(path)])
+        closed = [_without_dots(path) for path in paths if not _is_open(path)]
+        entity.paths = BoundaryPaths(
+            [path for path in closed if getattr(path, "edges", True)]
+        )
         try:
             super().draw_hatch_entity(entity, properties, loops=loops)
         finally:
@@ -418,6 +423,22 @@ def _is_open(path: Any) -> bool:
     start, end = points[0], path.edges[-1].end_point
     size = BoundingBox2d([*points, end]).size.magnitude
     return bool((end - start).magnitude > _MAX_GAP * size)
+
+
+def _without_dots(path: Any) -> Any:
+    """Return a boundary without its arcs of no length: ezdxf has them in the origin."""
+    edges = getattr(path, "edges", [])
+    kept = [edge for edge in edges if not _is_dot(edge)]
+    if len(kept) == len(edges):
+        return path
+    path = copy.copy(path)
+    path.edges = kept
+    return path
+
+
+def _is_dot(edge: Any) -> bool:
+    is_arc = isinstance(edge, (ArcEdge, EllipseEdge))
+    return is_arc and abs(edge.end_angle - edge.start_angle) < _MIN_ANGLE
 
 
 def _is_reference(block: Any) -> bool:

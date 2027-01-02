@@ -27,7 +27,7 @@ from multicad_mcp.core.config import USER_DIR
 logger = logging.getLogger(__name__)
 
 FOLDER = USER_DIR / "cache"
-_VERSION = 3  # To change when a trace of the same file would be another one
+_VERSION = 4  # To change when a trace of the same file would be another one
 _MAX_KEPT = 2 << 30  # Bytes in the folder
 _SMALL = 1 << 20  # Bytes. Starting a process for less is slower
 _MAX_PROCESSES = min(8, max(1, (os.cpu_count() or 2) // 2))

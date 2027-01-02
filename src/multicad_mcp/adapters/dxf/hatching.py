@@ -73,7 +73,7 @@ def _lines(baseline: Any, starts: Any, ends: Any) -> Any:
     # through a corner is counted once, or twice if the corner only touches it
     first = np.ceil(np.minimum(from_line, to_line)).astype(np.int64)
     count = np.ceil(np.maximum(from_line, to_line)).astype(np.int64) - first
-    if count.sum() > _MAX_LINES:
+    if count.sum() > 2 * _MAX_LINES:  # Each line has two
         raise DenseHatchingLinesError("too many lines")
     side = np.repeat(np.arange(len(count)), count)
     line = first[side] + within(count)
