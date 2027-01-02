@@ -148,3 +148,94 @@ def test_another_page_cannot_send_a_file(page):
     headers = {"origin": "http://example.com"}
     answer = page.post("/api/file?name=a.dxf", content=dxf("A"), headers=headers)
     assert answer.status_code == 403
+
+
+# ----- Chosen in a window of this computer, so its folder is known -----
+
+
+@pytest.fixture
+def here(page):
+    """The page in the same computer as the server."""
+    return TestClient(
+        api.api_app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000)
+    )
+
+
+def choose(here, monkeypatch, path, **params):
+    monkeypatch.setattr(api, "choose_file", lambda title: path)
+    return here.post("/api/file/choose", params=params).json()
+
+
+@pytest.fixture
+def project(tmp_path):
+    """Return what writes a drawing with a reference that has a red line."""
+
+    def write(reference_path, flags=0):
+        title_block = ezdxf.new("R2018")
+        title_block.modelspace().add_line((0, 0), (9, 9), {"color": 1})
+        for folder in ("bases", "planos"):
+            (tmp_path / folder).mkdir(exist_ok=True)
+        title_block.saveas(tmp_path / "bases" / "Cajetín.dxf")
+        host = ezdxf.new("R2018")
+        host.add_xref_def(str(reference_path), "Cajetín")
+        host.blocks.get("Cajetín").block.dxf.flags |= flags
+        host.modelspace().add_blockref("Cajetín", (0, 0))
+        host.saveas(tmp_path / "planos" / "plano.dxf")
+        return tmp_path / "planos" / "plano.dxf"
+
+    return write
+
+
+@pytest.mark.parametrize("kind", ["relative", "absolute", "same folder"])
+def test_a_chosen_file_finds_its_references(here, monkeypatch, project, tmp_path, kind):
+    paths = {
+        "relative": r"..\bases\Cajetín.dxf",
+        "absolute": tmp_path / "bases" / "Cajetín.dxf",
+        "same folder": r"X:\de otro\Cajetín.dxf",
+    }
+    path = project(paths[kind])
+    if kind == "same folder":
+        (tmp_path / "bases" / "Cajetín.dxf").rename(path.parent / "Cajetín.dxf")
+    before = path.read_bytes()
+    assert choose(here, monkeypatch, path) == {"success": True, "name": "plano.dxf"}
+    plan = read(here, "plan")["plan"]
+    assert plan["missing"] == []
+    assert "#ff0000" in {shape["color"] for shape in plan["shapes"]}
+    assert str(tmp_path) not in str(plan)
+    assert path.read_bytes() == before
+
+
+def test_a_reference_that_is_nowhere(here, monkeypatch, project):
+    choose(here, monkeypatch, project(r"..\otra\Nada.dxf"))
+    assert read(here, "plan")["plan"]["missing"] == ["Nada.dxf"]
+
+
+def test_nothing_is_chosen(here, monkeypatch):
+    send(here, "a.dxf", dxf("A"))
+    assert choose(here, monkeypatch, None)["cancelled"]
+    assert shown_file(here)["name"] == "a.dxf"
+
+
+def test_the_same_file_again_after_the_converter(here, monkeypatch, project):
+    path = project(r"..\bases\Cajetín.dxf")
+    choose(here, monkeypatch, path)
+    path.write_bytes(dxf("NUEVA"))
+
+    def no_window(title):
+        raise AssertionError("it is already chosen")
+
+    monkeypatch.setattr(api, "choose_file", no_window)
+    assert here.post("/api/file/choose?again=true").json()["success"]
+    assert read(here, "plan")["plan"]["layers"] == ["NUEVA"]
+
+
+def test_a_chosen_file_that_cannot_be_read(here, monkeypatch, tmp_path):
+    for name in ("no.dxf", "b.exe"):
+        result = choose(here, monkeypatch, tmp_path / name)
+        assert (result["success"], result["name"]) == (False, name)
+
+
+def test_the_window_is_only_for_this_computer(page, here):
+    assert page.post("/api/file/choose").status_code == 403
+    status = [x.get("/api/cad/status").json()["status"] for x in (page, here)]
+    assert [x["can_choose"] for x in status] == [False, True]

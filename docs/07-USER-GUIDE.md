@@ -77,7 +77,7 @@ The first time you open a DWG file, the page may ask to download CADCraft (97 MB
 - **Model and layouts**: the tabs at the bottom.
 - **Layers**: the list on the right turns them on and off, only in the page.
 - **Measure**: in the model, click inside a closed outline to see its area and perimeter.
-- **Linked files**: the images and external references of a drawing of the CAD are drawn. With "Open file…" they are not, because the page only gets that file. PDFs are never drawn. If anything is missing, a notice on the right says what.
+- **Linked files**: the images and external references are drawn too. They are looked for in the path that the drawing has, full or relative, and then in the folder of the drawing. PDFs are not drawn. If anything is missing, a notice on the right says what.
 - **Share**: "Download HTML" saves a page that anyone can open without a CAD.
 
 ### The other sections

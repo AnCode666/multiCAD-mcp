@@ -29,6 +29,7 @@ def host(tmp_path):
     adapter = EzdxfAdapter()
     adapter._model.add_line((0, 0), (200, 0))
     adapter.document.links_from = tmp_path
+    adapter.document.is_cad_copy = True
     return adapter
 
 

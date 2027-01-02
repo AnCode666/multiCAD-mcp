@@ -1,7 +1,7 @@
 """Loads the external references of a copy of a drawing, to show them in the page.
 
-The CAD gives their places, which ones are loaded and the state of their layers. What
-they have is read from their own files, which are never written.
+The drawing gives their paths, their places and the state of their layers. What they have
+is read from their own files, which are never written.
 """
 
 import logging
@@ -53,6 +53,10 @@ def find_file(folder: Path, name: str) -> Optional[Path]:
 def load_references(document: DxfDocument, folder: Path) -> bool:
     """Put in a drawing what its references have. It is for a copy, as it changes.
 
+    Args:
+        document: Drawing, which says the path of each reference.
+        folder: The one of the real drawing. The relative paths start there.
+
     Returns:
         Whether some could not be read because the DWG converter is not ready.
     """
@@ -61,13 +65,17 @@ def load_references(document: DxfDocument, folder: Path) -> bool:
     references = {
         block.name.lower(): block for block in drawing.blocks if _is_reference(block)
     }
+    # A file may not say which ones are loaded: the DWG converter loses it
+    says_loaded = document.is_cad_copy or any(
+        _definition(block).dxf.flags & _LOADED for block in references.values()
+    )
     used: Dict[Tuple[str, int, int], Drawing] = {}
     needs_converter = False
     for block in references.values():
         path = find_file(folder, _definition(block).dxf.get("xref_path", ""))
         if path is None:
             logger.warning(f"The file of the reference {block.name} is not found")
-        elif not _definition(block).dxf.flags & _LOADED:
+        elif says_loaded and not _definition(block).dxf.flags & _LOADED:
             _set_plain(block)  # The user does not want to see it
         else:
             try:

@@ -18,7 +18,10 @@ function drawingUrl(what, params = {}) {
 
 function setupDrawings() {
     const input = document.getElementById('file-input');
-    document.getElementById('open-file').addEventListener('click', () => input.click());
+    document.getElementById('open-file').addEventListener('click', () => {
+        if (cadStatus.can_choose) openDrawing('', chooseFile);
+        else input.click(); // The page is in another computer: only that file arrives
+    });
     input.addEventListener('change', () => {
         const [file] = input.files;
         if (file) openFile(file).finally(() => { input.value = ''; }); // To open it again
@@ -45,28 +48,46 @@ async function showSource(wanted) {
 
 // ----- Files -----
 
-async function openFile(file) {
+function openFile(file) {
     if (!/\.(dwg|dxf)$/i.test(file.name)) {
         showToast(t('Solo se pueden abrir archivos DWG y DXF'), 'error');
-        return;
+        return Promise.resolve();
     }
+    return openDrawing(file.name, () => sendFile(file));
+}
+
+/**
+ * Show the file that the server opens.
+ * @param {string} name - If it is known.
+ * @param {Function} open - Asks the server, and returns its answer. Gets whether it is the second time.
+ */
+async function openDrawing(name, open) {
     const button = document.getElementById('open-file');
     button.disabled = true;
     button.textContent = t('Abriendo…');
     try {
-        let result = await sendFile(file);
-        if (result.needs_converter && await installConverter()) result = await sendFile(file);
+        let result = await open(false);
+        if (result.needs_converter && await installConverter()) result = await open(true);
         else if (result.needs_converter) return;
+        if (result.cancelled) return;
+        name = result.name || name;
         if (!result.success) throw new Error(result.error);
         await showSource('file');
-        showToast(t('{name} abierto', { name: file.name }), 'success');
+        showToast(t('{name} abierto', { name }), 'success');
     } catch (err) {
         console.error('Open file error:', err);
-        showToast(t('No se pudo leer {name}. Puede estar dañado: el motivo está en la Consola.', { name: file.name }), 'error');
+        showToast(t('No se pudo leer {name}. Puede estar dañado: el motivo está en la Consola.', { name }), 'error');
     } finally {
         button.disabled = false;
         button.textContent = t('Abrir archivo…');
     }
+}
+
+/** Ask in a window of Windows. So the server knows the folder, and finds the references. */
+async function chooseFile(again) {
+    const params = new URLSearchParams({ title: t('Abrir archivo…'), again });
+    const res = await fetch(`/api/file/choose?${params}`, { method: 'POST' });
+    return res.json();
 }
 
 async function sendFile(file) {
@@ -93,7 +114,9 @@ function offerConverter(notice) {
     button.addEventListener('click', async () => {
         button.disabled = true;
         try {
-            if (await installConverter()) await refreshNow();
+            if (!await installConverter()) return;
+            if (source === 'file') await openDrawing(shown.current_drawing, () => chooseFile(true));
+            else await refreshNow();
         } catch (err) {
             showToast(t('No se pudo descargar CADCraft: {error}', { error: err.message }), 'error');
         } finally {

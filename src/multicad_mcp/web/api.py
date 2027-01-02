@@ -22,6 +22,7 @@ from multicad_mcp.core import (
     get_config,
     get_supported_cads,
 )
+from multicad_mcp.web.choose_file import choose_file
 from multicad_mcp.web.details import read_details
 from multicad_mcp.web.page_file import PageFile
 
@@ -153,10 +154,46 @@ async def api_file_open(request: Request, name: str = Query(min_length=1)) -> di
         await page_file.receive(request, name)
         return {"success": True}
     except Exception as e:
-        logger.error(f"Failed to open {name}: {e}")
-        # The message is for the assistant, which can install it
-        needs_converter = "install_cadcraft" in str(e)
-        return {"success": False, "error": str(e), "needs_converter": needs_converter}
+        return _not_opened(name, e)
+
+
+def _not_opened(name: str, error: Exception) -> dict:
+    logger.error(f"Failed to open {name}: {error}")
+    # The message is for the assistant, which can install it
+    needs_converter = "install_cadcraft" in str(error)
+    return {"success": False, "error": str(error), "needs_converter": needs_converter}
+
+
+def _is_this_computer(request: Request) -> bool:
+    return request.client is not None and request.client.host in _LOCAL_HOSTS
+
+
+@api_app.post("/api/file/choose")
+def api_file_choose(
+    request: Request,
+    title: str = Query(default="", max_length=100),
+    again: bool = False,
+) -> dict:
+    """Let the user choose a file in a window of this computer, and show it.
+
+    The page never says the path: it could ask for any file.
+
+    Args:
+        title: Of the window.
+        again: Open the last one that was chosen, without asking.
+    """
+    if not _is_this_computer(request):
+        raise HTTPException(403, "The window would open in another computer")
+    path = None
+    try:
+        path = page_file.path if again else choose_file(title or "multiCAD-mcp")
+        if path is None:
+            return {"success": False, "cancelled": True}
+        page_file.open_path(path)
+        return {"success": True, "name": path.name}
+    except Exception as e:
+        name = path.name if path else "a file"
+        return {**_not_opened(name, e), "name": path.name if path else ""}
 
 
 @api_app.post("/api/file/converter")
@@ -419,7 +456,7 @@ def api_cad_switch_drawing(request: SwitchDrawingRequest) -> dict:
 
 
 @api_app.get("/api/cad/status")
-async def api_cad_status() -> dict:
+async def api_cad_status(request: Request) -> dict:
     """Get current CAD connection status (from cache), and the file of the page."""
     file = page_file.details
     return {
@@ -433,6 +470,7 @@ async def api_cad_status() -> dict:
             "total_entities": _cache.get("total_entities", 0),
             "entity_counts": _cache.get("entity_counts", {}),
             "calls": calls_done(),  # To know when to refresh
+            "can_choose": _is_this_computer(request),
             "file": file
             and {key: file[key] for key in file if key not in ("layers", "blocks")},
         },
