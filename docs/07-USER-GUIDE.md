@@ -75,7 +75,7 @@ The first time you open a DWG file, the page may ask to download CADCraft (97 MB
 
 - **Zoom** with the wheel, and **move** by dragging. "Fit" shows everything.
 - **Model and layouts**: the tabs at the bottom.
-- **Layers**: the list on the right turns them on and off, only in the page. If the drawing has external references, each one has its layers inside, and can be turned off as a whole.
+- **Layers**: the list on the right turns them on and off, only in the page. If the drawing has external references, images, PDF files or linked Excel tables, their structure is shown: each file inside the one that contains it. Turning a reference off turns off all it contains. What the page does not draw is marked as "not drawn".
 - **Measure**: in the model, click inside a closed outline to see its area and perimeter.
 - **Linked files**: the images and external references are drawn too. They are looked for in the path that the drawing has, full or relative, and then in the folder of the drawing. PDFs are not drawn. If anything is missing, a notice on the right says what.
 - **Share**: "Download HTML" saves a page that anyone can open without a CAD.

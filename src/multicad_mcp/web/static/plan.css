@@ -143,12 +143,33 @@
     content: '▾';
 }
 
-.plan-layers summary small {
+.plan-layers small {
+    flex-shrink: 0;
     margin-left: auto;
     color: #94a3b8;
     font-weight: 400;
 }
 
-.plan-layers details label {
-    padding-left: 20px;
+.plan-layers .plan-file {
+    font-weight: 600;
+}
+
+.plan-not-drawn {
+    display: flex;
+    gap: 8px;
+    color: #94a3b8;
+}
+
+.plan-layers details > :not(summary) {
+    margin-left: 4px;
+    padding-left: 12px;
+    border-left: 1px solid #2e3f55;
+}
+
+.plan-layers .plan-own > summary {
+    font-weight: 400;
+}
+
+.plan-not-drawn span { /* As the names with a checkbox */
+    margin: 2px 0 2px 21px;
 }

@@ -11,6 +11,7 @@ function createPlan(host, plan, previous) {
     const LARGE = 300000; // Characters. Above this, moving only shifts the last image
     const REST_MS = 150;
     const CLICK_PX = 4;
+    const FILE = 'file:'; // Instead of a layer: what comes from a linked file
 
     const make = (tag, className, text) => {
         const element = document.createElement(tag);
@@ -64,7 +65,8 @@ function createPlan(host, plan, previous) {
     }));
     const outlines = plan.outlines.map(outline => ({ ...outline, shape: new Path2D(outline.path) }));
     const hidden = new Set(previous ? previous.hidden : []);
-    const open = new Set(previous ? previous.open : []); // Branches of the tree of layers
+    const open = new Map(previous ? previous.open : []); // Branch of the tree of layers -> if it is open
+    let boxes = []; // Of that tree, with the layers of each one
     const context = canvas.getContext('2d');
     const image = document.createElement('canvas'); // Last complete drawing
     let imageView = null;
@@ -245,64 +247,102 @@ function createPlan(host, plan, previous) {
             button(t('Todas'), t('Mostrar todas las capas'), () => set(true)),
             button(t('Ninguna'), t('Ocultar todas las capas'), () => set(false))
         );
-        const groups = new Map([['', []]]); // Reference -> its layers, such as topo|WALLS
+        const place = (path, name) => ({ path, name, layers: [], files: [], notDrawn: [], inside: new Map() });
+        const tree = place('', plan.name);
+        const find = text => { // Such as topo|sub|WALLS: the references, and its name
+            const names = text.split('|');
+            const name = names.pop();
+            return [name, names.reduce((parent, reference) => {
+                const path = `${parent.path}${reference}|`;
+                if (!parent.inside.has(reference)) {
+                    parent.inside.set(reference, place(path, reference));
+                }
+                return parent.inside.get(reference);
+            }, tree)];
+        };
         plan.layers.forEach(layer => {
-            const reference = layer.slice(0, Math.max(layer.indexOf('|'), 0));
-            if (!groups.has(reference)) groups.set(reference, []);
-            groups.get(reference).push(layer);
+            const [name, owner] = find(layer);
+            if (name.startsWith(FILE)) owner.files.push({ layer, name: name.slice(FILE.length) });
+            else owner.layers.push({ layer, name });
         });
-        const branches = groups.size === 1
-            ? plan.layers.map(layer => layerRow(layer, layer))
-            : [...groups].filter(([, layers]) => layers.length).map(showBranch);
-        list.replaceChildren(all, ...branches);
+        plan.not_drawn.forEach(text => {
+            const [name, owner] = find(text);
+            owner.notDrawn.push(name);
+        });
+        boxes = [];
+        list.replaceChildren(all, ...(hasFiles(tree) ? [showReference(tree)] : tree.layers.map(showLayer)));
+        showChecks();
     }
 
-    function checkbox(layers, changed) {
+    function checkbox(layers) {
         const box = make('input');
         box.type = 'checkbox';
         box.addEventListener('change', () => {
             layers.forEach(layer => box.checked ? hidden.delete(layer) : hidden.add(layer));
-            changed();
+            showChecks();
             paint(true);
         });
+        boxes.push({ box, layers });
         return box;
     }
 
-    function layerRow(layer, name, changed = () => {}) {
+    function showChecks() {
+        boxes.forEach(({ box, layers }) => {
+            const off = layers.filter(layer => hidden.has(layer)).length;
+            box.checked = off < layers.length;
+            box.indeterminate = off > 0 && off < layers.length;
+        });
+    }
+
+    function showLayer({ layer, name }) {
         const label = make('label');
-        const box = checkbox([layer], changed);
-        box.checked = !hidden.has(layer);
-        label.append(box, make('span', '', name));
+        label.append(checkbox([layer]), make('span', '', name));
         label.title = name;
         return label;
     }
 
-    /** Show the drawing, or one of its references, with its layers inside. */
-    function showBranch([reference, layers]) {
-        const name = reference || plan.name;
+    const hasFiles = ({ files, notDrawn, inside }) => files.length + notDrawn.length + inside.size > 0;
+
+    function showFile(file) {
+        const row = showLayer(file);
+        row.className = 'plan-file';
+        return row;
+    }
+
+    function showNotDrawn(name) {
+        const row = make('div', 'plan-file plan-not-drawn');
+        row.title = name;
+        row.append(make('span', '', name), make('small', '', t('no se dibuja')));
+        return row;
+    }
+
+    /** Show the drawing or a reference, with its layers and the files linked in it. */
+    function showReference(owner) {
+        const { path, name, layers, files, notDrawn, inside } = owner;
+        const rows = layers.map(showLayer);
+        const all = plan.layers.filter(layer => layer.startsWith(path));
+        if (!hasFiles(owner)) return showBranch(path, name, all, rows, false);
+        const branches = [
+            ...[...inside.values()].map(showReference), ...files.map(showFile), ...notDrawn.map(showNotDrawn)
+        ];
+        if (rows.length) {
+            const own = showBranch(`${path}|`, t('Capas'), layers.map(({ layer }) => layer), rows, false);
+            own.classList.add('plan-own');
+            branches.unshift(own);
+        }
+        return showBranch(path, name, all, branches, true); // All the references are seen
+    }
+
+    function showBranch(key, name, layers, rows, isOpen) {
         const branch = make('details');
         const title = make('summary');
-        const all = checkbox(layers, () => {
-            rows.forEach(row => { row.firstChild.checked = all.checked; });
-        });
-        const update = () => {
-            const off = layers.filter(layer => hidden.has(layer)).length;
-            all.checked = off < layers.length;
-            all.indeterminate = off > 0 && off < layers.length;
-        };
-        const rows = layers.map(layer => layerRow(
-            layer, reference ? layer.slice(reference.length + 1) : layer, update
-        ));
-        all.setAttribute('aria-label', t('Mostrar las capas de {name}', { name }));
+        const box = checkbox(layers);
+        box.setAttribute('aria-label', t('Mostrar las capas de {name}', { name }));
         title.title = name;
-        title.append(all, make('span', '', name), make('small', '', layers.length));
-        branch.open = open.has(reference);
-        branch.addEventListener('toggle', () => {
-            if (branch.open) open.add(reference);
-            else open.delete(reference);
-        });
+        title.append(box, make('span', '', name), make('small', '', layers.filter(layer => !layer.includes(FILE)).length));
+        branch.open = open.has(key) ? open.get(key) : isOpen;
+        branch.addEventListener('toggle', () => open.set(key, branch.open));
         branch.append(title, ...rows);
-        update();
         return branch;
     }
 

@@ -20,6 +20,7 @@ from ezdxf.proxygraphic import ProxyGraphicError
 from ezdxf.xref import ConflictPolicy, Loader
 
 from multicad_mcp.adapters.dxf.base import DxfDocument
+from multicad_mcp.adapters.dxf.tables import mark_file, read_table_links
 from multicad_mcp.core import CADOperationError
 
 logger = logging.getLogger(__name__)
@@ -132,6 +133,7 @@ def make_plain(drawing: Drawing) -> None:
 
     They are the ones of other programs, such as Civil 3D, and the tables.
     """
+    files = read_table_links(drawing)
     for layout in (drawing.modelspace(), *drawing.blocks):
         if layout.is_any_paperspace:
             continue
@@ -146,8 +148,11 @@ def make_plain(drawing: Drawing) -> None:
             except (ProxyGraphicError, ezdxf.DXFError) as e:
                 logger.debug(f"{entity} is not shown: {e}")
                 continue
+            file = files.get(entity.dxf.handle)
             for part in parts:
                 layout.add_entity(part)
+                if file:
+                    mark_file(drawing, part, file)
             entity.destroy()
         layout.purge()  # All at once: one by one takes minutes
 

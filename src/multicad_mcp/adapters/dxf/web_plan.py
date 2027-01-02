@@ -20,6 +20,7 @@ from multicad_mcp.adapters.dxf.pictures import (
     PictureRecorder,
 )
 from multicad_mcp.adapters.dxf.plot import PathBackend, record
+from multicad_mcp.adapters.dxf.tables import read_table_links
 from multicad_mcp.adapters.mixins.annotation_mixin import metadata_name
 from multicad_mcp.adapters.mixins.entity_data_mixin import drawing_units
 from multicad_mcp.adapters.outline_geometry import (
@@ -49,8 +50,11 @@ def build_plan(
         Dictionary with ``name``, ``layout`` (None for the model), ``layouts`` (names,
         in the order of their tabs), ``units`` and ``metres`` (None if unknown), ``size`` (width and
         height), ``background``, ``missing`` (names of the linked files that are seen in
-        the CAD and not here), ``needs_converter`` (if it would show some of them),
-        ``images`` (key and data), ``layers`` (names), ``shapes`` (layer, color, weight
+        the CAD and not here), ``not_drawn`` (the same, after the references that have
+        them: ``topo|photo.png``), ``needs_converter`` (if it would show some of them),
+        ``images`` (key and data), ``layers`` (names. The ones of a reference go after it,
+        ``topo|WALLS``, and an image or a linked table has its file instead,
+        ``file:photo.png``), ``shapes`` (layer, color, weight
         and SVG paths; a weight of 0 means filled; or an image with its size, matrix and
         opacity, where the paths are what is seen of it) and ``outlines``: the closed
         polylines and circles, first the smallest ones, with handle, layer, name, area,
@@ -61,6 +65,7 @@ def build_plan(
     frontend: Type[Frontend] = Frontend
     if document.links_from:
         recording, frontend = PictureRecorder(), PictureFrontend
+    recording.tables = read_table_links(document.drawing)
     record(document.drawing, recording, configuration, layout, frontend)
     player = recording.player()
     paper = None if layout is None else read_paper(layout)
@@ -76,6 +81,7 @@ def build_plan(
         "size": [0, 0],
         "background": _background(layout, paper),
         "missing": recording.missing,
+        "not_drawn": recording.not_drawn,
         "needs_converter": document.needs_converter,
         "images": recording.images,
         "layers": [],
@@ -196,7 +202,9 @@ class _Shapes(PathBackend):
 
     def _add(self, path: str, properties: Any, fill: bool) -> None:
         weight = 0.0 if fill else max(properties.lineweight, 0.05)
-        layer = self._names.get(properties.layer.lower(), properties.layer)
+        places = properties.layer.split("|")
+        name = "|".join(places[-2:])  # As the drawing has it: reference|layer
+        layer = "|".join([*places[:-2], self._names.get(name.lower(), name)])
         self._parts.append(((layer, properties.color, weight), path))
 
     @staticmethod

@@ -6,7 +6,9 @@ import re
 
 import ezdxf
 import pytest
+from ezdxf.entities import factory
 from ezdxf.entities.acad_proxy_entity import ACADProxyEntity
+from ezdxf.lldxf.extendedtags import ExtendedTags
 from fastapi.testclient import TestClient
 from PIL import Image
 
@@ -16,6 +18,7 @@ from multicad_mcp.core import CADOperationError
 from multicad_mcp.web import api
 
 LOADED, OVERLAY = 32, 8
+MUROS = {"layer": "MUROS"}
 
 
 @pytest.fixture(autouse=True)
@@ -102,9 +105,23 @@ def test_all_that_a_reference_has_is_in_its_own_layers(host, tmp_path):
     host._dxf.add_xref_def("sub.dxf", "sub")
     host._dxf.blocks.get("sub").block.dxf.flags |= LOADED
     plan = host.get_plan()
-    assert plan["layers"] == ["0", "sub|0", "topo|0", "topo|MUROS"]
+    assert plan["layers"] == ["0", "topo|0", "topo|MUROS", "topo|sub|0"]
     color = {shape["layer"]: shape["color"] for shape in plan["shapes"]}
-    assert (color["topo|0"], color["sub|0"]) == ("#00ffff", "#ff0000")
+    assert (color["topo|0"], color["topo|sub|0"]) == ("#00ffff", "#ff0000")
+
+
+def test_a_reference_is_in_each_place_where_it_is(host, tmp_path):
+    topo, save = reference(tmp_path, "topo.dxf")
+    topo.add_xref_def("sub.dxf", "sub")
+    topo.modelspace().add_blockref("sub", (0, 0))
+    save()
+    inner, save = reference(tmp_path, "sub.dxf")
+    inner.modelspace()[0].dxf.layer = "muros"  # The layer is MUROS
+    save()
+    attach(host, "topo.dxf", "topo")
+    attach(host, "sub.dxf", "sub")
+    layers = host.get_plan()["layers"]
+    assert layers == ["0", "sub|MUROS", "topo|MUROS", "topo|sub|MUROS"]
 
 
 def test_its_blocks_are_not_the_ones_of_the_main_drawing(host, tmp_path):
@@ -140,7 +157,7 @@ def test_a_reference_inside_another(host, tmp_path):
     host._dxf.blocks.get("sub").block.dxf.flags |= LOADED
     plan = host.get_plan()
     assert {"#ff0000", "#00ff00"} <= colors(plan) and "#ff00ff" not in colors(plan)
-    assert plan["missing"] == [] and "sub|MUROS" in plan["layers"]
+    assert plan["missing"] == [] and "topo|sub|MUROS" in plan["layers"]
 
 
 def test_two_references_that_contain_each_other(host, tmp_path):
@@ -338,3 +355,70 @@ def test_a_window_cuts_the_image(host, tmp_path):
         corners.add((x, y))
     # The window starts at 375_000 and ends down at 375_000: it cuts two sides
     assert corners == {(a, b) for a in (375_000, 500_000) for b in (250_000, 375_000)}
+
+
+# ----- All the linked files have their place in the tree of the page -----
+
+
+def test_an_image_is_where_the_reference_that_has_it(host, tmp_path):
+    drawing, save = reference(tmp_path, "topo.dxf")
+    for name in ("foto.png", "perdida.png"):
+        definition = drawing.add_image_def(name, (6, 6))
+        drawing.modelspace().add_image(definition, (0, 0), (9, 9), dxfattribs=MUROS)
+    drawing.modelspace().add_underlay(drawing.add_underlay_def("a/plano.pdf"))
+    save()
+    Image.new("RGB", (6, 6)).save(tmp_path / "foto.png")
+    attach(host, "topo.dxf", "topo")
+    plan = host.get_plan()
+    assert plan["layers"] == ["0", "topo|file:foto.png", "topo|MUROS"]
+    assert plan["not_drawn"] == ["topo|perdida.png", "topo|plano.pdf"]
+    assert plan["missing"] == ["perdida.png", "plano.pdf"]
+
+
+def add_linked_table(drawing, source):
+    """Add a table whose data come from a file, as AutoCAD writes it."""
+    cells = drawing.blocks.new("*T1")
+    cells.add_line((0, 0), (30, 0), {"layer": "0", "color": 3})
+    table = factory.load(
+        ExtendedTags.from_text(
+            f"0\nACAD_TABLE\n5\nFEFE\n330\n{drawing.modelspace().layout_key}\n"
+            "100\nAcDbEntity\n8\n0\n100\nAcDbBlockReference\n2\n*T1\n"
+            "10\n0\n20\n0\n30\n0\n100\nAcDbTable\n"
+        ),
+        drawing,
+    )
+    drawing.entitydb.add(table)
+    drawing.modelspace().add_entity(table)
+    link = factory.load(
+        ExtendedTags.from_text(
+            "0\nDATALINK\n5\nFEFF\n330\n0\n100\nAcDbDataLink\n1\nAcExcel\n"
+            f"302\n{source}\n94\n2\n330\nFEFE\n330\n0\n"
+        ),
+        drawing,
+    )
+    drawing.entitydb.add(link)
+    drawing.objects.add_object(link)
+
+
+def test_a_table_that_comes_from_excel(host, tmp_path):
+    drawing, save = reference(tmp_path, "topo.dxf")
+    source = r"C:\obra\medición.xlsx!Hoja1!A1:C4"
+    add_linked_table(drawing, source)
+    save()
+    attach(host, "topo.dxf", "topo")
+    add_linked_table(host._dxf, source)
+    plan = host.get_plan()
+    files = ["file:medición.xlsx", "topo|file:medición.xlsx"]
+    assert plan["layers"] == ["0", *files, "topo|MUROS"]
+    color = {shape["layer"]: shape["color"] for shape in plan["shapes"]}
+    assert [color[name] for name in files] == ["#00ff00"] * 2
+    assert plan["missing"] == [] and "obra" not in str(plan)
+
+
+@pytest.mark.parametrize("kind, not_drawn", [(1, ["Hoja de Excel"]), (2, [])])
+def test_an_object_of_another_program_is_a_link_or_is_inside(host, kind, not_drawn):
+    tags = f"0\nOLE2FRAME\n5\nFEFD\n100\nAcDbEntity\n8\n0\n100\nAcDbOle2Frame\n70\n2\n3\nHoja de Excel\n71\n{kind}\n"
+    item = factory.load(ExtendedTags.from_text(tags), host._dxf)
+    host._dxf.entitydb.add(item)
+    host._model.add_entity(item)
+    assert host.get_plan()["not_drawn"] == not_drawn
